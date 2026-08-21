@@ -5,6 +5,7 @@
 // a time axis, colored span bars per lane type, and a "now" marker).
 // ---------------------------------------------------------------------------
 
+import { useState } from 'react'
 import type { TimelineLane } from '../types'
 import { COLORS, FONTS, SPAN_COLORS } from '../constants'
 import { formatTimestamp } from '../utils/timeFormat'
@@ -69,6 +70,22 @@ export function Timeline({ timeline, elapsedSeconds, selectedLaneId, onSelectLan
   const svgHeight = TIME_AXIS_HEIGHT + laneCount * (LANE_HEIGHT + LANE_GAP)
   const nowX = Math.max(0, (elapsedSeconds - originOffset) * PX_PER_SEC)
 
+  // Click-to-open detail popover, keyed by "laneId-spanIndex". Click the same
+  // span again (or click elsewhere) to close. Replaces the earlier
+  // hover-<title> approach -- a "?" cursor on hover doesn't read as
+  // interactive, and touch/tablet users can't hover at all.
+  const [openSpanKey, setOpenSpanKey] = useState<string | null>(null)
+  const openSpan =
+    openSpanKey != null
+      ? (() => {
+          for (const lane of sortedLanes) {
+            const idx = lane.spans.findIndex((_, si) => `${lane.id}-${si}` === openSpanKey)
+            if (idx !== -1) return { lane, span: lane.spans[idx], si: idx }
+          }
+          return null
+        })()
+      : null
+
   return (
     <div
       data-testid="timeline"
@@ -116,7 +133,40 @@ export function Timeline({ timeline, elapsedSeconds, selectedLaneId, onSelectLan
       )}
 
       {sortedLanes.length > 0 && (
-        <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'auto' }}>
+        <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'auto', position: 'relative' }}>
+          {/* Click-to-open detail popover for the selected span. Positioned
+              relative to this scroll container rather than the SVG itself so
+              it doesn't get clipped by the SVG's own bounds/scroll. */}
+          {openSpan && (
+            <div
+              data-testid="timeline-span-popover"
+              onClick={() => setOpenSpanKey(null)}
+              style={{
+                position: 'absolute',
+                top: '8px',
+                right: '8px',
+                zIndex: 5,
+                background: COLORS.surface3,
+                border: `1px solid ${COLORS.borderAccent}`,
+                borderRadius: '4px',
+                padding: '8px 10px',
+                fontFamily: FONTS.mono,
+                fontSize: '10.5px',
+                color: COLORS.textPrimary ?? '#FFFFFF',
+                boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
+                cursor: 'pointer',
+                maxWidth: '320px',
+              }}
+            >
+              <div style={{ color: COLORS.cyan, fontWeight: 600, marginBottom: '2px' }}>
+                {openSpan.span.label}
+              </div>
+              <div style={{ color: COLORS.textSecondary, fontSize: '10px' }}>
+                Lane: {openSpan.lane.label} · click to close
+              </div>
+            </div>
+          )}
+
           {/* Fixed lane labels column */}
           <div
             data-testid="lane-labels"
@@ -188,6 +238,8 @@ export function Timeline({ timeline, elapsedSeconds, selectedLaneId, onSelectLan
                     const x = startSec * PX_PER_SEC
                     const w = Math.max(2, (endSec - startSec) * PX_PER_SEC)
                     const colors = SPAN_COLORS[span.type] ?? SPAN_COLORS.launched
+                    const spanKey = `${lane.id}-${si}`
+                    const isOpen = openSpanKey === spanKey
                     return (
                       <rect
                         key={si}
@@ -198,18 +250,16 @@ export function Timeline({ timeline, elapsedSeconds, selectedLaneId, onSelectLan
                         height={BAR_HEIGHT}
                         fill={colors.fill}
                         fillOpacity={parseFloat(colors.fillOpacity)}
-                        stroke={colors.stroke}
-                        strokeWidth={parseFloat(colors.strokeWidth)}
+                        stroke={isOpen ? COLORS.textAccent : colors.stroke}
+                        strokeWidth={isOpen ? 2 : parseFloat(colors.strokeWidth)}
                         strokeOpacity={parseFloat(colors.strokeOpacity)}
                         rx={2}
-                        style={{ cursor: span.label ? 'help' : 'default' }}
-                      >
-                        {/* Native SVG tooltip: hover shows tool name, outcome, duration.
-                            No click handler here -- these are dispatch/result spans, not
-                            selectable lanes; hover is the correct interaction for a
-                            read-only detail popup on a fixed-size timeline bar. */}
-                        {span.label && <title>{span.label}</title>}
-                      </rect>
+                        style={{ cursor: span.label ? 'pointer' : 'default' }}
+                        onClick={() => {
+                          if (!span.label) return
+                          setOpenSpanKey((prev) => (prev === spanKey ? null : spanKey))
+                        }}
+                      />
                     )
                   })}
                 </g>

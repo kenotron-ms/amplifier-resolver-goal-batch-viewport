@@ -48,6 +48,19 @@ export interface NarrativeFeedProps {
 export function NarrativeFeed({ narrative, following = true }: NarrativeFeedProps): React.ReactElement {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [userScrolled, setUserScrolled] = useState(false)
+  // Index-keyed rather than content-keyed: entries can repeat identical text
+  // (e.g. multiple "bash succeeded" in a row), so a Set<index> is the only
+  // reliable way to track which specific entries are expanded.
+  const [expanded, setExpanded] = useState<Set<number>>(new Set())
+
+  function toggleExpanded(i: number) {
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(i)) next.delete(i)
+      else next.add(i)
+      return next
+    })
+  }
 
   // Auto-scroll to bottom when following and !userScrolled on new entries
   useEffect(() => {
@@ -116,16 +129,21 @@ export function NarrativeFeed({ narrative, following = true }: NarrativeFeedProp
         {narrative.map((entry, i) => {
           const isLatest = i === narrative.length - 1
           const badge = BADGE_STYLES[entry.type]
+          const hasDetail = Boolean(entry.detail)
+          const isExpanded = hasDetail && expanded.has(i)
 
           return (
             <div
               key={i}
               data-testid="narrative-entry"
+              onClick={hasDetail ? () => toggleExpanded(i) : undefined}
               style={{
                 padding: `${SPACE[2]} ${SPACE[3]}`,
                 borderBottom: `1px solid ${COLORS.borderSubtle}`,
                 borderLeft: isLatest ? `2px solid ${COLORS.cyan}` : '2px solid transparent',
                 transition: `border-color ${MOTION.durationFast} ${MOTION.easeOut}`,
+                cursor: hasDetail ? 'pointer' : 'default',
+                background: isExpanded ? COLORS.surface2 : 'transparent',
               }}
             >
               {/* Entry header: timestamp + type badge */}
@@ -165,6 +183,23 @@ export function NarrativeFeed({ narrative, following = true }: NarrativeFeedProp
                 >
                   {entry.type.toUpperCase()}
                 </span>
+
+                {/* Expand/collapse affordance -- only shown when there's
+                    actually a detail payload to reveal, so entries with no
+                    input/result preview (turn markers, status lines) don't
+                    show a dead disclosure triangle. */}
+                {hasDetail && (
+                  <span
+                    style={{
+                      marginLeft: 'auto',
+                      fontFamily: FONTS.mono,
+                      fontSize: '10px',
+                      color: COLORS.textTertiary,
+                    }}
+                  >
+                    {isExpanded ? '\u25be' : '\u25b8'}
+                  </span>
+                )}
               </div>
 
               {/* Entry body */}
@@ -178,6 +213,29 @@ export function NarrativeFeed({ narrative, following = true }: NarrativeFeedProp
               >
                 {entry.text}
               </div>
+
+              {/* Click-to-expand detail: full tool input/output preview */}
+              {isExpanded && (
+                <div
+                  data-testid="narrative-entry-detail"
+                  style={{
+                    marginTop: SPACE[2],
+                    padding: `${SPACE[2]} ${SPACE[2]}`,
+                    background: COLORS.surface1,
+                    border: `1px solid ${COLORS.borderDim}`,
+                    borderRadius: '4px',
+                    fontFamily: FONTS.mono,
+                    fontSize: '10.5px',
+                    color: COLORS.textSecondary,
+                    whiteSpace: 'pre-wrap',
+                    lineHeight: '1.5',
+                    maxHeight: '240px',
+                    overflowY: 'auto',
+                  }}
+                >
+                  {entry.detail}
+                </div>
+              )}
             </div>
           )
         })}

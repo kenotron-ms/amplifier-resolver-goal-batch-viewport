@@ -59,11 +59,16 @@ function S(e, t) {
 	}
 	for (let t of e) {
 		let e = t.event_type ?? t.type, s = t.data ?? {}, u = l(t.timestamp);
-		if (c = Math.max(c, u), e === "resolver:phase" && typeof s.phase == "string" && (n = s.phase), e === "goal_batch.manager_turn" && typeof s.turn == "number" && (r = s.turn), e && y.has(e) && i.push({
-			time: t.timestamp ?? "",
-			text: x(e, s),
-			type: b(e, s.success !== !1)
-		}), e === "goal_batch.manager_tool_call") {
+		if (c = Math.max(c, u), e === "resolver:phase" && typeof s.phase == "string" && (n = s.phase), e === "goal_batch.manager_turn" && typeof s.turn == "number" && (r = s.turn), e && y.has(e)) {
+			let n = e === "goal_batch.manager_tool_call" ? s.input_preview : s.result_preview;
+			i.push({
+				time: t.timestamp ?? "",
+				text: x(e, s),
+				type: b(e, s.success !== !1),
+				detail: typeof n == "string" && n.trim().length > 0 ? n : void 0
+			});
+		}
+		if (e === "goal_batch.manager_tool_call") {
 			let e = typeof s.tool == "string" ? s.tool : "tool";
 			o.push({
 				start: u,
@@ -450,7 +455,13 @@ var se = "\n@keyframes goal-batch-alarm-pulse {\n  0%, 100% { opacity: 1; }\n  5
 	}
 };
 function le({ narrative: e, following: n = !0 }) {
-	let a = r(null), [c, l] = i(!1);
+	let a = r(null), [c, l] = i(!1), [u, d] = i(/* @__PURE__ */ new Set());
+	function f(e) {
+		d((t) => {
+			let n = new Set(t);
+			return n.has(e) ? n.delete(e) : n.add(e), n;
+		});
+	}
 	t(() => {
 		n && !c && a.current && (a.current.scrollTop = a.current.scrollHeight);
 	}, [
@@ -458,7 +469,7 @@ function le({ narrative: e, following: n = !0 }) {
 		n,
 		c
 	]);
-	function u() {
+	function p() {
 		let e = a.current;
 		if (!e) return;
 		let t = e.scrollHeight - e.scrollTop - e.clientHeight <= 20;
@@ -491,7 +502,7 @@ function le({ narrative: e, following: n = !0 }) {
 					minHeight: 0,
 					overflowY: "auto"
 				},
-				onScroll: u,
+				onScroll: p,
 				children: [e.length === 0 && /* @__PURE__ */ o("div", {
 					style: {
 						fontFamily: T.ui,
@@ -502,53 +513,89 @@ function le({ narrative: e, following: n = !0 }) {
 					},
 					children: "No narrative entries yet"
 				}), e.map((t, n) => {
-					let r = n === e.length - 1, i = ce[t.type];
+					let r = n === e.length - 1, i = ce[t.type], a = !!t.detail, c = a && u.has(n);
 					return /* @__PURE__ */ s("div", {
 						"data-testid": "narrative-entry",
+						onClick: a ? () => f(n) : void 0,
 						style: {
 							padding: `${O[2]} ${O[3]}`,
 							borderBottom: `1px solid ${C.borderSubtle}`,
 							borderLeft: r ? `2px solid ${C.cyan}` : "2px solid transparent",
-							transition: `border-color ${k.durationFast} ${k.easeOut}`
+							transition: `border-color ${k.durationFast} ${k.easeOut}`,
+							cursor: a ? "pointer" : "default",
+							background: c ? C.surface2 : "transparent"
 						},
-						children: [/* @__PURE__ */ s("div", {
-							style: {
-								display: "flex",
-								alignItems: "center",
-								gap: O[2],
-								marginBottom: O[1]
-							},
-							children: [/* @__PURE__ */ o("span", {
+						children: [
+							/* @__PURE__ */ s("div", {
 								style: {
-									fontFamily: T.mono,
-									fontSize: "10px",
-									color: C.textTertiary
+									display: "flex",
+									alignItems: "center",
+									gap: O[2],
+									marginBottom: O[1]
 								},
-								children: A(t.time)
-							}), /* @__PURE__ */ o("span", {
+								children: [
+									/* @__PURE__ */ o("span", {
+										style: {
+											fontFamily: T.mono,
+											fontSize: "10px",
+											color: C.textTertiary
+										},
+										children: A(t.time)
+									}),
+									/* @__PURE__ */ o("span", {
+										style: {
+											fontFamily: T.mono,
+											fontSize: "10px",
+											textTransform: "uppercase",
+											letterSpacing: E.section,
+											padding: "1px 6px",
+											borderRadius: "2px",
+											background: i.bg,
+											color: i.color,
+											...i.glow ? { boxShadow: i.glow } : {},
+											...t.type === "user" || t.type === "error" ? { animation: "goal-batch-alarm-pulse 1.5s ease-in-out infinite" } : {}
+										},
+										children: t.type.toUpperCase()
+									}),
+									a && /* @__PURE__ */ o("span", {
+										style: {
+											marginLeft: "auto",
+											fontFamily: T.mono,
+											fontSize: "10px",
+											color: C.textTertiary
+										},
+										children: c ? "▾" : "▸"
+									})
+								]
+							}),
+							/* @__PURE__ */ o("div", {
 								style: {
-									fontFamily: T.mono,
-									fontSize: "10px",
-									textTransform: "uppercase",
-									letterSpacing: E.section,
-									padding: "1px 6px",
-									borderRadius: "2px",
-									background: i.bg,
-									color: i.color,
-									...i.glow ? { boxShadow: i.glow } : {},
-									...t.type === "user" || t.type === "error" ? { animation: "goal-batch-alarm-pulse 1.5s ease-in-out infinite" } : {}
+									fontFamily: T.ui,
+									fontSize: "12px",
+									color: C.textSecondary,
+									lineHeight: "1.5"
 								},
-								children: t.type.toUpperCase()
-							})]
-						}), /* @__PURE__ */ o("div", {
-							style: {
-								fontFamily: T.ui,
-								fontSize: "12px",
-								color: C.textSecondary,
-								lineHeight: "1.5"
-							},
-							children: t.text
-						})]
+								children: t.text
+							}),
+							c && /* @__PURE__ */ o("div", {
+								"data-testid": "narrative-entry-detail",
+								style: {
+									marginTop: O[2],
+									padding: `${O[2]} ${O[2]}`,
+									background: C.surface1,
+									border: `1px solid ${C.borderDim}`,
+									borderRadius: "4px",
+									fontFamily: T.mono,
+									fontSize: "10.5px",
+									color: C.textSecondary,
+									whiteSpace: "pre-wrap",
+									lineHeight: "1.5",
+									maxHeight: "240px",
+									overflowY: "auto"
+								},
+								children: t.detail
+							})
+						]
 					}, n);
 				})]
 			})
@@ -564,7 +611,17 @@ function de(e) {
 	return [...e].sort((e, t) => e.id === "manager" ? -1 : +(t.id === "manager"));
 }
 function fe({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r }) {
-	let i = de(e), a = i.length, c = ue(e), l = Math.max(t, 10), u = Date.now() - t * 1e3, d = Math.max(1, (l - c) * 4 + 50), f = 24 + a * 36, p = Math.max(0, (t - c) * 4);
+	let a = de(e), c = a.length, l = ue(e), u = Math.max(t, 10), d = Date.now() - t * 1e3, f = Math.max(1, (u - l) * 4 + 50), p = 24 + c * 36, m = Math.max(0, (t - l) * 4), [h, g] = i(null), _ = h == null ? null : (() => {
+		for (let e of a) {
+			let t = e.spans.findIndex((t, n) => `${e.id}-${n}` === h);
+			if (t !== -1) return {
+				lane: e,
+				span: e.spans[t],
+				si: t
+			};
+		}
+		return null;
+	})();
 	return /* @__PURE__ */ s("div", {
 		"data-testid": "timeline",
 		style: {
@@ -588,7 +645,7 @@ function fe({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 				},
 				children: "Timeline"
 			}),
-			i.length === 0 && /* @__PURE__ */ o("div", {
+			a.length === 0 && /* @__PURE__ */ o("div", {
 				"data-testid": "timeline-empty-state",
 				style: {
 					flex: 1,
@@ -602,122 +659,166 @@ function fe({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 				},
 				children: "Timeline will appear when the manager begins working"
 			}),
-			i.length > 0 && /* @__PURE__ */ s("div", {
+			a.length > 0 && /* @__PURE__ */ s("div", {
 				style: {
 					display: "flex",
 					flex: 1,
 					minHeight: 0,
-					overflow: "auto"
+					overflow: "auto",
+					position: "relative"
 				},
-				children: [/* @__PURE__ */ s("div", {
-					"data-testid": "lane-labels",
-					style: {
-						width: 120,
-						flexShrink: 0,
-						display: "flex",
-						flexDirection: "column",
-						background: C.surface1,
-						borderRight: `1px solid ${C.borderSubtle}`
-					},
-					children: [/* @__PURE__ */ o("div", { style: {
-						height: 24,
-						flexShrink: 0,
-						borderBottom: `1px solid ${C.borderSubtle}`
-					} }), i.map((e) => {
-						let t = n === e.id, i = e.id === "manager";
-						return /* @__PURE__ */ o("div", {
-							"data-testid": `lane-label-${e.id}`,
-							onClick: () => {
-								i || r(t ? null : e.id);
-							},
-							style: {
-								height: 36,
-								display: "flex",
-								alignItems: "center",
-								paddingLeft: "6px",
-								paddingRight: "4px",
-								cursor: i ? "default" : "pointer",
-								fontFamily: T.mono,
-								fontSize: "11px",
-								color: t ? C.textAccent : C.textSecondary,
-								borderLeft: t ? `2px solid ${C.borderAccent}` : "2px solid transparent",
-								boxSizing: "border-box",
-								overflow: "hidden",
-								textOverflow: "ellipsis",
-								whiteSpace: "nowrap",
-								flexShrink: 0
-							},
-							children: e.label
-						}, e.id);
-					})]
-				}), /* @__PURE__ */ s("svg", {
-					"data-testid": "timeline-svg",
-					width: d,
-					height: f,
-					style: { display: "block" },
-					children: [
-						i.map((e, t) => {
-							let n = 24 + t * 36, r = t % 2 == 0 ? C.surface1 : C.surface2;
-							return /* @__PURE__ */ o("rect", {
-								x: 0,
-								y: n,
-								width: d,
-								height: 36,
-								fill: r,
-								opacity: .5
-							}, e.id);
-						}),
-						/* @__PURE__ */ o("rect", {
-							x: 0,
-							y: 0,
-							width: d,
-							height: 24,
-							fill: C.surface1
-						}),
-						i.map((e, n) => {
-							let r = 24 + n * 36 + 6;
-							return /* @__PURE__ */ o("g", {
-								"data-testid": `timeline-lane-${e.id}`,
-								children: e.spans.map((n, i) => {
-									let a = n.start - c, s = n.end == null ? t - c : n.end - c, l = a * 4, u = Math.max(2, (s - a) * 4), d = ee[n.type] ?? ee.launched;
-									return /* @__PURE__ */ o("rect", {
-										"data-testid": `timeline-span-${e.id}-${i}`,
-										x: l,
-										y: r,
-										width: u,
-										height: 24,
-										fill: d.fill,
-										fillOpacity: parseFloat(d.fillOpacity),
-										stroke: d.stroke,
-										strokeWidth: parseFloat(d.strokeWidth),
-										strokeOpacity: parseFloat(d.strokeOpacity),
-										rx: 2,
-										style: { cursor: n.label ? "help" : "default" },
-										children: n.label && /* @__PURE__ */ o("title", { children: n.label })
-									}, i);
-								})
-							}, e.id);
-						}),
-						/* @__PURE__ */ o("text", {
-							x: 4,
-							y: 18,
-							fill: C.textTertiary,
+				children: [
+					_ && /* @__PURE__ */ s("div", {
+						"data-testid": "timeline-span-popover",
+						onClick: () => g(null),
+						style: {
+							position: "absolute",
+							top: "8px",
+							right: "8px",
+							zIndex: 5,
+							background: C.surface3,
+							border: `1px solid ${C.borderAccent}`,
+							borderRadius: "4px",
+							padding: "8px 10px",
 							fontFamily: T.mono,
-							fontSize: 9,
-							children: A(new Date(u + c * 1e3).toISOString())
-						}),
-						/* @__PURE__ */ o("line", {
-							"data-testid": "now-line",
-							x1: p,
-							y1: 0,
-							x2: p,
-							y2: f,
-							stroke: C.cyan,
-							strokeWidth: 1.5,
-							opacity: .85
-						})
-					]
-				})]
+							fontSize: "10.5px",
+							color: C.textPrimary ?? "#FFFFFF",
+							boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
+							cursor: "pointer",
+							maxWidth: "320px"
+						},
+						children: [/* @__PURE__ */ o("div", {
+							style: {
+								color: C.cyan,
+								fontWeight: 600,
+								marginBottom: "2px"
+							},
+							children: _.span.label
+						}), /* @__PURE__ */ s("div", {
+							style: {
+								color: C.textSecondary,
+								fontSize: "10px"
+							},
+							children: [
+								"Lane: ",
+								_.lane.label,
+								" · click to close"
+							]
+						})]
+					}),
+					/* @__PURE__ */ s("div", {
+						"data-testid": "lane-labels",
+						style: {
+							width: 120,
+							flexShrink: 0,
+							display: "flex",
+							flexDirection: "column",
+							background: C.surface1,
+							borderRight: `1px solid ${C.borderSubtle}`
+						},
+						children: [/* @__PURE__ */ o("div", { style: {
+							height: 24,
+							flexShrink: 0,
+							borderBottom: `1px solid ${C.borderSubtle}`
+						} }), a.map((e) => {
+							let t = n === e.id, i = e.id === "manager";
+							return /* @__PURE__ */ o("div", {
+								"data-testid": `lane-label-${e.id}`,
+								onClick: () => {
+									i || r(t ? null : e.id);
+								},
+								style: {
+									height: 36,
+									display: "flex",
+									alignItems: "center",
+									paddingLeft: "6px",
+									paddingRight: "4px",
+									cursor: i ? "default" : "pointer",
+									fontFamily: T.mono,
+									fontSize: "11px",
+									color: t ? C.textAccent : C.textSecondary,
+									borderLeft: t ? `2px solid ${C.borderAccent}` : "2px solid transparent",
+									boxSizing: "border-box",
+									overflow: "hidden",
+									textOverflow: "ellipsis",
+									whiteSpace: "nowrap",
+									flexShrink: 0
+								},
+								children: e.label
+							}, e.id);
+						})]
+					}),
+					/* @__PURE__ */ s("svg", {
+						"data-testid": "timeline-svg",
+						width: f,
+						height: p,
+						style: { display: "block" },
+						children: [
+							a.map((e, t) => {
+								let n = 24 + t * 36, r = t % 2 == 0 ? C.surface1 : C.surface2;
+								return /* @__PURE__ */ o("rect", {
+									x: 0,
+									y: n,
+									width: f,
+									height: 36,
+									fill: r,
+									opacity: .5
+								}, e.id);
+							}),
+							/* @__PURE__ */ o("rect", {
+								x: 0,
+								y: 0,
+								width: f,
+								height: 24,
+								fill: C.surface1
+							}),
+							a.map((e, n) => {
+								let r = 24 + n * 36 + 6;
+								return /* @__PURE__ */ o("g", {
+									"data-testid": `timeline-lane-${e.id}`,
+									children: e.spans.map((n, i) => {
+										let a = n.start - l, s = n.end == null ? t - l : n.end - l, c = a * 4, u = Math.max(2, (s - a) * 4), d = ee[n.type] ?? ee.launched, f = `${e.id}-${i}`, p = h === f;
+										return /* @__PURE__ */ o("rect", {
+											"data-testid": `timeline-span-${e.id}-${i}`,
+											x: c,
+											y: r,
+											width: u,
+											height: 24,
+											fill: d.fill,
+											fillOpacity: parseFloat(d.fillOpacity),
+											stroke: p ? C.textAccent : d.stroke,
+											strokeWidth: p ? 2 : parseFloat(d.strokeWidth),
+											strokeOpacity: parseFloat(d.strokeOpacity),
+											rx: 2,
+											style: { cursor: n.label ? "pointer" : "default" },
+											onClick: () => {
+												n.label && g((e) => e === f ? null : f);
+											}
+										}, i);
+									})
+								}, e.id);
+							}),
+							/* @__PURE__ */ o("text", {
+								x: 4,
+								y: 18,
+								fill: C.textTertiary,
+								fontFamily: T.mono,
+								fontSize: 9,
+								children: A(new Date(d + l * 1e3).toISOString())
+							}),
+							/* @__PURE__ */ o("line", {
+								"data-testid": "now-line",
+								x1: m,
+								y1: 0,
+								x2: m,
+								y2: p,
+								stroke: C.cyan,
+								strokeWidth: 1.5,
+								opacity: .85
+							})
+						]
+					})
+				]
 			})
 		]
 	});

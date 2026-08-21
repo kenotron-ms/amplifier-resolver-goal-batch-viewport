@@ -76,6 +76,8 @@ export interface NarrativeEntry {
   time: string
   text: string
   type: 'thinking' | 'dispatch' | 'result' | 'error' | 'user' | 'status'
+  /** Full tool input/output preview, shown when the entry is clicked to expand. */
+  detail?: string
 }
 
 export interface TimelineSpan {
@@ -215,10 +217,21 @@ export function deriveLiveGoalBatchState(
       manager_turn = data['turn']
     }
     if (eventType && _NARRATIVE_EVENT_TYPES.has(eventType)) {
+      // input_preview (dispatch) / result_preview (result) carry the full
+      // tool invocation text -- truncated server-side already, so safe to
+      // show verbatim as the click-to-expand detail.
+      const detailRaw =
+        eventType === 'goal_batch.manager_tool_call'
+          ? data['input_preview']
+          : data['result_preview']
       narrative.push({
         time: (event['timestamp'] as string) ?? '',
         text: _narrativeTextFor(eventType, data),
         type: _narrativeTypeFor(eventType, data['success'] !== false),
+        detail:
+          typeof detailRaw === 'string' && detailRaw.trim().length > 0
+            ? detailRaw
+            : undefined,
       })
     }
     if (eventType === 'goal_batch.manager_tool_call') {
