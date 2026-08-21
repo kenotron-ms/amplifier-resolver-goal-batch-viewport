@@ -10,10 +10,10 @@ export default defineConfig(({ command }) => ({
     cors: true, // Allow cross-origin requests (viewport_override from :8090)
   },
   build: {
-    outDir: resolve(__dirname, '../src/amplifier_resolver_goal_batch_viewport/dist'),
+    outDir: resolve(import.meta.dirname, '../src/amplifier_resolver_goal_batch_viewport/dist'),
     emptyOutDir: true,
     lib: {
-      entry: resolve(__dirname, 'src/index.tsx'),
+      entry: resolve(import.meta.dirname, 'src/index.tsx'),
       formats: ['es'],
       fileName: () => 'viewport.js',
     },
