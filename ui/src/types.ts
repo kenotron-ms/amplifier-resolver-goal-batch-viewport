@@ -177,7 +177,11 @@ export function deriveLiveGoalBatchState(
   const narrative: NarrativeEntry[] = []
 
   for (const event of events) {
-    const eventType = event['type'] as string | undefined
+    // The backend's SSE payload field is `event_type`, not `type` -- the
+    // ResolverEvent.type declaration is aspirational/unused by real events;
+    // `[key: string]: unknown` is where the actual field lives. Confirmed via
+    // direct SSE inspection: {"event_type":"goal_batch.manager_turn",...}.
+    const eventType = (event['event_type'] ?? event['type']) as string | undefined
     const data = (event['data'] as Record<string, unknown> | undefined) ?? {}
 
     if (eventType === 'resolver:phase' && typeof data['phase'] === 'string') {

@@ -53,7 +53,7 @@ function x(e, t) {
 function S(e, t) {
 	let n = t.phase, r = t.manager_turn, i = [];
 	for (let t of e) {
-		let e = t.type, a = t.data ?? {};
+		let e = t.event_type ?? t.type, a = t.data ?? {};
 		e === "resolver:phase" && typeof a.phase == "string" && (n = a.phase), e === "goal_batch.manager_turn" && typeof a.turn == "number" && (r = a.turn), e && y.has(e) && i.push({
 			time: t.timestamp ?? "",
 			text: x(e, a),
