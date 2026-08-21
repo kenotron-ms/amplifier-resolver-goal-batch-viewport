@@ -1,0 +1,32 @@
+# Issue Triage — powered by microsoft/amplifier-app-actions
+#
+# Triggered when a new issue is opened. Uses an Attractor DOT pipeline
+# (.github/amplifier/triage-review.dot) that runs a manager-supervisor loop:
+# an investigator agent examines the issue independently, and a quality gate
+# validates the root cause is at the correct ecosystem layer before posting.
+#
+# Docs: https://github.com/microsoft/amplifier-app-actions
+
+name: Issue Triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/amplifier-app-actions@main
+        with:
+          bundle: git+https://github.com/microsoft/amplifier-app-actions@main#subdirectory=bundles/issue-triage.bundle.md
+          attractor_source: .github/amplifier/triage-review.dot
+          model: claude-sonnet-4-6
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
