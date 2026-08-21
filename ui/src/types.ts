@@ -136,6 +136,77 @@ export function parseGoalBatchState(raw: Record<string, unknown>): GoalBatchStat
 }
 
 // ---------------------------------------------------------------------------
+// deriveLiveGoalBatchState — overlay phase/manager_turn/narrative computed
+// directly from the live SSE `events` prop on top of a state.json-derived
+// GoalBatchState.
+//
+// Why: state.json is a resolver-written snapshot (see PR mirroring manager
+// activity into state.json via emitter.update_state()). But `events` is
+// ALREADY streamed to the viewport in real time over SSE -- the Activity tab
+// renders it live. Deriving phase/turn/narrative from `events` client-side
+// means these panels update instantly as events arrive, with no dependency
+// on the resolver remembering to call update_state() and no polling lag
+// waiting for the next state.json fetch. `lanes` and `timeline` still come
+// from state.json (report_lane_status is a separate, lane-specific
+// resolver-side concern that events alone can't reconstruct).
+// ---------------------------------------------------------------------------
+
+const _NARRATIVE_EVENT_TYPES = new Set([
+  'goal_batch.manager_tool_call',
+  'goal_batch.manager_tool_result',
+])
+
+function _narrativeTypeFor(eventType: string, success: boolean): NarrativeEntry['type'] {
+  if (eventType === 'goal_batch.manager_tool_call') return 'dispatch'
+  return success ? 'result' : 'error'
+}
+
+function _narrativeTextFor(eventType: string, data: Record<string, unknown>): string {
+  const tool = typeof data['tool'] === 'string' ? (data['tool'] as string) : 'tool'
+  if (eventType === 'goal_batch.manager_tool_call') return `Calling ${tool}`
+  const success = data['success'] !== false
+  return `${tool} ${success ? 'succeeded' : 'failed'}`
+}
+
+export function deriveLiveGoalBatchState(
+  events: ResolverEvent[],
+  fallback: GoalBatchState,
+): GoalBatchState {
+  let phase = fallback.phase
+  let manager_turn = fallback.manager_turn
+  const narrative: NarrativeEntry[] = []
+
+  for (const event of events) {
+    const eventType = event['type'] as string | undefined
+    const data = (event['data'] as Record<string, unknown> | undefined) ?? {}
+
+    if (eventType === 'resolver:phase' && typeof data['phase'] === 'string') {
+      phase = data['phase']
+    }
+    if (eventType === 'goal_batch.manager_turn' && typeof data['turn'] === 'number') {
+      manager_turn = data['turn']
+    }
+    if (eventType && _NARRATIVE_EVENT_TYPES.has(eventType)) {
+      narrative.push({
+        time: (event['timestamp'] as string) ?? '',
+        text: _narrativeTextFor(eventType, data),
+        type: _narrativeTypeFor(eventType, data['success'] !== false),
+      })
+    }
+  }
+
+  return {
+    ...fallback,
+    phase,
+    manager_turn,
+    // Prefer live-derived narrative when events are present; state.json's
+    // narrative (if any) remains the fallback for the pre-events-arriving
+    // window and for resolvers that don't emit these event types.
+    narrative: narrative.length > 0 ? narrative : fallback.narrative,
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Transcript types — conversation events from child Amplifier sessions.
 // Copied verbatim from sibling viewports (amplifier-resolver-dot-graph-viewport).
 // ---------------------------------------------------------------------------
