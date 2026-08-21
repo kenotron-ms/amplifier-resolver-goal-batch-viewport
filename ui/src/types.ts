@@ -176,6 +176,26 @@ export function deriveLiveGoalBatchState(
   let manager_turn = fallback.manager_turn
   const narrative: NarrativeEntry[] = []
 
+  // Timeline derivation: pair each manager_tool_call with the next
+  // manager_tool_result (FIFO -- the manager dispatches then awaits, so calls
+  // and results interleave in emission order even when several calls fire
+  // before their results land). Spans are in seconds elapsed since the FIRST
+  // event overall, matching the coordinate system Timeline.tsx expects
+  // (elapsedSeconds prop measures from instance start, so anchoring to the
+  // first observed event is the closest client-side approximation).
+  const spans: TimelineSpan[] = []
+  const openCallStarts: number[] = []
+  let originMs: number | null = null
+  let lastElapsed = 0
+
+  function elapsedSecondsFor(timestamp: unknown): number {
+    if (typeof timestamp !== 'string') return lastElapsed
+    const ms = new Date(timestamp).getTime()
+    if (Number.isNaN(ms)) return lastElapsed
+    if (originMs === null) originMs = ms
+    return (ms - originMs) / 1000
+  }
+
   for (const event of events) {
     // The backend's SSE payload field is `event_type`, not `type` -- the
     // ResolverEvent.type declaration is aspirational/unused by real events;
@@ -183,6 +203,8 @@ export function deriveLiveGoalBatchState(
     // direct SSE inspection: {"event_type":"goal_batch.manager_turn",...}.
     const eventType = (event['event_type'] ?? event['type']) as string | undefined
     const data = (event['data'] as Record<string, unknown> | undefined) ?? {}
+    const t = elapsedSecondsFor(event['timestamp'])
+    lastElapsed = Math.max(lastElapsed, t)
 
     if (eventType === 'resolver:phase' && typeof data['phase'] === 'string') {
       phase = data['phase']
@@ -197,7 +219,23 @@ export function deriveLiveGoalBatchState(
         type: _narrativeTypeFor(eventType, data['success'] !== false),
       })
     }
+    if (eventType === 'goal_batch.manager_tool_call') {
+      openCallStarts.push(t)
+    } else if (eventType === 'goal_batch.manager_tool_result') {
+      const start = openCallStarts.shift()
+      if (start !== undefined) {
+        const success = data['success'] !== false
+        spans.push({ start, end: t, type: success ? 'completed' : 'failed' })
+      }
+    }
   }
+  // Any calls still awaiting a result render as an in-flight span with no end.
+  for (const start of openCallStarts) {
+    spans.push({ start, type: 'calling' })
+  }
+
+  const derivedTimeline: TimelineLane[] =
+    spans.length > 0 ? [{ id: 'manager', label: 'Manager', spans }] : fallback.timeline
 
   return {
     ...fallback,
@@ -207,6 +245,11 @@ export function deriveLiveGoalBatchState(
     // narrative (if any) remains the fallback for the pre-events-arriving
     // window and for resolvers that don't emit these event types.
     narrative: narrative.length > 0 ? narrative : fallback.narrative,
+    timeline: derivedTimeline,
+    // elapsed_seconds anchors Timeline.tsx's own origin/now-line math to the
+    // same coordinate system used above; fall back to state.json's value
+    // when no events have been observed yet.
+    elapsed_seconds: events.length > 0 ? lastElapsed : fallback.elapsed_seconds,
   }
 }
 

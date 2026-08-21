@@ -51,20 +51,47 @@ function x(e, t) {
 	return e === "goal_batch.manager_tool_call" ? `Calling ${n}` : `${n} ${t.success === !1 ? "failed" : "succeeded"}`;
 }
 function S(e, t) {
-	let n = t.phase, r = t.manager_turn, i = [];
-	for (let t of e) {
-		let e = t.event_type ?? t.type, a = t.data ?? {};
-		e === "resolver:phase" && typeof a.phase == "string" && (n = a.phase), e === "goal_batch.manager_turn" && typeof a.turn == "number" && (r = a.turn), e && y.has(e) && i.push({
-			time: t.timestamp ?? "",
-			text: x(e, a),
-			type: b(e, a.success !== !1)
-		});
+	let n = t.phase, r = t.manager_turn, i = [], a = [], o = [], s = null, c = 0;
+	function l(e) {
+		if (typeof e != "string") return c;
+		let t = new Date(e).getTime();
+		return Number.isNaN(t) ? c : (s === null && (s = t), (t - s) / 1e3);
 	}
+	for (let t of e) {
+		let e = t.event_type ?? t.type, s = t.data ?? {}, u = l(t.timestamp);
+		if (c = Math.max(c, u), e === "resolver:phase" && typeof s.phase == "string" && (n = s.phase), e === "goal_batch.manager_turn" && typeof s.turn == "number" && (r = s.turn), e && y.has(e) && i.push({
+			time: t.timestamp ?? "",
+			text: x(e, s),
+			type: b(e, s.success !== !1)
+		}), e === "goal_batch.manager_tool_call") o.push(u);
+		else if (e === "goal_batch.manager_tool_result") {
+			let e = o.shift();
+			if (e !== void 0) {
+				let t = s.success !== !1;
+				a.push({
+					start: e,
+					end: u,
+					type: t ? "completed" : "failed"
+				});
+			}
+		}
+	}
+	for (let e of o) a.push({
+		start: e,
+		type: "calling"
+	});
+	let u = a.length > 0 ? [{
+		id: "manager",
+		label: "Manager",
+		spans: a
+	}] : t.timeline;
 	return {
 		...t,
 		phase: n,
 		manager_turn: r,
-		narrative: i.length > 0 ? i : t.narrative
+		narrative: i.length > 0 ? i : t.narrative,
+		timeline: u,
+		elapsed_seconds: e.length > 0 ? c : t.elapsed_seconds
 	};
 }
 //#endregion
