@@ -1,26 +1,26 @@
-import { useCallback as e, useEffect as t, useRef as n, useState as r } from "react";
-import { Fragment as i, jsx as a, jsxs as o } from "react/jsx-runtime";
+import { useCallback as e, useEffect as t, useMemo as n, useRef as r, useState as i } from "react";
+import { Fragment as a, jsx as o, jsxs as s } from "react/jsx-runtime";
 //#region \0rolldown/runtime.js
-var s = Object.create, c = Object.defineProperty, l = Object.getOwnPropertyDescriptor, u = Object.getOwnPropertyNames, d = Object.getPrototypeOf, f = Object.prototype.hasOwnProperty, p = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t.exports), m = (e, t) => {
+var c = Object.create, l = Object.defineProperty, u = Object.getOwnPropertyDescriptor, d = Object.getOwnPropertyNames, f = Object.getPrototypeOf, p = Object.prototype.hasOwnProperty, m = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t.exports), h = (e, t) => {
 	let n = {};
-	for (var r in e) c(n, r, {
+	for (var r in e) l(n, r, {
 		get: e[r],
 		enumerable: !0
 	});
-	return t || c(n, Symbol.toStringTag, { value: "Module" }), n;
-}, h = (e, t, n, r) => {
-	if (t && typeof t == "object" || typeof t == "function") for (var i = u(t), a = 0, o = i.length, s; a < o; a++) s = i[a], !f.call(e, s) && s !== n && c(e, s, {
+	return t || l(n, Symbol.toStringTag, { value: "Module" }), n;
+}, g = (e, t, n, r) => {
+	if (t && typeof t == "object" || typeof t == "function") for (var i = d(t), a = 0, o = i.length, s; a < o; a++) s = i[a], !p.call(e, s) && s !== n && l(e, s, {
 		get: ((e) => t[e]).bind(null, s),
-		enumerable: !(r = l(t, s)) || r.enumerable
+		enumerable: !(r = u(t, s)) || r.enumerable
 	});
 	return e;
-}, g = (e, t, n) => (n = e == null ? {} : s(d(e)), h(t || !e || !e.__esModule || !f.call(e, "default") ? c(n, "default", {
+}, _ = (e, t, n) => (n = e == null ? {} : c(f(e)), g(t || !e || !e.__esModule || !p.call(e, "default") ? l(n, "default", {
 	value: e,
 	enumerable: !0
 }) : n, e));
 //#endregion
 //#region src/types.ts
-function _(e) {
+function v(e) {
 	return !e || typeof e != "object" ? {
 		phase: "initializing",
 		phase_detail: "",
@@ -42,9 +42,34 @@ function _(e) {
 		timeline: Array.isArray(e.timeline) ? e.timeline : []
 	};
 }
+var y = /* @__PURE__ */ new Set(["goal_batch.manager_tool_call", "goal_batch.manager_tool_result"]);
+function b(e, t) {
+	return e === "goal_batch.manager_tool_call" ? "dispatch" : t ? "result" : "error";
+}
+function x(e, t) {
+	let n = typeof t.tool == "string" ? t.tool : "tool";
+	return e === "goal_batch.manager_tool_call" ? `Calling ${n}` : `${n} ${t.success === !1 ? "failed" : "succeeded"}`;
+}
+function S(e, t) {
+	let n = t.phase, r = t.manager_turn, i = [];
+	for (let t of e) {
+		let e = t.type, a = t.data ?? {};
+		e === "resolver:phase" && typeof a.phase == "string" && (n = a.phase), e === "goal_batch.manager_turn" && typeof a.turn == "number" && (r = a.turn), e && y.has(e) && i.push({
+			time: t.timestamp ?? "",
+			text: x(e, a),
+			type: b(e, a.success !== !1)
+		});
+	}
+	return {
+		...t,
+		phase: n,
+		manager_turn: r,
+		narrative: i.length > 0 ? i : t.narrative
+	};
+}
 //#endregion
 //#region src/constants.ts
-var v = {
+var C = {
 	void: "#080A10",
 	surface1: "#0D151C",
 	surface2: "#131B22",
@@ -69,7 +94,7 @@ var v = {
 	borderDim: "#2A323D",
 	borderAccent: "#00E5FF",
 	borderAlarm: "#FF003C"
-}, y = {
+}, w = {
 	cyanSoft: "0 0 6px rgba(0, 229, 255, 0.35)",
 	cyanMedium: "0 0 10px rgba(0, 229, 255, 0.55), 0 0 20px rgba(0, 229, 255, 0.25)",
 	cyanStrong: "0 0 14px rgba(0, 229, 255, 0.75), 0 0 30px rgba(0, 229, 255, 0.40)",
@@ -81,24 +106,24 @@ var v = {
 	greenMedium: "0 0 10px rgba(0, 255, 128, 0.55)",
 	textCyan: "0 0 6px rgba(0, 229, 255, 0.80)",
 	textRed: "0 0 6px rgba(255, 0, 60, 0.80)"
-}, b = {
+}, T = {
 	mono: "'JetBrains Mono', 'IBM Plex Mono', 'Geist Mono', monospace",
 	ui: "'Inter', 'Geist', 'Roboto', sans-serif",
 	code: "'JetBrains Mono', monospace"
-}, x = {
+}, E = {
 	tight: "-0.01em",
 	normal: "0",
 	wide: "0.04em",
 	section: "0.08em",
 	wider: "0.12em"
-}, S = {
+}, D = {
 	none: "0",
 	sm: "4px",
 	md: "6px",
 	lg: "8px",
 	xl: "12px",
 	pill: "9999px"
-}, C = {
+}, O = {
 	1: "4px",
 	2: "8px",
 	3: "12px",
@@ -108,7 +133,7 @@ var v = {
 	8: "32px",
 	12: "48px",
 	16: "64px"
-}, w = {
+}, k = {
 	durationInstant: "75ms",
 	durationFast: "150ms",
 	durationModerate: "250ms",
@@ -117,8 +142,8 @@ var v = {
 	easeInOut: "cubic-bezier(0.45, 0, 0.55, 1)",
 	easeSpring: "cubic-bezier(0.34, 1.56, 0.64, 1)"
 };
-v.void, ["linear-gradient(0deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px)", "linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px)"].join(", ");
-var T = {
+C.void, ["linear-gradient(0deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px)", "linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px)"].join(", ");
+var ee = {
 	launched: {
 		fill: "#0D1117",
 		fillOpacity: "1.0",
@@ -164,12 +189,12 @@ var T = {
 };
 //#endregion
 //#region src/utils/timeFormat.ts
-function E(e) {
+function te(e) {
 	if (e <= 0) return "0s";
 	let t = Math.floor(e), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = t % 60;
 	return n > 0 ? `${n}h ${r}m` : r > 0 ? `${r}m ${i}s` : `${i}s`;
 }
-function D(e) {
+function A(e) {
 	try {
 		let t = new Date(e);
 		return isNaN(t.getTime()) ? e : t.toLocaleTimeString("en-US", { hour12: !1 });
@@ -179,47 +204,47 @@ function D(e) {
 }
 //#endregion
 //#region src/components/LaneRegistry.tsx
-var O = "\n@keyframes goal-batch-roster-pulse {\n  0%   { opacity: 1; }\n  50%  { opacity: 0.5; }\n  100% { opacity: 1; }\n}\n";
-function k() {
+var j = "\n@keyframes goal-batch-roster-pulse {\n  0%   { opacity: 1; }\n  50%  { opacity: 0.5; }\n  100% { opacity: 1; }\n}\n";
+function ne() {
 	if (typeof document > "u") return;
 	let e = "goal-batch-roster-pulse-style";
 	if (!document.getElementById(e)) {
 		let t = document.createElement("style");
-		t.id = e, t.textContent = O, document.head.appendChild(t);
+		t.id = e, t.textContent = j, document.head.appendChild(t);
 	}
 }
-function ee(e) {
+function re(e) {
 	switch (e) {
-		case "completed": return v.completed;
-		case "running": return v.cyan;
-		case "failed": return v.alarm;
-		case "launched": return v.pending;
+		case "completed": return C.completed;
+		case "running": return C.cyan;
+		case "failed": return C.alarm;
+		case "launched": return C.pending;
 	}
 }
-function te(e) {
+function M(e) {
 	switch (e) {
 		case "completed": return {
 			bg: "rgba(0, 255, 128, 0.10)",
-			text: v.completed
+			text: C.completed
 		};
 		case "running": return {
 			bg: "rgba(0, 229, 255, 0.12)",
-			text: v.cyan,
-			glow: y.cyanSoft
+			text: C.cyan,
+			glow: w.cyanSoft
 		};
 		case "failed": return {
 			bg: "rgba(255, 77, 77, 0.12)",
-			text: v.error
+			text: C.error
 		};
 		case "launched": return {
 			bg: "rgba(55, 71, 79, 0.25)",
-			text: v.textTertiary
+			text: C.textTertiary
 		};
 	}
 }
-function A({ status: e }) {
-	k();
-	let t = ee(e), n = e === "running", r = e === "launched", i = {
+function ie({ status: e }) {
+	ne();
+	let t = re(e), n = e === "running", r = e === "launched", i = {
 		display: "inline-block",
 		width: "8px",
 		height: "8px",
@@ -227,51 +252,51 @@ function A({ status: e }) {
 		flexShrink: 0,
 		boxSizing: "border-box"
 	};
-	return r ? /* @__PURE__ */ a("span", { style: {
+	return r ? /* @__PURE__ */ o("span", { style: {
 		...i,
 		background: "transparent",
 		borderWidth: "1.5px",
 		borderStyle: "dashed",
 		borderColor: t
-	} }) : /* @__PURE__ */ a("span", { style: {
+	} }) : /* @__PURE__ */ o("span", { style: {
 		...i,
 		background: t,
 		...n ? {
-			boxShadow: y.cyanSoft,
+			boxShadow: w.cyanSoft,
 			animation: "goal-batch-roster-pulse 1.5s ease-in-out infinite"
 		} : {}
 	} });
 }
-function j({ laneId: e, lane: t, isSelected: n, onSelectLane: i }) {
-	let [s, c] = r(!1), l = te(t.status), u = {
+function ae({ laneId: e, lane: t, isSelected: n, onSelectLane: r }) {
+	let [a, c] = i(!1), l = M(t.status), u = {
 		display: "flex",
 		flexDirection: "row",
 		alignItems: "center",
-		gap: C[3],
-		padding: `${C[2]} ${C[3]}`,
+		gap: O[3],
+		padding: `${O[2]} ${O[3]}`,
 		cursor: "pointer",
 		boxSizing: "border-box"
 	}, d = n ? {
 		...u,
-		borderLeft: `2px solid ${v.cyan}`,
+		borderLeft: `2px solid ${C.cyan}`,
 		background: "rgba(0, 229, 255, 0.06)"
 	} : {
 		...u,
-		...s ? { background: "rgba(255, 255, 255, 0.02)" } : {}
+		...a ? { background: "rgba(255, 255, 255, 0.02)" } : {}
 	};
-	return /* @__PURE__ */ o("div", {
+	return /* @__PURE__ */ s("div", {
 		"data-testid": `lane-row-${e}`,
 		style: d,
-		onClick: () => i(n ? null : e),
+		onClick: () => r(n ? null : e),
 		onMouseEnter: () => c(!0),
 		onMouseLeave: () => c(!1),
 		children: [
-			/* @__PURE__ */ a(A, { status: t.status }),
-			/* @__PURE__ */ a("span", {
+			/* @__PURE__ */ o(ie, { status: t.status }),
+			/* @__PURE__ */ o("span", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "12px",
-					color: v.textPrimary,
+					color: C.textPrimary,
 					flex: 1,
 					overflow: "hidden",
 					textOverflow: "ellipsis",
@@ -280,11 +305,11 @@ function j({ laneId: e, lane: t, isSelected: n, onSelectLane: i }) {
 				},
 				children: t.name
 			}),
-			/* @__PURE__ */ a("span", {
+			/* @__PURE__ */ o("span", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "10px",
-					color: v.textTertiary,
+					color: C.textTertiary,
 					flexShrink: 0,
 					overflow: "hidden",
 					textOverflow: "ellipsis",
@@ -293,185 +318,185 @@ function j({ laneId: e, lane: t, isSelected: n, onSelectLane: i }) {
 				},
 				children: t.branch
 			}),
-			/* @__PURE__ */ a("span", {
+			/* @__PURE__ */ o("span", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "10px",
 					textTransform: "uppercase",
 					borderRadius: "2px",
-					padding: `1px ${C[1]}`,
+					padding: `1px ${O[1]}`,
 					background: l.bg,
 					color: l.text,
 					...l.glow ? { boxShadow: l.glow } : {}
 				},
 				children: t.status.toUpperCase()
 			}),
-			/* @__PURE__ */ a("span", {
+			/* @__PURE__ */ o("span", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "11px",
-					color: v.textTertiary,
+					color: C.textTertiary,
 					textAlign: "right",
 					minWidth: "40px",
 					flexShrink: 0
 				},
-				children: E(t.elapsed_seconds)
+				children: te(t.elapsed_seconds)
 			})
 		]
 	});
 }
-function ne({ lanes: e, selectedLaneId: t, onSelectLane: r }) {
-	let i = n({});
+function oe({ lanes: e, selectedLaneId: t, onSelectLane: n }) {
+	let i = r({});
 	for (let [t, n] of Object.entries(e)) i.current[t] = n;
-	let s = Object.entries(i.current);
-	return /* @__PURE__ */ o("div", {
+	let a = Object.entries(i.current);
+	return /* @__PURE__ */ s("div", {
 		style: {
 			display: "flex",
 			flexDirection: "column"
 		},
 		children: [
-			/* @__PURE__ */ a("div", {
+			/* @__PURE__ */ o("div", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "11px",
 					textTransform: "uppercase",
-					letterSpacing: x.section,
-					color: v.textTertiary,
-					padding: `${C[2]} ${C[3]}`
+					letterSpacing: E.section,
+					color: C.textTertiary,
+					padding: `${O[2]} ${O[3]}`
 				},
 				children: "Lane Registry"
 			}),
-			s.length === 0 && /* @__PURE__ */ a("div", {
+			a.length === 0 && /* @__PURE__ */ o("div", {
 				style: {
-					fontFamily: b.ui,
+					fontFamily: T.ui,
 					fontSize: "12px",
-					color: v.textTertiary,
+					color: C.textTertiary,
 					textAlign: "center",
-					padding: `${C[4]} ${C[3]}`
+					padding: `${O[4]} ${O[3]}`
 				},
 				children: "No lanes launched yet"
 			}),
-			s.map(([e, n]) => /* @__PURE__ */ a(j, {
+			a.map(([e, r]) => /* @__PURE__ */ o(ae, {
 				laneId: e,
-				lane: n,
+				lane: r,
 				isSelected: t === e,
-				onSelectLane: r
+				onSelectLane: n
 			}, e))
 		]
 	});
 }
 //#endregion
 //#region src/components/NarrativeFeed.tsx
-var re = "\n@keyframes goal-batch-alarm-pulse {\n  0%, 100% { opacity: 1; }\n  50%       { opacity: 0.5; }\n}\n", M = {
+var se = "\n@keyframes goal-batch-alarm-pulse {\n  0%, 100% { opacity: 1; }\n  50%       { opacity: 0.5; }\n}\n", ce = {
 	status: {
-		color: v.textSecondary,
-		bg: v.surface2
+		color: C.textSecondary,
+		bg: C.surface2
 	},
 	thinking: {
-		color: v.cyan,
+		color: C.cyan,
 		bg: "rgba(0, 229, 255, 0.06)"
 	},
 	dispatch: {
-		color: v.cyan,
+		color: C.cyan,
 		bg: "rgba(0, 229, 255, 0.06)"
 	},
 	result: {
-		color: v.completed,
+		color: C.completed,
 		bg: "rgba(0, 255, 128, 0.06)"
 	},
 	error: {
-		color: v.alarm,
+		color: C.alarm,
 		bg: "rgba(255, 0, 60, 0.06)",
-		glow: y.redSoft
+		glow: w.redSoft
 	},
 	user: {
-		color: v.alarm,
+		color: C.alarm,
 		bg: "rgba(255, 0, 60, 0.06)",
-		glow: y.redSoft
+		glow: w.redSoft
 	}
 };
-function ie({ narrative: e, following: i = !0 }) {
-	let s = n(null), [c, l] = r(!1);
+function le({ narrative: e, following: n = !0 }) {
+	let a = r(null), [c, l] = i(!1);
 	t(() => {
-		i && !c && s.current && (s.current.scrollTop = s.current.scrollHeight);
+		n && !c && a.current && (a.current.scrollTop = a.current.scrollHeight);
 	}, [
 		e,
-		i,
+		n,
 		c
 	]);
 	function u() {
-		let e = s.current;
+		let e = a.current;
 		if (!e) return;
 		let t = e.scrollHeight - e.scrollTop - e.clientHeight <= 20;
 		l(!t);
 	}
-	return /* @__PURE__ */ o("div", {
+	return /* @__PURE__ */ s("div", {
 		style: {
 			display: "flex",
 			flexDirection: "column",
 			height: "100%"
 		},
 		children: [
-			/* @__PURE__ */ a("style", { children: re }),
-			/* @__PURE__ */ a("div", {
+			/* @__PURE__ */ o("style", { children: se }),
+			/* @__PURE__ */ o("div", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "11px",
 					textTransform: "uppercase",
-					letterSpacing: x.section,
-					color: v.textSecondary,
-					padding: `${C[2]} ${C[3]}`,
+					letterSpacing: E.section,
+					color: C.textSecondary,
+					padding: `${O[2]} ${O[3]}`,
 					flexShrink: 0
 				},
 				children: "Narrative"
 			}),
-			/* @__PURE__ */ o("div", {
-				ref: s,
+			/* @__PURE__ */ s("div", {
+				ref: a,
 				style: {
 					flex: 1,
 					minHeight: 0,
 					overflowY: "auto"
 				},
 				onScroll: u,
-				children: [e.length === 0 && /* @__PURE__ */ a("div", {
+				children: [e.length === 0 && /* @__PURE__ */ o("div", {
 					style: {
-						fontFamily: b.ui,
+						fontFamily: T.ui,
 						fontSize: "12px",
-						color: v.textTertiary,
+						color: C.textTertiary,
 						textAlign: "center",
-						padding: `${C[4]} ${C[3]}`
+						padding: `${O[4]} ${O[3]}`
 					},
 					children: "No narrative entries yet"
 				}), e.map((t, n) => {
-					let r = n === e.length - 1, i = M[t.type];
-					return /* @__PURE__ */ o("div", {
+					let r = n === e.length - 1, i = ce[t.type];
+					return /* @__PURE__ */ s("div", {
 						"data-testid": "narrative-entry",
 						style: {
-							padding: `${C[2]} ${C[3]}`,
-							borderBottom: `1px solid ${v.borderSubtle}`,
-							borderLeft: r ? `2px solid ${v.cyan}` : "2px solid transparent",
-							transition: `border-color ${w.durationFast} ${w.easeOut}`
+							padding: `${O[2]} ${O[3]}`,
+							borderBottom: `1px solid ${C.borderSubtle}`,
+							borderLeft: r ? `2px solid ${C.cyan}` : "2px solid transparent",
+							transition: `border-color ${k.durationFast} ${k.easeOut}`
 						},
-						children: [/* @__PURE__ */ o("div", {
+						children: [/* @__PURE__ */ s("div", {
 							style: {
 								display: "flex",
 								alignItems: "center",
-								gap: C[2],
-								marginBottom: C[1]
+								gap: O[2],
+								marginBottom: O[1]
 							},
-							children: [/* @__PURE__ */ a("span", {
+							children: [/* @__PURE__ */ o("span", {
 								style: {
-									fontFamily: b.mono,
+									fontFamily: T.mono,
 									fontSize: "10px",
-									color: v.textTertiary
+									color: C.textTertiary
 								},
-								children: D(t.time)
-							}), /* @__PURE__ */ a("span", {
+								children: A(t.time)
+							}), /* @__PURE__ */ o("span", {
 								style: {
-									fontFamily: b.mono,
+									fontFamily: T.mono,
 									fontSize: "10px",
 									textTransform: "uppercase",
-									letterSpacing: x.section,
+									letterSpacing: E.section,
 									padding: "1px 6px",
 									borderRadius: "2px",
 									background: i.bg,
@@ -481,11 +506,11 @@ function ie({ narrative: e, following: i = !0 }) {
 								},
 								children: t.type.toUpperCase()
 							})]
-						}), /* @__PURE__ */ a("div", {
+						}), /* @__PURE__ */ o("div", {
 							style: {
-								fontFamily: b.ui,
+								fontFamily: T.ui,
 								fontSize: "12px",
-								color: v.textSecondary,
+								color: C.textSecondary,
 								lineHeight: "1.5"
 							},
 							children: t.text
@@ -496,77 +521,77 @@ function ie({ narrative: e, following: i = !0 }) {
 		]
 	});
 }
-function ae(e) {
+function ue(e) {
 	let t = Infinity;
 	for (let n of e) for (let e of n.spans) e.start < t && (t = e.start);
 	return t === Infinity ? 0 : t;
 }
-function oe(e) {
+function de(e) {
 	return [...e].sort((e, t) => e.id === "manager" ? -1 : +(t.id === "manager"));
 }
-function se({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r }) {
-	let i = oe(e), s = i.length, c = ae(e), l = Math.max(t, 10), u = Date.now() - t * 1e3, d = Math.max(1, (l - c) * 4 + 50), f = 24 + s * 36, p = Math.max(0, (t - c) * 4);
-	return /* @__PURE__ */ o("div", {
+function fe({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r }) {
+	let i = de(e), a = i.length, c = ue(e), l = Math.max(t, 10), u = Date.now() - t * 1e3, d = Math.max(1, (l - c) * 4 + 50), f = 24 + a * 36, p = Math.max(0, (t - c) * 4);
+	return /* @__PURE__ */ s("div", {
 		"data-testid": "timeline",
 		style: {
 			display: "flex",
 			flexDirection: "column",
 			width: "100%",
 			height: "100%",
-			background: v.void
+			background: C.void
 		},
 		children: [
-			/* @__PURE__ */ a("div", {
+			/* @__PURE__ */ o("div", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "11px",
 					textTransform: "uppercase",
 					letterSpacing: "0.08em",
-					color: v.textSecondary,
+					color: C.textSecondary,
 					padding: "8px 12px",
-					borderBottom: `1px solid ${v.borderSubtle}`,
+					borderBottom: `1px solid ${C.borderSubtle}`,
 					flexShrink: 0
 				},
 				children: "Timeline"
 			}),
-			i.length === 0 && /* @__PURE__ */ a("div", {
+			i.length === 0 && /* @__PURE__ */ o("div", {
 				"data-testid": "timeline-empty-state",
 				style: {
 					flex: 1,
 					display: "flex",
 					alignItems: "center",
 					justifyContent: "center",
-					fontFamily: b.ui,
+					fontFamily: T.ui,
 					fontSize: "12px",
-					color: v.textTertiary,
+					color: C.textTertiary,
 					textAlign: "center"
 				},
 				children: "Timeline will appear when the manager begins working"
 			}),
-			i.length > 0 && /* @__PURE__ */ o("div", {
+			i.length > 0 && /* @__PURE__ */ s("div", {
 				style: {
 					display: "flex",
 					flex: 1,
 					minHeight: 0,
 					overflow: "auto"
 				},
-				children: [/* @__PURE__ */ o("div", {
+				children: [/* @__PURE__ */ s("div", {
 					"data-testid": "lane-labels",
 					style: {
 						width: 120,
 						flexShrink: 0,
 						display: "flex",
 						flexDirection: "column",
-						background: v.surface1,
-						borderRight: `1px solid ${v.borderSubtle}`
+						background: C.surface1,
+						borderRight: `1px solid ${C.borderSubtle}`
 					},
-					children: [/* @__PURE__ */ a("div", { style: {
+					children: [/* @__PURE__ */ o("div", { style: {
 						height: 24,
 						flexShrink: 0,
-						borderBottom: `1px solid ${v.borderSubtle}`
+						borderBottom: `1px solid ${C.borderSubtle}`
 					} }), i.map((e) => {
 						let t = n === e.id, i = e.id === "manager";
-						return /* @__PURE__ */ a("div", {
+						return /* @__PURE__ */ o("div", {
 							"data-testid": `lane-label-${e.id}`,
 							onClick: () => {
 								i || r(t ? null : e.id);
@@ -578,10 +603,10 @@ function se({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 								paddingLeft: "6px",
 								paddingRight: "4px",
 								cursor: i ? "default" : "pointer",
-								fontFamily: b.mono,
+								fontFamily: T.mono,
 								fontSize: "11px",
-								color: t ? v.textAccent : v.textSecondary,
-								borderLeft: t ? `2px solid ${v.borderAccent}` : "2px solid transparent",
+								color: t ? C.textAccent : C.textSecondary,
+								borderLeft: t ? `2px solid ${C.borderAccent}` : "2px solid transparent",
 								boxSizing: "border-box",
 								overflow: "hidden",
 								textOverflow: "ellipsis",
@@ -591,15 +616,15 @@ function se({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 							children: e.label
 						}, e.id);
 					})]
-				}), /* @__PURE__ */ o("svg", {
+				}), /* @__PURE__ */ s("svg", {
 					"data-testid": "timeline-svg",
 					width: d,
 					height: f,
 					style: { display: "block" },
 					children: [
 						i.map((e, t) => {
-							let n = 24 + t * 36, r = t % 2 == 0 ? v.surface1 : v.surface2;
-							return /* @__PURE__ */ a("rect", {
+							let n = 24 + t * 36, r = t % 2 == 0 ? C.surface1 : C.surface2;
+							return /* @__PURE__ */ o("rect", {
 								x: 0,
 								y: n,
 								width: d,
@@ -608,20 +633,20 @@ function se({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 								opacity: .5
 							}, e.id);
 						}),
-						/* @__PURE__ */ a("rect", {
+						/* @__PURE__ */ o("rect", {
 							x: 0,
 							y: 0,
 							width: d,
 							height: 24,
-							fill: v.surface1
+							fill: C.surface1
 						}),
 						i.map((e, n) => {
 							let r = 24 + n * 36 + 6;
-							return /* @__PURE__ */ a("g", {
+							return /* @__PURE__ */ o("g", {
 								"data-testid": `timeline-lane-${e.id}`,
 								children: e.spans.map((n, i) => {
-									let o = n.start - c, s = n.end == null ? t - c : n.end - c, l = o * 4, u = Math.max(2, (s - o) * 4), d = T[n.type] ?? T.launched;
-									return /* @__PURE__ */ a("rect", {
+									let a = n.start - c, s = n.end == null ? t - c : n.end - c, l = a * 4, u = Math.max(2, (s - a) * 4), d = ee[n.type] ?? ee.launched;
+									return /* @__PURE__ */ o("rect", {
 										"data-testid": `timeline-span-${e.id}-${i}`,
 										x: l,
 										y: r,
@@ -637,21 +662,21 @@ function se({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 								})
 							}, e.id);
 						}),
-						/* @__PURE__ */ a("text", {
+						/* @__PURE__ */ o("text", {
 							x: 4,
 							y: 18,
-							fill: v.textTertiary,
-							fontFamily: b.mono,
+							fill: C.textTertiary,
+							fontFamily: T.mono,
 							fontSize: 9,
-							children: D(new Date(u + c * 1e3).toISOString())
+							children: A(new Date(u + c * 1e3).toISOString())
 						}),
-						/* @__PURE__ */ a("line", {
+						/* @__PURE__ */ o("line", {
 							"data-testid": "now-line",
 							x1: p,
 							y1: 0,
 							x2: p,
 							y2: f,
-							stroke: v.cyan,
+							stroke: C.cyan,
 							strokeWidth: 1.5,
 							opacity: .85
 						})
@@ -663,43 +688,43 @@ function se({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 }
 //#endregion
 //#region node_modules/comma-separated-tokens/index.js
-function ce(e, t) {
+function pe(e, t) {
 	let n = t || {};
 	return (e[e.length - 1] === "" ? [...e, ""] : e).join((n.padRight ? " " : "") + "," + (n.padLeft === !1 ? "" : " ")).trim();
 }
 //#endregion
 //#region node_modules/estree-util-is-identifier-name/lib/index.js
-var le = /^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u, ue = /^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u, de = {};
-function fe(e, t) {
-	return ((t || de).jsx ? ue : le).test(e);
+var me = /^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u, he = /^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u, ge = {};
+function _e(e, t) {
+	return ((t || ge).jsx ? he : me).test(e);
 }
 //#endregion
 //#region node_modules/hast-util-whitespace/lib/index.js
-var pe = /[ \t\n\f\r]/g;
-function me(e) {
-	return typeof e == "object" ? e.type === "text" && he(e.value) : he(e);
+var ve = /[ \t\n\f\r]/g;
+function ye(e) {
+	return typeof e == "object" ? e.type === "text" && be(e.value) : be(e);
 }
-function he(e) {
-	return e.replace(pe, "") === "";
+function be(e) {
+	return e.replace(ve, "") === "";
 }
 //#endregion
 //#region node_modules/property-information/lib/util/schema.js
-var ge = class {
+var xe = class {
 	constructor(e, t, n) {
 		this.normal = t, this.property = e, n && (this.space = n);
 	}
 };
-ge.prototype.normal = {}, ge.prototype.property = {}, ge.prototype.space = void 0;
+xe.prototype.normal = {}, xe.prototype.property = {}, xe.prototype.space = void 0;
 //#endregion
 //#region node_modules/property-information/lib/util/merge.js
-function _e(e, t) {
+function Se(e, t) {
 	let n = {}, r = {};
 	for (let t of e) Object.assign(n, t.property), Object.assign(r, t.normal);
-	return new ge(n, r, t);
+	return new xe(n, r, t);
 }
 //#endregion
 //#region node_modules/property-information/lib/normalize.js
-function ve(e) {
+function Ce(e) {
 	return e.toLowerCase();
 }
 //#endregion
@@ -712,46 +737,46 @@ var N = class {
 N.prototype.attribute = "", N.prototype.booleanish = !1, N.prototype.boolean = !1, N.prototype.commaOrSpaceSeparated = !1, N.prototype.commaSeparated = !1, N.prototype.defined = !1, N.prototype.mustUseProperty = !1, N.prototype.number = !1, N.prototype.overloadedBoolean = !1, N.prototype.property = "", N.prototype.spaceSeparated = !1, N.prototype.space = void 0;
 //#endregion
 //#region node_modules/property-information/lib/util/types.js
-var ye = /* @__PURE__ */ m({
+var we = /* @__PURE__ */ h({
 	boolean: () => P,
 	booleanish: () => F,
-	commaOrSpaceSeparated: () => z,
-	commaSeparated: () => R,
+	commaOrSpaceSeparated: () => R,
+	commaSeparated: () => De,
 	number: () => I,
-	overloadedBoolean: () => xe,
+	overloadedBoolean: () => Ee,
 	spaceSeparated: () => L
-}), be = 0, P = Se(), F = Se(), xe = Se(), I = Se(), L = Se(), R = Se(), z = Se();
-function Se() {
-	return 2 ** ++be;
+}), Te = 0, P = Oe(), F = Oe(), Ee = Oe(), I = Oe(), L = Oe(), De = Oe(), R = Oe();
+function Oe() {
+	return 2 ** ++Te;
 }
 //#endregion
 //#region node_modules/property-information/lib/util/defined-info.js
-var Ce = Object.keys(ye), we = class extends N {
+var ke = Object.keys(we), Ae = class extends N {
 	constructor(e, t, n, r) {
 		let i = -1;
-		if (super(e, t), Te(this, "space", r), typeof n == "number") for (; ++i < Ce.length;) {
-			let e = Ce[i];
-			Te(this, Ce[i], (n & ye[e]) === ye[e]);
+		if (super(e, t), je(this, "space", r), typeof n == "number") for (; ++i < ke.length;) {
+			let e = ke[i];
+			je(this, ke[i], (n & we[e]) === we[e]);
 		}
 	}
 };
-we.prototype.defined = !0;
-function Te(e, t, n) {
+Ae.prototype.defined = !0;
+function je(e, t, n) {
 	n && (e[t] = n);
 }
 //#endregion
 //#region node_modules/property-information/lib/util/create.js
-function Ee(e) {
+function Me(e) {
 	let t = {}, n = {};
 	for (let [r, i] of Object.entries(e.properties)) {
-		let a = new we(r, e.transform(e.attributes || {}, r), i, e.space);
-		e.mustUseProperty && e.mustUseProperty.includes(r) && (a.mustUseProperty = !0), t[r] = a, n[ve(r)] = r, n[ve(a.attribute)] = r;
+		let a = new Ae(r, e.transform(e.attributes || {}, r), i, e.space);
+		e.mustUseProperty && e.mustUseProperty.includes(r) && (a.mustUseProperty = !0), t[r] = a, n[Ce(r)] = r, n[Ce(a.attribute)] = r;
 	}
-	return new ge(t, n, e.space);
+	return new xe(t, n, e.space);
 }
 //#endregion
 //#region node_modules/property-information/lib/aria.js
-var De = Ee({
+var Ne = Me({
 	properties: {
 		ariaActiveDescendant: null,
 		ariaAtomic: F,
@@ -809,17 +834,17 @@ var De = Ee({
 });
 //#endregion
 //#region node_modules/property-information/lib/util/case-sensitive-transform.js
-function Oe(e, t) {
+function Pe(e, t) {
 	return t in e ? e[t] : t;
 }
 //#endregion
 //#region node_modules/property-information/lib/util/case-insensitive-transform.js
-function ke(e, t) {
-	return Oe(e, t.toLowerCase());
+function Fe(e, t) {
+	return Pe(e, t.toLowerCase());
 }
 //#endregion
 //#region node_modules/property-information/lib/html.js
-var Ae = Ee({
+var Ie = Me({
 	attributes: {
 		acceptcharset: "accept-charset",
 		classname: "class",
@@ -834,7 +859,7 @@ var Ae = Ee({
 	],
 	properties: {
 		abbr: null,
-		accept: R,
+		accept: De,
 		acceptCharset: L,
 		accessKey: L,
 		action: null,
@@ -866,7 +891,7 @@ var Ae = Ee({
 		contentEditable: F,
 		controls: P,
 		controlsList: L,
-		coords: I | R,
+		coords: I | De,
 		crossOrigin: null,
 		data: null,
 		dateTime: null,
@@ -876,7 +901,7 @@ var Ae = Ee({
 		dir: null,
 		dirName: null,
 		disabled: P,
-		download: xe,
+		download: Ee,
 		draggable: F,
 		encType: null,
 		enterKeyHint: null,
@@ -889,7 +914,7 @@ var Ae = Ee({
 		formTarget: null,
 		headers: L,
 		height: I,
-		hidden: xe,
+		hidden: Ee,
 		high: I,
 		href: null,
 		hrefLang: null,
@@ -1128,7 +1153,7 @@ var Ae = Ee({
 		credentialless: P,
 		disablePictureInPicture: P,
 		disableRemotePlayback: P,
-		exportParts: R,
+		exportParts: De,
 		part: L,
 		prefix: null,
 		property: null,
@@ -1137,8 +1162,8 @@ var Ae = Ee({
 		unselectable: null
 	},
 	space: "html",
-	transform: ke
-}), je = Ee({
+	transform: Fe
+}), Le = Me({
 	attributes: {
 		accentHeight: "accent-height",
 		alignmentBaseline: "alignment-baseline",
@@ -1315,7 +1340,7 @@ var Ae = Ee({
 		timelineBegin: "timelinebegin"
 	},
 	properties: {
-		about: z,
+		about: R,
 		accentHeight: I,
 		accumulate: null,
 		additive: null,
@@ -1397,9 +1422,9 @@ var Ae = Ee({
 		from: null,
 		fx: null,
 		fy: null,
-		g1: R,
-		g2: R,
-		glyphName: R,
+		g1: De,
+		g2: De,
+		glyphName: De,
 		glyphOrientationHorizontal: null,
 		glyphOrientationVertical: null,
 		glyphRef: null,
@@ -1427,7 +1452,7 @@ var Ae = Ee({
 		k2: I,
 		k3: I,
 		k4: I,
-		kernelMatrix: z,
+		kernelMatrix: R,
 		kernelUnitLength: null,
 		keyPoints: null,
 		keySplines: null,
@@ -1582,21 +1607,21 @@ var Ae = Ee({
 		preserveAspectRatio: null,
 		primitiveUnits: null,
 		propagate: null,
-		property: z,
+		property: R,
 		r: null,
 		radius: null,
 		referrerPolicy: null,
 		refX: null,
 		refY: null,
-		rel: z,
-		rev: z,
+		rel: R,
+		rev: R,
 		renderingIntent: null,
 		repeatCount: null,
 		repeatDur: null,
-		requiredExtensions: z,
-		requiredFeatures: z,
-		requiredFonts: z,
-		requiredFormats: z,
+		requiredExtensions: R,
+		requiredFeatures: R,
+		requiredFonts: R,
+		requiredFormats: R,
 		resource: null,
 		restart: null,
 		result: null,
@@ -1624,7 +1649,7 @@ var Ae = Ee({
 		strikethroughThickness: I,
 		string: null,
 		stroke: null,
-		strokeDashArray: z,
+		strokeDashArray: R,
 		strokeDashOffset: null,
 		strokeLineCap: null,
 		strokeLineJoin: null,
@@ -1638,7 +1663,7 @@ var Ae = Ee({
 		syncMaster: null,
 		syncTolerance: null,
 		syncToleranceDefault: null,
-		systemLanguage: z,
+		systemLanguage: R,
 		tabIndex: I,
 		tableValues: null,
 		target: null,
@@ -1652,7 +1677,7 @@ var Ae = Ee({
 		title: null,
 		transformBehavior: null,
 		type: null,
-		typeOf: z,
+		typeOf: R,
 		to: null,
 		transform: null,
 		transformOrigin: null,
@@ -1694,8 +1719,8 @@ var Ae = Ee({
 		zoomAndPan: null
 	},
 	space: "svg",
-	transform: Oe
-}), Me = Ee({
+	transform: Pe
+}), Re = Me({
 	properties: {
 		xLinkActuate: null,
 		xLinkArcRole: null,
@@ -1709,15 +1734,15 @@ var Ae = Ee({
 	transform(e, t) {
 		return "xlink:" + t.slice(5).toLowerCase();
 	}
-}), Ne = Ee({
+}), ze = Me({
 	attributes: { xmlnsxlink: "xmlns:xlink" },
 	properties: {
 		xmlnsXLink: null,
 		xmlns: null
 	},
 	space: "xmlns",
-	transform: ke
-}), Pe = Ee({
+	transform: Fe
+}), Be = Me({
 	properties: {
 		xmlBase: null,
 		xmlLang: null,
@@ -1727,7 +1752,7 @@ var Ae = Ee({
 	transform(e, t) {
 		return "xml:" + t.slice(3).toLowerCase();
 	}
-}), Fe = {
+}), Ve = {
 	classId: "classID",
 	dataType: "datatype",
 	itemId: "itemID",
@@ -1745,54 +1770,54 @@ var Ae = Ee({
 	xLinkTitle: "xlinkTitle",
 	xLinkType: "xlinkType",
 	xmlnsXLink: "xmlnsXlink"
-}, Ie = /[A-Z]/g, Le = /-[a-z]/g, Re = /^data[-\w.:]+$/i;
-function ze(e, t) {
-	let n = ve(t), r = t, i = N;
+}, He = /[A-Z]/g, Ue = /-[a-z]/g, We = /^data[-\w.:]+$/i;
+function Ge(e, t) {
+	let n = Ce(t), r = t, i = N;
 	if (n in e.normal) return e.property[e.normal[n]];
-	if (n.length > 4 && n.slice(0, 4) === "data" && Re.test(t)) {
+	if (n.length > 4 && n.slice(0, 4) === "data" && We.test(t)) {
 		if (t.charAt(4) === "-") {
-			let e = t.slice(5).replace(Le, Ve);
+			let e = t.slice(5).replace(Ue, qe);
 			r = "data" + e.charAt(0).toUpperCase() + e.slice(1);
 		} else {
 			let e = t.slice(4);
-			if (!Le.test(e)) {
-				let n = e.replace(Ie, Be);
+			if (!Ue.test(e)) {
+				let n = e.replace(He, Ke);
 				n.charAt(0) !== "-" && (n = "-" + n), t = "data" + n;
 			}
 		}
-		i = we;
+		i = Ae;
 	}
 	return new i(r, t);
 }
-function Be(e) {
+function Ke(e) {
 	return "-" + e.toLowerCase();
 }
-function Ve(e) {
+function qe(e) {
 	return e.charAt(1).toUpperCase();
 }
 //#endregion
 //#region node_modules/property-information/index.js
-var He = _e([
-	De,
-	Ae,
-	Me,
+var Je = Se([
 	Ne,
-	Pe
-], "html"), Ue = _e([
-	De,
-	je,
-	Me,
+	Ie,
+	Re,
+	ze,
+	Be
+], "html"), Ye = Se([
 	Ne,
-	Pe
+	Le,
+	Re,
+	ze,
+	Be
 ], "svg");
 //#endregion
 //#region node_modules/space-separated-tokens/index.js
-function We(e) {
+function Xe(e) {
 	return e.join(" ").trim();
 }
 //#endregion
 //#region node_modules/inline-style-parser/cjs/index.js
-var Ge = /* @__PURE__ */ p(((e, t) => {
+var Ze = /* @__PURE__ */ m(((e, t) => {
 	var n = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g, r = /\n/g, i = /^\s*/, a = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/, o = /^:\s*/, s = /^((?:'(?:\\'|.)*?'|"(?:\\"|.)*?"|\([^)]*?\)|[^};])+)/, c = /^[;\s]*/, l = /^\s+|\s+$/g;
 	function u(e, t) {
 		if (typeof e != "string") throw TypeError("First argument must be a string");
@@ -1876,12 +1901,12 @@ var Ge = /* @__PURE__ */ p(((e, t) => {
 		return e ? e.replace(l, "") : "";
 	}
 	t.exports = u;
-})), Ke = /* @__PURE__ */ p(((e) => {
+})), Qe = /* @__PURE__ */ m(((e) => {
 	var t = e && e.__importDefault || function(e) {
 		return e && e.__esModule ? e : { default: e };
 	};
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.default = r;
-	var n = t(Ge());
+	var n = t(Ze());
 	function r(e, t) {
 		let r = null;
 		if (!e || typeof e != "string") return r;
@@ -1892,7 +1917,7 @@ var Ge = /* @__PURE__ */ p(((e, t) => {
 			a ? t(n, i, e) : i && (r ||= {}, r[n] = i);
 		}), r;
 	}
-})), qe = /* @__PURE__ */ p(((e) => {
+})), $e = /* @__PURE__ */ m(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.camelCase = void 0;
 	var t = /^--[a-zA-Z0-9_-]+$/, n = /-([a-z])/g, r = /^[^-]+$/, i = /^-(webkit|moz|ms|o|khtml)-/, a = /^-(ms)-/, o = function(e) {
 		return !e || r.test(e) || t.test(e);
@@ -1904,10 +1929,10 @@ var Ge = /* @__PURE__ */ p(((e, t) => {
 	e.camelCase = function(e, t) {
 		return t === void 0 && (t = {}), o(e) ? e : (e = e.toLowerCase(), e = t.reactCompat ? e.replace(a, c) : e.replace(i, c), e.replace(n, s));
 	};
-})), Je = /* @__PURE__ */ p(((e, t) => {
+})), et = /* @__PURE__ */ m(((e, t) => {
 	var n = (e && e.__importDefault || function(e) {
 		return e && e.__esModule ? e : { default: e };
-	})(Ke()), r = qe();
+	})(Qe()), r = $e();
 	function i(e, t) {
 		var i = {};
 		return !e || typeof e != "string" || (0, n.default)(e, function(e, n) {
@@ -1915,8 +1940,8 @@ var Ge = /* @__PURE__ */ p(((e, t) => {
 		}), i;
 	}
 	i.default = i, t.exports = i;
-})), Ye = Ze("end"), Xe = Ze("start");
-function Ze(e) {
+})), tt = rt("end"), nt = rt("start");
+function rt(e) {
 	return t;
 	function t(t) {
 		let n = t && t.position && t.position[e] || {};
@@ -1927,8 +1952,8 @@ function Ze(e) {
 		};
 	}
 }
-function Qe(e) {
-	let t = Xe(e), n = Ye(e);
+function it(e) {
+	let t = nt(e), n = tt(e);
 	if (t && n) return {
 		start: t,
 		end: n
@@ -1936,21 +1961,21 @@ function Qe(e) {
 }
 //#endregion
 //#region node_modules/unist-util-stringify-position/lib/index.js
-function $e(e) {
-	return !e || typeof e != "object" ? "" : "position" in e || "type" in e ? tt(e.position) : "start" in e || "end" in e ? tt(e) : "line" in e || "column" in e ? et(e) : "";
+function at(e) {
+	return !e || typeof e != "object" ? "" : "position" in e || "type" in e ? st(e.position) : "start" in e || "end" in e ? st(e) : "line" in e || "column" in e ? ot(e) : "";
 }
-function et(e) {
-	return nt(e && e.line) + ":" + nt(e && e.column);
+function ot(e) {
+	return ct(e && e.line) + ":" + ct(e && e.column);
 }
-function tt(e) {
-	return et(e && e.start) + "-" + et(e && e.end);
+function st(e) {
+	return ot(e && e.start) + "-" + ot(e && e.end);
 }
-function nt(e) {
+function ct(e) {
 	return e && typeof e == "number" ? e : 1;
 }
 //#endregion
 //#region node_modules/vfile-message/lib/index.js
-var B = class extends Error {
+var z = class extends Error {
 	constructor(e, t, n) {
 		super(), typeof t == "string" && (n = t, t = void 0);
 		let r = "", i = {}, a = !1;
@@ -1966,29 +1991,29 @@ var B = class extends Error {
 			e && (i.place = e.position);
 		}
 		let o = i.place && "start" in i.place ? i.place.start : i.place;
-		this.ancestors = i.ancestors || void 0, this.cause = i.cause || void 0, this.column = o ? o.column : void 0, this.fatal = void 0, this.file = "", this.message = r, this.line = o ? o.line : void 0, this.name = $e(i.place) || "1:1", this.place = i.place || void 0, this.reason = this.message, this.ruleId = i.ruleId || void 0, this.source = i.source || void 0, this.stack = a && i.cause && typeof i.cause.stack == "string" ? i.cause.stack : "", this.actual = void 0, this.expected = void 0, this.note = void 0, this.url = void 0;
+		this.ancestors = i.ancestors || void 0, this.cause = i.cause || void 0, this.column = o ? o.column : void 0, this.fatal = void 0, this.file = "", this.message = r, this.line = o ? o.line : void 0, this.name = at(i.place) || "1:1", this.place = i.place || void 0, this.reason = this.message, this.ruleId = i.ruleId || void 0, this.source = i.source || void 0, this.stack = a && i.cause && typeof i.cause.stack == "string" ? i.cause.stack : "", this.actual = void 0, this.expected = void 0, this.note = void 0, this.url = void 0;
 	}
 };
-B.prototype.file = "", B.prototype.name = "", B.prototype.reason = "", B.prototype.message = "", B.prototype.stack = "", B.prototype.column = void 0, B.prototype.line = void 0, B.prototype.ancestors = void 0, B.prototype.cause = void 0, B.prototype.fatal = void 0, B.prototype.place = void 0, B.prototype.ruleId = void 0, B.prototype.source = void 0;
+z.prototype.file = "", z.prototype.name = "", z.prototype.reason = "", z.prototype.message = "", z.prototype.stack = "", z.prototype.column = void 0, z.prototype.line = void 0, z.prototype.ancestors = void 0, z.prototype.cause = void 0, z.prototype.fatal = void 0, z.prototype.place = void 0, z.prototype.ruleId = void 0, z.prototype.source = void 0;
 //#endregion
 //#region node_modules/hast-util-to-jsx-runtime/lib/index.js
-var rt = /* @__PURE__ */ g(Je(), 1), it = {}.hasOwnProperty, at = /* @__PURE__ */ new Map(), ot = /[A-Z]/g, st = /* @__PURE__ */ new Set([
+var lt = /* @__PURE__ */ _(et(), 1), ut = {}.hasOwnProperty, dt = /* @__PURE__ */ new Map(), ft = /[A-Z]/g, pt = /* @__PURE__ */ new Set([
 	"table",
 	"tbody",
 	"thead",
 	"tfoot",
 	"tr"
-]), ct = /* @__PURE__ */ new Set(["td", "th"]), lt = "https://github.com/syntax-tree/hast-util-to-jsx-runtime";
-function ut(e, t) {
+]), mt = /* @__PURE__ */ new Set(["td", "th"]), ht = "https://github.com/syntax-tree/hast-util-to-jsx-runtime";
+function gt(e, t) {
 	if (!t || t.Fragment === void 0) throw TypeError("Expected `Fragment` in options");
 	let n = t.filePath || void 0, r;
 	if (t.development) {
 		if (typeof t.jsxDEV != "function") throw TypeError("Expected `jsxDEV` in options when `development: true`");
-		r = xt(n, t.jsxDEV);
+		r = Dt(n, t.jsxDEV);
 	} else {
 		if (typeof t.jsx != "function") throw TypeError("Expected `jsx` in production options");
 		if (typeof t.jsxs != "function") throw TypeError("Expected `jsxs` in production options");
-		r = bt(n, t.jsx, t.jsxs);
+		r = Et(n, t.jsx, t.jsxs);
 	}
 	let i = {
 		Fragment: t.Fragment,
@@ -2001,72 +2026,72 @@ function ut(e, t) {
 		ignoreInvalidStyle: t.ignoreInvalidStyle || !1,
 		passKeys: t.passKeys !== !1,
 		passNode: t.passNode || !1,
-		schema: t.space === "svg" ? Ue : He,
+		schema: t.space === "svg" ? Ye : Je,
 		stylePropertyNameCase: t.stylePropertyNameCase || "dom",
 		tableCellAlignToStyle: t.tableCellAlignToStyle !== !1
-	}, a = dt(i, e, void 0);
+	}, a = _t(i, e, void 0);
 	return a && typeof a != "string" ? a : i.create(e, i.Fragment, { children: a || void 0 }, void 0);
 }
-function dt(e, t, n) {
-	if (t.type === "element") return ft(e, t, n);
-	if (t.type === "mdxFlowExpression" || t.type === "mdxTextExpression") return pt(e, t);
-	if (t.type === "mdxJsxFlowElement" || t.type === "mdxJsxTextElement") return ht(e, t, n);
-	if (t.type === "mdxjsEsm") return mt(e, t);
-	if (t.type === "root") return gt(e, t, n);
-	if (t.type === "text") return _t(e, t);
+function _t(e, t, n) {
+	if (t.type === "element") return vt(e, t, n);
+	if (t.type === "mdxFlowExpression" || t.type === "mdxTextExpression") return yt(e, t);
+	if (t.type === "mdxJsxFlowElement" || t.type === "mdxJsxTextElement") return xt(e, t, n);
+	if (t.type === "mdxjsEsm") return bt(e, t);
+	if (t.type === "root") return St(e, t, n);
+	if (t.type === "text") return Ct(e, t);
 }
-function ft(e, t, n) {
+function vt(e, t, n) {
 	let r = e.schema, i = r;
-	t.tagName.toLowerCase() === "svg" && r.space === "html" && (i = Ue, e.schema = i), e.ancestors.push(t);
-	let a = Dt(e, t.tagName, !1), o = St(e, t), s = wt(e, t);
-	return st.has(t.tagName) && (s = s.filter(function(e) {
-		return typeof e != "string" || !me(e);
-	})), vt(e, o, a, t), yt(o, s), e.ancestors.pop(), e.schema = r, e.create(t, a, o, n);
+	t.tagName.toLowerCase() === "svg" && r.space === "html" && (i = Ye, e.schema = i), e.ancestors.push(t);
+	let a = Nt(e, t.tagName, !1), o = Ot(e, t), s = At(e, t);
+	return pt.has(t.tagName) && (s = s.filter(function(e) {
+		return typeof e != "string" || !ye(e);
+	})), wt(e, o, a, t), Tt(o, s), e.ancestors.pop(), e.schema = r, e.create(t, a, o, n);
 }
-function pt(e, t) {
+function yt(e, t) {
 	if (t.data && t.data.estree && e.evaluater) {
 		let n = t.data.estree.body[0];
 		return n.type, e.evaluater.evaluateExpression(n.expression);
 	}
-	Ot(e, t.position);
+	Pt(e, t.position);
 }
-function mt(e, t) {
+function bt(e, t) {
 	if (t.data && t.data.estree && e.evaluater) return e.evaluater.evaluateProgram(t.data.estree);
-	Ot(e, t.position);
+	Pt(e, t.position);
 }
-function ht(e, t, n) {
+function xt(e, t, n) {
 	let r = e.schema, i = r;
-	t.name === "svg" && r.space === "html" && (i = Ue, e.schema = i), e.ancestors.push(t);
-	let a = t.name === null ? e.Fragment : Dt(e, t.name, !0), o = Ct(e, t), s = wt(e, t);
-	return vt(e, o, a, t), yt(o, s), e.ancestors.pop(), e.schema = r, e.create(t, a, o, n);
+	t.name === "svg" && r.space === "html" && (i = Ye, e.schema = i), e.ancestors.push(t);
+	let a = t.name === null ? e.Fragment : Nt(e, t.name, !0), o = kt(e, t), s = At(e, t);
+	return wt(e, o, a, t), Tt(o, s), e.ancestors.pop(), e.schema = r, e.create(t, a, o, n);
 }
-function gt(e, t, n) {
+function St(e, t, n) {
 	let r = {};
-	return yt(r, wt(e, t)), e.create(t, e.Fragment, r, n);
+	return Tt(r, At(e, t)), e.create(t, e.Fragment, r, n);
 }
-function _t(e, t) {
+function Ct(e, t) {
 	return t.value;
 }
-function vt(e, t, n, r) {
+function wt(e, t, n, r) {
 	typeof n != "string" && n !== e.Fragment && e.passNode && (t.node = r);
 }
-function yt(e, t) {
+function Tt(e, t) {
 	if (t.length > 0) {
 		let n = t.length > 1 ? t : t[0];
 		n && (e.children = n);
 	}
 }
-function bt(e, t, n) {
+function Et(e, t, n) {
 	return r;
 	function r(e, r, i, a) {
 		let o = Array.isArray(i.children) ? n : t;
 		return a ? o(r, i, a) : o(r, i);
 	}
 }
-function xt(e, t) {
+function Dt(e, t) {
 	return n;
 	function n(n, r, i, a) {
-		let o = Array.isArray(i.children), s = Xe(n);
+		let o = Array.isArray(i.children), s = nt(n);
 		return t(r, i, a, o, {
 			columnNumber: s ? s.column - 1 : void 0,
 			fileName: e,
@@ -2074,13 +2099,13 @@ function xt(e, t) {
 		}, void 0);
 	}
 }
-function St(e, t) {
+function Ot(e, t) {
 	let n = {}, r, i;
-	for (i in t.properties) if (i !== "children" && it.call(t.properties, i)) {
-		let a = Tt(e, i, t.properties[i]);
+	for (i in t.properties) if (i !== "children" && ut.call(t.properties, i)) {
+		let a = jt(e, i, t.properties[i]);
 		if (a) {
 			let [i, o] = a;
-			e.tableCellAlignToStyle && i === "align" && typeof o == "string" && ct.has(t.tagName) ? r = o : n[i] = o;
+			e.tableCellAlignToStyle && i === "align" && typeof o == "string" && mt.has(t.tagName) ? r = o : n[i] = o;
 		}
 	}
 	if (r) {
@@ -2089,7 +2114,7 @@ function St(e, t) {
 	}
 	return n;
 }
-function Ct(e, t) {
+function kt(e, t) {
 	let n = {};
 	for (let r of t.attributes) if (r.type === "mdxJsxExpressionAttribute") {
 		if (r.data && r.data.estree && e.evaluater) {
@@ -2099,21 +2124,21 @@ function Ct(e, t) {
 			i.type;
 			let a = i.properties[0];
 			a.type, Object.assign(n, e.evaluater.evaluateExpression(a.argument));
-		} else Ot(e, t.position);
+		} else Pt(e, t.position);
 	} else {
 		let i = r.name, a;
 		if (r.value && typeof r.value == "object") {
 			if (r.value.data && r.value.data.estree && e.evaluater) {
 				let t = r.value.data.estree.body[0];
 				t.type, a = e.evaluater.evaluateExpression(t.expression);
-			} else Ot(e, t.position);
+			} else Pt(e, t.position);
 		} else a = r.value === null || r.value;
 		n[i] = a;
 	}
 	return n;
 }
-function wt(e, t) {
-	let n = [], r = -1, i = e.passKeys ? /* @__PURE__ */ new Map() : at;
+function At(e, t) {
+	let n = [], r = -1, i = e.passKeys ? /* @__PURE__ */ new Map() : dt;
 	for (; ++r < t.children.length;) {
 		let a = t.children[r], o;
 		if (e.passKeys) {
@@ -2123,36 +2148,36 @@ function wt(e, t) {
 				o = e + "-" + t, i.set(e, t + 1);
 			}
 		}
-		let s = dt(e, a, o);
+		let s = _t(e, a, o);
 		s !== void 0 && n.push(s);
 	}
 	return n;
 }
-function Tt(e, t, n) {
-	let r = ze(e.schema, t);
+function jt(e, t, n) {
+	let r = Ge(e.schema, t);
 	if (!(n == null || typeof n == "number" && Number.isNaN(n))) {
-		if (Array.isArray(n) && (n = r.commaSeparated ? ce(n) : We(n)), r.property === "style") {
-			let t = typeof n == "object" ? n : Et(e, String(n));
-			return e.stylePropertyNameCase === "css" && (t = kt(t)), ["style", t];
+		if (Array.isArray(n) && (n = r.commaSeparated ? pe(n) : Xe(n)), r.property === "style") {
+			let t = typeof n == "object" ? n : Mt(e, String(n));
+			return e.stylePropertyNameCase === "css" && (t = Ft(t)), ["style", t];
 		}
-		return [e.elementAttributeNameCase === "react" && r.space ? Fe[r.property] || r.property : r.attribute, n];
+		return [e.elementAttributeNameCase === "react" && r.space ? Ve[r.property] || r.property : r.attribute, n];
 	}
 }
-function Et(e, t) {
+function Mt(e, t) {
 	try {
-		return (0, rt.default)(t, { reactCompat: !0 });
+		return (0, lt.default)(t, { reactCompat: !0 });
 	} catch (t) {
 		if (e.ignoreInvalidStyle) return {};
-		let n = t, r = new B("Cannot parse `style` attribute", {
+		let n = t, r = new z("Cannot parse `style` attribute", {
 			ancestors: e.ancestors,
 			cause: n,
 			ruleId: "style",
 			source: "hast-util-to-jsx-runtime"
 		});
-		throw r.file = e.filePath || void 0, r.url = lt + "#cannot-parse-style-attribute", r;
+		throw r.file = e.filePath || void 0, r.url = ht + "#cannot-parse-style-attribute", r;
 	}
 }
-function Dt(e, t, n) {
+function Nt(e, t, n) {
 	let r;
 	if (!n) r = {
 		type: "Literal",
@@ -2161,7 +2186,7 @@ function Dt(e, t, n) {
 	else if (t.includes(".")) {
 		let e = t.split("."), n = -1, i;
 		for (; ++n < e.length;) {
-			let t = fe(e[n]) ? {
+			let t = _e(e[n]) ? {
 				type: "Identifier",
 				name: e[n]
 			} : {
@@ -2177,7 +2202,7 @@ function Dt(e, t, n) {
 			} : t;
 		}
 		r = i;
-	} else r = fe(t) && !/^[a-z]/.test(t) ? {
+	} else r = _e(t) && !/^[a-z]/.test(t) ? {
 		type: "Identifier",
 		name: t
 	} : {
@@ -2186,35 +2211,35 @@ function Dt(e, t, n) {
 	};
 	if (r.type === "Literal") {
 		let t = r.value;
-		return it.call(e.components, t) ? e.components[t] : t;
+		return ut.call(e.components, t) ? e.components[t] : t;
 	}
 	if (e.evaluater) return e.evaluater.evaluateExpression(r);
-	Ot(e);
+	Pt(e);
 }
-function Ot(e, t) {
-	let n = new B("Cannot handle MDX estrees without `createEvaluater`", {
+function Pt(e, t) {
+	let n = new z("Cannot handle MDX estrees without `createEvaluater`", {
 		ancestors: e.ancestors,
 		place: t,
 		ruleId: "mdx-estree",
 		source: "hast-util-to-jsx-runtime"
 	});
-	throw n.file = e.filePath || void 0, n.url = lt + "#cannot-handle-mdx-estrees-without-createevaluater", n;
+	throw n.file = e.filePath || void 0, n.url = ht + "#cannot-handle-mdx-estrees-without-createevaluater", n;
 }
-function kt(e) {
+function Ft(e) {
 	let t = {}, n;
-	for (n in e) it.call(e, n) && (t[At(n)] = e[n]);
+	for (n in e) ut.call(e, n) && (t[It(n)] = e[n]);
 	return t;
 }
-function At(e) {
-	let t = e.replace(ot, jt);
+function It(e) {
+	let t = e.replace(ft, Lt);
 	return t.slice(0, 3) === "ms-" && (t = "-" + t), t;
 }
-function jt(e) {
+function Lt(e) {
 	return "-" + e.toLowerCase();
 }
 //#endregion
 //#region node_modules/html-url-attributes/lib/index.js
-var Mt = {
+var Rt = {
 	action: ["form"],
 	cite: [
 		"blockquote",
@@ -2246,99 +2271,99 @@ var Mt = {
 		"track",
 		"video"
 	]
-}, Nt = {};
-function Pt(e, t) {
-	let n = t || Nt;
-	return Ft(e, typeof n.includeImageAlt != "boolean" || n.includeImageAlt, typeof n.includeHtml != "boolean" || n.includeHtml);
+}, zt = {};
+function Bt(e, t) {
+	let n = t || zt;
+	return Vt(e, typeof n.includeImageAlt != "boolean" || n.includeImageAlt, typeof n.includeHtml != "boolean" || n.includeHtml);
 }
-function Ft(e, t, n) {
-	if (Lt(e)) {
+function Vt(e, t, n) {
+	if (Ut(e)) {
 		if ("value" in e) return e.type === "html" && !n ? "" : e.value;
 		if (t && "alt" in e && e.alt) return e.alt;
-		if ("children" in e) return It(e.children, t, n);
+		if ("children" in e) return Ht(e.children, t, n);
 	}
-	return Array.isArray(e) ? It(e, t, n) : "";
+	return Array.isArray(e) ? Ht(e, t, n) : "";
 }
-function It(e, t, n) {
+function Ht(e, t, n) {
 	let r = [], i = -1;
-	for (; ++i < e.length;) r[i] = Ft(e[i], t, n);
+	for (; ++i < e.length;) r[i] = Vt(e[i], t, n);
 	return r.join("");
 }
-function Lt(e) {
+function Ut(e) {
 	return !!(e && typeof e == "object");
 }
 //#endregion
 //#region node_modules/decode-named-character-reference/index.dom.js
-var Rt = document.createElement("i");
-function zt(e) {
+var Wt = document.createElement("i");
+function Gt(e) {
 	let t = "&" + e + ";";
-	Rt.innerHTML = t;
-	let n = Rt.textContent;
+	Wt.innerHTML = t;
+	let n = Wt.textContent;
 	return n.charCodeAt(n.length - 1) === 59 && e !== "semi" ? !1 : n !== t && n;
 }
 //#endregion
 //#region node_modules/micromark-util-chunked/index.js
-function V(e, t, n, r) {
+function B(e, t, n, r) {
 	let i = e.length, a = 0, o;
 	if (t = t < 0 ? -t > i ? 0 : i + t : t > i ? i : t, n = n > 0 ? n : 0, r.length < 1e4) o = Array.from(r), o.unshift(t, n), e.splice(...o);
 	else for (n && e.splice(t, n); a < r.length;) o = r.slice(a, a + 1e4), o.unshift(t, 0), e.splice(...o), a += 1e4, t += 1e4;
 }
-function H(e, t) {
-	return e.length > 0 ? (V(e, e.length, 0, t), e) : t;
+function V(e, t) {
+	return e.length > 0 ? (B(e, e.length, 0, t), e) : t;
 }
 //#endregion
 //#region node_modules/micromark-util-combine-extensions/index.js
-var Bt = {}.hasOwnProperty;
-function Vt(e) {
+var Kt = {}.hasOwnProperty;
+function qt(e) {
 	let t = {}, n = -1;
-	for (; ++n < e.length;) Ht(t, e[n]);
+	for (; ++n < e.length;) Jt(t, e[n]);
 	return t;
 }
-function Ht(e, t) {
+function Jt(e, t) {
 	let n;
 	for (n in t) {
-		let r = (Bt.call(e, n) ? e[n] : void 0) || (e[n] = {}), i = t[n], a;
+		let r = (Kt.call(e, n) ? e[n] : void 0) || (e[n] = {}), i = t[n], a;
 		if (i) for (a in i) {
-			Bt.call(r, a) || (r[a] = []);
+			Kt.call(r, a) || (r[a] = []);
 			let e = i[a];
-			Ut(r[a], Array.isArray(e) ? e : e ? [e] : []);
+			Yt(r[a], Array.isArray(e) ? e : e ? [e] : []);
 		}
 	}
 }
-function Ut(e, t) {
+function Yt(e, t) {
 	let n = -1, r = [];
 	for (; ++n < t.length;) (t[n].add === "after" ? e : r).push(t[n]);
-	V(e, 0, 0, r);
+	B(e, 0, 0, r);
 }
 //#endregion
 //#region node_modules/micromark-util-decode-numeric-character-reference/index.js
-function Wt(e, t) {
+function Xt(e, t) {
 	let n = Number.parseInt(e, t);
 	return n < 9 || n === 11 || n > 13 && n < 32 || n > 126 && n < 160 || n > 55295 && n < 57344 || n > 64975 && n < 65008 || (n & 65535) == 65535 || (n & 65535) == 65534 || n > 1114111 ? "�" : String.fromCodePoint(n);
 }
 //#endregion
 //#region node_modules/micromark-util-normalize-identifier/index.js
-function U(e) {
+function H(e) {
 	return e.replace(/[\t\n\r ]+/g, " ").replace(/^ | $/g, "").toLowerCase().toUpperCase();
 }
 //#endregion
 //#region node_modules/micromark-util-character/index.js
-var W = Qt(/[A-Za-z]/), G = Qt(/[\dA-Za-z]/), Gt = Qt(/[#-'*+\--9=?A-Z^-~]/);
-function Kt(e) {
+var U = J(/[A-Za-z]/), W = J(/[\dA-Za-z]/), Zt = J(/[#-'*+\--9=?A-Z^-~]/);
+function Qt(e) {
 	return e !== null && (e < 32 || e === 127);
 }
-var qt = Qt(/\d/), Jt = Qt(/[\dA-Fa-f]/), Yt = Qt(/[!-/:-@[-`{-~]/);
-function K(e) {
+var $t = J(/\d/), en = J(/[\dA-Fa-f]/), tn = J(/[!-/:-@[-`{-~]/);
+function G(e) {
 	return e !== null && e < -2;
 }
-function q(e) {
+function K(e) {
 	return e !== null && (e < 0 || e === 32);
 }
-function J(e) {
+function q(e) {
 	return e === -2 || e === -1 || e === 32;
 }
-var Xt = Qt(/\p{P}|\p{S}/u), Zt = Qt(/\s/);
-function Qt(e) {
+var nn = J(/\p{P}|\p{S}/u), rn = J(/\s/);
+function J(e) {
 	return t;
 	function t(t) {
 		return t !== null && t > -1 && e.test(String.fromCharCode(t));
@@ -2346,11 +2371,11 @@ function Qt(e) {
 }
 //#endregion
 //#region node_modules/micromark-util-sanitize-uri/index.js
-function $t(e) {
+function an(e) {
 	let t = [], n = -1, r = 0, i = 0;
 	for (; ++n < e.length;) {
 		let a = e.charCodeAt(n), o = "";
-		if (a === 37 && G(e.charCodeAt(n + 1)) && G(e.charCodeAt(n + 2))) i = 2;
+		if (a === 37 && W(e.charCodeAt(n + 1)) && W(e.charCodeAt(n + 2))) i = 2;
 		else if (a < 128) /[!#$&-;=?-Z_a-z~]/.test(String.fromCharCode(a)) || (o = String.fromCharCode(a));
 		else if (a > 55295 && a < 57344) {
 			let t = e.charCodeAt(n + 1);
@@ -2366,16 +2391,16 @@ function Y(e, t, n, r) {
 	let i = r ? r - 1 : Infinity, a = 0;
 	return o;
 	function o(r) {
-		return J(r) ? (e.enter(n), s(r)) : t(r);
+		return q(r) ? (e.enter(n), s(r)) : t(r);
 	}
 	function s(r) {
-		return J(r) && a++ < i ? (e.consume(r), s) : (e.exit(n), t(r));
+		return q(r) && a++ < i ? (e.consume(r), s) : (e.exit(n), t(r));
 	}
 }
 //#endregion
 //#region node_modules/micromark/lib/initialize/content.js
-var en = { tokenize: tn };
-function tn(e) {
+var on = { tokenize: sn };
+function sn(e) {
 	let t = e.attempt(this.parser.constructs.contentInitial, r, i), n;
 	return t;
 	function r(n) {
@@ -2400,13 +2425,13 @@ function tn(e) {
 			e.exit("chunkText"), e.exit("paragraph"), e.consume(t);
 			return;
 		}
-		return K(t) ? (e.consume(t), e.exit("chunkText"), a) : (e.consume(t), o);
+		return G(t) ? (e.consume(t), e.exit("chunkText"), a) : (e.consume(t), o);
 	}
 }
 //#endregion
 //#region node_modules/micromark/lib/initialize/document.js
-var nn = { tokenize: an }, rn = { tokenize: on };
-function an(e) {
+var cn = { tokenize: un }, ln = { tokenize: dn };
+function un(e) {
 	let t = this, n = [], r = 0, i, a, o;
 	return s;
 	function s(i) {
@@ -2427,7 +2452,7 @@ function an(e) {
 			_(r);
 			let s = n;
 			for (; s < t.events.length;) t.events[s][1].end = { ...o }, s++;
-			return V(t.events, a + 1, 0, t.events.slice(n)), t.events.length = s, l(e);
+			return B(t.events, a + 1, 0, t.events.slice(n)), t.events.length = s, l(e);
 		}
 		return s(e);
 	}
@@ -2437,7 +2462,7 @@ function an(e) {
 			if (i.currentConstruct && i.currentConstruct.concrete) return m(a);
 			t.interrupt = !!(i.currentConstruct && !i._gfmTableDynamicInterruptHack);
 		}
-		return t.containerState = {}, e.check(rn, u, d)(a);
+		return t.containerState = {}, e.check(ln, u, d)(a);
 	}
 	function u(e) {
 		return i && v(), _(r), f(e);
@@ -2446,7 +2471,7 @@ function an(e) {
 		return t.parser.lazy[t.now().line] = r !== n.length, o = t.now().offset, m(e);
 	}
 	function f(n) {
-		return t.containerState = {}, e.attempt(rn, p, m)(n);
+		return t.containerState = {}, e.attempt(ln, p, m)(n);
 	}
 	function p(e) {
 		return r++, n.push([t.currentConstruct, t.containerState]), f(e);
@@ -2467,7 +2492,7 @@ function an(e) {
 			g(e.exit("chunkFlow"), !0), _(0), e.consume(n);
 			return;
 		}
-		return K(n) ? (e.consume(n), g(e.exit("chunkFlow")), r = 0, t.interrupt = void 0, s) : (e.consume(n), h);
+		return G(n) ? (e.consume(n), g(e.exit("chunkFlow")), r = 0, t.interrupt = void 0, s) : (e.consume(n), h);
 	}
 	function g(e, n) {
 		let s = t.sliceStream(e);
@@ -2483,7 +2508,7 @@ function an(e) {
 				s = !0;
 			}
 			for (_(r), e = n; e < t.events.length;) t.events[e][1].end = { ...c }, e++;
-			V(t.events, a + 1, 0, t.events.slice(n)), t.events.length = e;
+			B(t.events, a + 1, 0, t.events.slice(n)), t.events.length = e;
 		}
 	}
 	function _(r) {
@@ -2498,18 +2523,18 @@ function an(e) {
 		i.write([null]), a = void 0, i = void 0, t.containerState._closeFlow = void 0;
 	}
 }
-function on(e, t, n) {
+function dn(e, t, n) {
 	return Y(e, e.attempt(this.parser.constructs.document, t, n), "linePrefix", this.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4);
 }
 //#endregion
 //#region node_modules/micromark-util-classify-character/index.js
-function sn(e) {
-	if (e === null || q(e) || Zt(e)) return 1;
-	if (Xt(e)) return 2;
+function fn(e) {
+	if (e === null || K(e) || rn(e)) return 1;
+	if (nn(e)) return 2;
 }
 //#endregion
 //#region node_modules/micromark-util-resolve-all/index.js
-function cn(e, t, n) {
+function pn(e, t, n) {
 	let r = [], i = -1;
 	for (; ++i < e.length;) {
 		let a = e[i].resolveAll;
@@ -2519,19 +2544,19 @@ function cn(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/attention.js
-var ln = {
+var mn = {
 	name: "attention",
-	resolveAll: un,
-	tokenize: dn
+	resolveAll: hn,
+	tokenize: gn
 };
-function un(e, t) {
+function hn(e, t) {
 	let n = -1, r, i, a, o, s, c, l, u;
 	for (; ++n < e.length;) if (e[n][0] === "enter" && e[n][1].type === "attentionSequence" && e[n][1]._close) {
 		for (r = n; r--;) if (e[r][0] === "exit" && e[r][1].type === "attentionSequence" && e[r][1]._open && t.sliceSerialize(e[r][1]).charCodeAt(0) === t.sliceSerialize(e[n][1]).charCodeAt(0)) {
 			if ((e[r][1]._close || e[n][1]._open) && (e[n][1].end.offset - e[n][1].start.offset) % 3 && !((e[r][1].end.offset - e[r][1].start.offset + e[n][1].end.offset - e[n][1].start.offset) % 3)) continue;
 			c = e[r][1].end.offset - e[r][1].start.offset > 1 && e[n][1].end.offset - e[n][1].start.offset > 1 ? 2 : 1;
 			let d = { ...e[r][1].end }, f = { ...e[n][1].start };
-			fn(d, -c), fn(f, c), o = {
+			_n(d, -c), _n(f, c), o = {
 				type: c > 1 ? "strongSequence" : "emphasisSequence",
 				start: d,
 				end: { ...e[r][1].end }
@@ -2547,7 +2572,7 @@ function un(e, t) {
 				type: c > 1 ? "strong" : "emphasis",
 				start: { ...o.start },
 				end: { ...s.end }
-			}, e[r][1].end = { ...o.start }, e[n][1].start = { ...s.end }, l = [], e[r][1].end.offset - e[r][1].start.offset && (l = H(l, [[
+			}, e[r][1].end = { ...o.start }, e[n][1].start = { ...s.end }, l = [], e[r][1].end.offset - e[r][1].start.offset && (l = V(l, [[
 				"enter",
 				e[r][1],
 				t
@@ -2555,7 +2580,7 @@ function un(e, t) {
 				"exit",
 				e[r][1],
 				t
-			]])), l = H(l, [
+			]])), l = V(l, [
 				[
 					"enter",
 					i,
@@ -2576,7 +2601,7 @@ function un(e, t) {
 					a,
 					t
 				]
-			]), l = H(l, cn(t.parser.constructs.insideSpan.null, e.slice(r + 1, n), t)), l = H(l, [
+			]), l = V(l, pn(t.parser.constructs.insideSpan.null, e.slice(r + 1, n), t)), l = V(l, [
 				[
 					"exit",
 					a,
@@ -2597,7 +2622,7 @@ function un(e, t) {
 					i,
 					t
 				]
-			]), e[n][1].end.offset - e[n][1].start.offset ? (u = 2, l = H(l, [[
+			]), e[n][1].end.offset - e[n][1].start.offset ? (u = 2, l = V(l, [[
 				"enter",
 				e[n][1],
 				t
@@ -2605,63 +2630,63 @@ function un(e, t) {
 				"exit",
 				e[n][1],
 				t
-			]])) : u = 0, V(e, r - 1, n - r + 3, l), n = r + l.length - u - 2;
+			]])) : u = 0, B(e, r - 1, n - r + 3, l), n = r + l.length - u - 2;
 			break;
 		}
 	}
 	for (n = -1; ++n < e.length;) e[n][1].type === "attentionSequence" && (e[n][1].type = "data");
 	return e;
 }
-function dn(e, t) {
-	let n = this.parser.constructs.attentionMarkers.null, r = this.previous, i = sn(r), a;
+function gn(e, t) {
+	let n = this.parser.constructs.attentionMarkers.null, r = this.previous, i = fn(r), a;
 	return o;
 	function o(t) {
 		return a = t, e.enter("attentionSequence"), s(t);
 	}
 	function s(o) {
 		if (o === a) return e.consume(o), s;
-		let c = e.exit("attentionSequence"), l = sn(o), u = !l || l === 2 && i || n.includes(o), d = !i || i === 2 && l || n.includes(r);
+		let c = e.exit("attentionSequence"), l = fn(o), u = !l || l === 2 && i || n.includes(o), d = !i || i === 2 && l || n.includes(r);
 		return c._open = !!(a === 42 ? u : u && (i || !d)), c._close = !!(a === 42 ? d : d && (l || !u)), t(o);
 	}
 }
-function fn(e, t) {
+function _n(e, t) {
 	e.column += t, e.offset += t, e._bufferIndex += t;
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/autolink.js
-var pn = {
+var vn = {
 	name: "autolink",
-	tokenize: mn
+	tokenize: yn
 };
-function mn(e, t, n) {
+function yn(e, t, n) {
 	let r = 0;
 	return i;
 	function i(t) {
 		return e.enter("autolink"), e.enter("autolinkMarker"), e.consume(t), e.exit("autolinkMarker"), e.enter("autolinkProtocol"), a;
 	}
 	function a(t) {
-		return W(t) ? (e.consume(t), o) : t === 64 ? n(t) : l(t);
+		return U(t) ? (e.consume(t), o) : t === 64 ? n(t) : l(t);
 	}
 	function o(e) {
-		return e === 43 || e === 45 || e === 46 || G(e) ? (r = 1, s(e)) : l(e);
+		return e === 43 || e === 45 || e === 46 || W(e) ? (r = 1, s(e)) : l(e);
 	}
 	function s(t) {
-		return t === 58 ? (e.consume(t), r = 0, c) : (t === 43 || t === 45 || t === 46 || G(t)) && r++ < 32 ? (e.consume(t), s) : (r = 0, l(t));
+		return t === 58 ? (e.consume(t), r = 0, c) : (t === 43 || t === 45 || t === 46 || W(t)) && r++ < 32 ? (e.consume(t), s) : (r = 0, l(t));
 	}
 	function c(r) {
-		return r === 62 ? (e.exit("autolinkProtocol"), e.enter("autolinkMarker"), e.consume(r), e.exit("autolinkMarker"), e.exit("autolink"), t) : r === null || r === 32 || r === 60 || Kt(r) ? n(r) : (e.consume(r), c);
+		return r === 62 ? (e.exit("autolinkProtocol"), e.enter("autolinkMarker"), e.consume(r), e.exit("autolinkMarker"), e.exit("autolink"), t) : r === null || r === 32 || r === 60 || Qt(r) ? n(r) : (e.consume(r), c);
 	}
 	function l(t) {
-		return t === 64 ? (e.consume(t), u) : Gt(t) ? (e.consume(t), l) : n(t);
+		return t === 64 ? (e.consume(t), u) : Zt(t) ? (e.consume(t), l) : n(t);
 	}
 	function u(e) {
-		return G(e) ? d(e) : n(e);
+		return W(e) ? d(e) : n(e);
 	}
 	function d(n) {
 		return n === 46 ? (e.consume(n), r = 0, u) : n === 62 ? (e.exit("autolinkProtocol").type = "autolinkEmail", e.enter("autolinkMarker"), e.consume(n), e.exit("autolinkMarker"), e.exit("autolink"), t) : f(n);
 	}
 	function f(t) {
-		if ((t === 45 || G(t)) && r++ < 63) {
+		if ((t === 45 || W(t)) && r++ < 63) {
 			let n = t === 45 ? f : d;
 			return e.consume(t), n;
 		}
@@ -2670,28 +2695,28 @@ function mn(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/blank-line.js
-var hn = {
+var bn = {
 	partial: !0,
-	tokenize: gn
+	tokenize: xn
 };
-function gn(e, t, n) {
+function xn(e, t, n) {
 	return r;
 	function r(t) {
-		return J(t) ? Y(e, i, "linePrefix")(t) : i(t);
+		return q(t) ? Y(e, i, "linePrefix")(t) : i(t);
 	}
 	function i(e) {
-		return e === null || K(e) ? t(e) : n(e);
+		return e === null || G(e) ? t(e) : n(e);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/block-quote.js
-var _n = {
-	continuation: { tokenize: yn },
-	exit: bn,
+var Sn = {
+	continuation: { tokenize: wn },
+	exit: Tn,
 	name: "blockQuote",
-	tokenize: vn
+	tokenize: Cn
 };
-function vn(e, t, n) {
+function Cn(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
@@ -2702,74 +2727,74 @@ function vn(e, t, n) {
 		return n(t);
 	}
 	function a(n) {
-		return J(n) ? (e.enter("blockQuotePrefixWhitespace"), e.consume(n), e.exit("blockQuotePrefixWhitespace"), e.exit("blockQuotePrefix"), t) : (e.exit("blockQuotePrefix"), t(n));
+		return q(n) ? (e.enter("blockQuotePrefixWhitespace"), e.consume(n), e.exit("blockQuotePrefixWhitespace"), e.exit("blockQuotePrefix"), t) : (e.exit("blockQuotePrefix"), t(n));
 	}
 }
-function yn(e, t, n) {
+function wn(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
-		return J(t) ? Y(e, a, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : a(t);
+		return q(t) ? Y(e, a, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : a(t);
 	}
 	function a(r) {
-		return e.attempt(_n, t, n)(r);
+		return e.attempt(Sn, t, n)(r);
 	}
 }
-function bn(e) {
+function Tn(e) {
 	e.exit("blockQuote");
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/character-escape.js
-var xn = {
+var En = {
 	name: "characterEscape",
-	tokenize: Sn
+	tokenize: Dn
 };
-function Sn(e, t, n) {
+function Dn(e, t, n) {
 	return r;
 	function r(t) {
 		return e.enter("characterEscape"), e.enter("escapeMarker"), e.consume(t), e.exit("escapeMarker"), i;
 	}
 	function i(r) {
-		return Yt(r) ? (e.enter("characterEscapeValue"), e.consume(r), e.exit("characterEscapeValue"), e.exit("characterEscape"), t) : n(r);
+		return tn(r) ? (e.enter("characterEscapeValue"), e.consume(r), e.exit("characterEscapeValue"), e.exit("characterEscape"), t) : n(r);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/character-reference.js
-var Cn = {
+var On = {
 	name: "characterReference",
-	tokenize: wn
+	tokenize: kn
 };
-function wn(e, t, n) {
+function kn(e, t, n) {
 	let r = this, i = 0, a, o;
 	return s;
 	function s(t) {
 		return e.enter("characterReference"), e.enter("characterReferenceMarker"), e.consume(t), e.exit("characterReferenceMarker"), c;
 	}
 	function c(t) {
-		return t === 35 ? (e.enter("characterReferenceMarkerNumeric"), e.consume(t), e.exit("characterReferenceMarkerNumeric"), l) : (e.enter("characterReferenceValue"), a = 31, o = G, u(t));
+		return t === 35 ? (e.enter("characterReferenceMarkerNumeric"), e.consume(t), e.exit("characterReferenceMarkerNumeric"), l) : (e.enter("characterReferenceValue"), a = 31, o = W, u(t));
 	}
 	function l(t) {
-		return t === 88 || t === 120 ? (e.enter("characterReferenceMarkerHexadecimal"), e.consume(t), e.exit("characterReferenceMarkerHexadecimal"), e.enter("characterReferenceValue"), a = 6, o = Jt, u) : (e.enter("characterReferenceValue"), a = 7, o = qt, u(t));
+		return t === 88 || t === 120 ? (e.enter("characterReferenceMarkerHexadecimal"), e.consume(t), e.exit("characterReferenceMarkerHexadecimal"), e.enter("characterReferenceValue"), a = 6, o = en, u) : (e.enter("characterReferenceValue"), a = 7, o = $t, u(t));
 	}
 	function u(s) {
 		if (s === 59 && i) {
 			let i = e.exit("characterReferenceValue");
-			return o === G && !zt(r.sliceSerialize(i)) ? n(s) : (e.enter("characterReferenceMarker"), e.consume(s), e.exit("characterReferenceMarker"), e.exit("characterReference"), t);
+			return o === W && !Gt(r.sliceSerialize(i)) ? n(s) : (e.enter("characterReferenceMarker"), e.consume(s), e.exit("characterReferenceMarker"), e.exit("characterReference"), t);
 		}
 		return o(s) && i++ < a ? (e.consume(s), u) : n(s);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/code-fenced.js
-var Tn = {
+var An = {
 	partial: !0,
-	tokenize: On
-}, En = {
+	tokenize: Nn
+}, jn = {
 	concrete: !0,
 	name: "codeFenced",
-	tokenize: Dn
+	tokenize: Mn
 };
-function Dn(e, t, n) {
+function Mn(e, t, n) {
 	let r = this, i = {
 		partial: !0,
 		tokenize: x
@@ -2783,19 +2808,19 @@ function Dn(e, t, n) {
 		return a = n && n[1].type === "linePrefix" ? n[2].sliceSerialize(n[1], !0).length : 0, s = t, e.enter("codeFenced"), e.enter("codeFencedFence"), e.enter("codeFencedFenceSequence"), u(t);
 	}
 	function u(t) {
-		return t === s ? (o++, e.consume(t), u) : o < 3 ? n(t) : (e.exit("codeFencedFenceSequence"), J(t) ? Y(e, d, "whitespace")(t) : d(t));
+		return t === s ? (o++, e.consume(t), u) : o < 3 ? n(t) : (e.exit("codeFencedFenceSequence"), q(t) ? Y(e, d, "whitespace")(t) : d(t));
 	}
 	function d(n) {
-		return n === null || K(n) ? (e.exit("codeFencedFence"), r.interrupt ? t(n) : e.check(Tn, h, b)(n)) : (e.enter("codeFencedFenceInfo"), e.enter("chunkString", { contentType: "string" }), f(n));
+		return n === null || G(n) ? (e.exit("codeFencedFence"), r.interrupt ? t(n) : e.check(An, h, b)(n)) : (e.enter("codeFencedFenceInfo"), e.enter("chunkString", { contentType: "string" }), f(n));
 	}
 	function f(t) {
-		return t === null || K(t) ? (e.exit("chunkString"), e.exit("codeFencedFenceInfo"), d(t)) : J(t) ? (e.exit("chunkString"), e.exit("codeFencedFenceInfo"), Y(e, p, "whitespace")(t)) : t === 96 && t === s ? n(t) : (e.consume(t), f);
+		return t === null || G(t) ? (e.exit("chunkString"), e.exit("codeFencedFenceInfo"), d(t)) : q(t) ? (e.exit("chunkString"), e.exit("codeFencedFenceInfo"), Y(e, p, "whitespace")(t)) : t === 96 && t === s ? n(t) : (e.consume(t), f);
 	}
 	function p(t) {
-		return t === null || K(t) ? d(t) : (e.enter("codeFencedFenceMeta"), e.enter("chunkString", { contentType: "string" }), m(t));
+		return t === null || G(t) ? d(t) : (e.enter("codeFencedFenceMeta"), e.enter("chunkString", { contentType: "string" }), m(t));
 	}
 	function m(t) {
-		return t === null || K(t) ? (e.exit("chunkString"), e.exit("codeFencedFenceMeta"), d(t)) : t === 96 && t === s ? n(t) : (e.consume(t), m);
+		return t === null || G(t) ? (e.exit("chunkString"), e.exit("codeFencedFenceMeta"), d(t)) : t === 96 && t === s ? n(t) : (e.consume(t), m);
 	}
 	function h(t) {
 		return e.attempt(i, b, g)(t);
@@ -2804,13 +2829,13 @@ function Dn(e, t, n) {
 		return e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), _;
 	}
 	function _(t) {
-		return a > 0 && J(t) ? Y(e, v, "linePrefix", a + 1)(t) : v(t);
+		return a > 0 && q(t) ? Y(e, v, "linePrefix", a + 1)(t) : v(t);
 	}
 	function v(t) {
-		return t === null || K(t) ? e.check(Tn, h, b)(t) : (e.enter("codeFlowValue"), y(t));
+		return t === null || G(t) ? e.check(An, h, b)(t) : (e.enter("codeFlowValue"), y(t));
 	}
 	function y(t) {
-		return t === null || K(t) ? (e.exit("codeFlowValue"), v(t)) : (e.consume(t), y);
+		return t === null || G(t) ? (e.exit("codeFlowValue"), v(t)) : (e.consume(t), y);
 	}
 	function b(n) {
 		return e.exit("codeFenced"), t(n);
@@ -2822,20 +2847,20 @@ function Dn(e, t, n) {
 			return e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), c;
 		}
 		function c(t) {
-			return e.enter("codeFencedFence"), J(t) ? Y(e, l, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : l(t);
+			return e.enter("codeFencedFence"), q(t) ? Y(e, l, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : l(t);
 		}
 		function l(t) {
 			return t === s ? (e.enter("codeFencedFenceSequence"), u(t)) : n(t);
 		}
 		function u(t) {
-			return t === s ? (i++, e.consume(t), u) : i >= o ? (e.exit("codeFencedFenceSequence"), J(t) ? Y(e, d, "whitespace")(t) : d(t)) : n(t);
+			return t === s ? (i++, e.consume(t), u) : i >= o ? (e.exit("codeFencedFenceSequence"), q(t) ? Y(e, d, "whitespace")(t) : d(t)) : n(t);
 		}
 		function d(r) {
-			return r === null || K(r) ? (e.exit("codeFencedFence"), t(r)) : n(r);
+			return r === null || G(r) ? (e.exit("codeFencedFence"), t(r)) : n(r);
 		}
 	}
 }
-function On(e, t, n) {
+function Nn(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
@@ -2847,14 +2872,14 @@ function On(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/code-indented.js
-var kn = {
+var Pn = {
 	name: "codeIndented",
-	tokenize: jn
-}, An = {
+	tokenize: In
+}, Fn = {
 	partial: !0,
-	tokenize: Mn
+	tokenize: Ln
 };
-function jn(e, t, n) {
+function In(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
@@ -2865,35 +2890,35 @@ function jn(e, t, n) {
 		return t && t[1].type === "linePrefix" && t[2].sliceSerialize(t[1], !0).length >= 4 ? o(e) : n(e);
 	}
 	function o(t) {
-		return t === null ? c(t) : K(t) ? e.attempt(An, o, c)(t) : (e.enter("codeFlowValue"), s(t));
+		return t === null ? c(t) : G(t) ? e.attempt(Fn, o, c)(t) : (e.enter("codeFlowValue"), s(t));
 	}
 	function s(t) {
-		return t === null || K(t) ? (e.exit("codeFlowValue"), o(t)) : (e.consume(t), s);
+		return t === null || G(t) ? (e.exit("codeFlowValue"), o(t)) : (e.consume(t), s);
 	}
 	function c(n) {
 		return e.exit("codeIndented"), t(n);
 	}
 }
-function Mn(e, t, n) {
+function Ln(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
-		return r.parser.lazy[r.now().line] ? n(t) : K(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), i) : Y(e, a, "linePrefix", 5)(t);
+		return r.parser.lazy[r.now().line] ? n(t) : G(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), i) : Y(e, a, "linePrefix", 5)(t);
 	}
 	function a(e) {
 		let a = r.events[r.events.length - 1];
-		return a && a[1].type === "linePrefix" && a[2].sliceSerialize(a[1], !0).length >= 4 ? t(e) : K(e) ? i(e) : n(e);
+		return a && a[1].type === "linePrefix" && a[2].sliceSerialize(a[1], !0).length >= 4 ? t(e) : G(e) ? i(e) : n(e);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/code-text.js
-var Nn = {
+var Rn = {
 	name: "codeText",
-	previous: Fn,
-	resolve: Pn,
-	tokenize: In
+	previous: Bn,
+	resolve: zn,
+	tokenize: Vn
 };
-function Pn(e) {
+function zn(e) {
 	let t = e.length - 4, n = 3, r, i;
 	if ((e[n][1].type === "lineEnding" || e[n][1].type === "space") && (e[t][1].type === "lineEnding" || e[t][1].type === "space")) {
 		for (r = n; ++r < t;) if (e[r][1].type === "codeTextData") {
@@ -2904,10 +2929,10 @@ function Pn(e) {
 	for (r = n - 1, t++; ++r <= t;) i === void 0 ? r !== t && e[r][1].type !== "lineEnding" && (i = r) : (r === t || e[r][1].type === "lineEnding") && (e[i][1].type = "codeTextData", r !== i + 2 && (e[i][1].end = e[r - 1][1].end, e.splice(i + 2, r - i - 2), t -= r - i - 2, r = i + 2), i = void 0);
 	return e;
 }
-function Fn(e) {
+function Bn(e) {
 	return e !== 96 || this.events[this.events.length - 1][1].type === "characterEscape";
 }
-function In(e, t, n) {
+function Vn(e, t, n) {
 	let r = 0, i, a;
 	return o;
 	function o(t) {
@@ -2917,10 +2942,10 @@ function In(e, t, n) {
 		return t === 96 ? (e.consume(t), r++, s) : (e.exit("codeTextSequence"), c(t));
 	}
 	function c(t) {
-		return t === null ? n(t) : t === 32 ? (e.enter("space"), e.consume(t), e.exit("space"), c) : t === 96 ? (a = e.enter("codeTextSequence"), i = 0, u(t)) : K(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), c) : (e.enter("codeTextData"), l(t));
+		return t === null ? n(t) : t === 32 ? (e.enter("space"), e.consume(t), e.exit("space"), c) : t === 96 ? (a = e.enter("codeTextSequence"), i = 0, u(t)) : G(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), c) : (e.enter("codeTextData"), l(t));
 	}
 	function l(t) {
-		return t === null || t === 32 || t === 96 || K(t) ? (e.exit("codeTextData"), c(t)) : (e.consume(t), l);
+		return t === null || t === 32 || t === 96 || G(t) ? (e.exit("codeTextData"), c(t)) : (e.consume(t), l);
 	}
 	function u(n) {
 		return n === 96 ? (e.consume(n), i++, u) : i === r ? (e.exit("codeTextSequence"), e.exit("codeText"), t(n)) : (a.type = "codeTextData", l(n));
@@ -2928,7 +2953,7 @@ function In(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-util-subtokenize/lib/splice-buffer.js
-var Ln = class {
+var Hn = class {
 	constructor(e) {
 		this.left = e ? [...e] : [], this.right = [];
 	}
@@ -2950,7 +2975,7 @@ var Ln = class {
 		let r = t || 0;
 		this.setCursor(Math.trunc(e));
 		let i = this.right.splice(this.right.length - r, Infinity);
-		return n && Rn(this.left, n), i.reverse();
+		return n && Un(this.left, n), i.reverse();
 	}
 	pop() {
 		return this.setCursor(Infinity), this.left.pop();
@@ -2959,48 +2984,48 @@ var Ln = class {
 		this.setCursor(Infinity), this.left.push(e);
 	}
 	pushMany(e) {
-		this.setCursor(Infinity), Rn(this.left, e);
+		this.setCursor(Infinity), Un(this.left, e);
 	}
 	unshift(e) {
 		this.setCursor(0), this.right.push(e);
 	}
 	unshiftMany(e) {
-		this.setCursor(0), Rn(this.right, e.reverse());
+		this.setCursor(0), Un(this.right, e.reverse());
 	}
 	setCursor(e) {
 		if (!(e === this.left.length || e > this.left.length && this.right.length === 0 || e < 0 && this.left.length === 0)) {
 			if (e < this.left.length) {
 				let t = this.left.splice(e, Infinity);
-				Rn(this.right, t.reverse());
+				Un(this.right, t.reverse());
 			} else {
 				let t = this.right.splice(this.left.length + this.right.length - e, Infinity);
-				Rn(this.left, t.reverse());
+				Un(this.left, t.reverse());
 			}
 		}
 	}
 };
-function Rn(e, t) {
+function Un(e, t) {
 	let n = 0;
 	if (t.length < 1e4) e.push(...t);
 	else for (; n < t.length;) e.push(...t.slice(n, n + 1e4)), n += 1e4;
 }
 //#endregion
 //#region node_modules/micromark-util-subtokenize/index.js
-function zn(e) {
-	let t = {}, n = -1, r, i, a, o, s, c, l, u = new Ln(e);
+function Wn(e) {
+	let t = {}, n = -1, r, i, a, o, s, c, l, u = new Hn(e);
 	for (; ++n < u.length;) {
 		for (; n in t;) n = t[n];
 		if (r = u.get(n), n && r[1].type === "chunkFlow" && u.get(n - 1)[1].type === "listItemPrefix" && (c = r[1]._tokenizer.events, a = 0, a < c.length && c[a][1].type === "lineEndingBlank" && (a += 2), a < c.length && c[a][1].type === "content")) for (; ++a < c.length && c[a][1].type !== "content";) c[a][1].type === "chunkText" && (c[a][1]._isInFirstContentOfListItem = !0, a++);
-		if (r[0] === "enter") r[1].contentType && (Object.assign(t, Bn(u, n)), n = t[n], l = !0);
+		if (r[0] === "enter") r[1].contentType && (Object.assign(t, Gn(u, n)), n = t[n], l = !0);
 		else if (r[1]._container) {
 			for (a = n, i = void 0; a--;) if (o = u.get(a), o[1].type === "lineEnding" || o[1].type === "lineEndingBlank") o[0] === "enter" && (i && (u.get(i)[1].type = "lineEndingBlank"), o[1].type = "lineEnding", i = a);
 			else if (o[1].type !== "linePrefix" && o[1].type !== "listItemIndent") break;
 			i && (r[1].end = { ...u.get(i)[1].start }, s = u.slice(i, n), s.unshift(r), u.splice(i, n - i + 1, s));
 		}
 	}
-	return V(e, 0, Infinity, u.slice(0)), !l;
+	return B(e, 0, Infinity, u.slice(0)), !l;
 }
-function Bn(e, t) {
+function Gn(e, t) {
 	let n = e.get(t)[1], r = e.get(t)[2], i = t - 1, a = [], o = n._tokenizer;
 	o || (o = r.parser[n.contentType](n.start), n._contentTypeTextTrailing && (o._contentTypeTextTrailing = !0));
 	let s = o.events, c = [], l = {}, u, d, f = -1, p = n, m = 0, h = 0, g = [h];
@@ -3018,24 +3043,24 @@ function Bn(e, t) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/content.js
-var Vn = {
-	resolve: Un,
-	tokenize: Wn
-}, Hn = {
+var Kn = {
+	resolve: Jn,
+	tokenize: Yn
+}, qn = {
 	partial: !0,
-	tokenize: Gn
+	tokenize: Xn
 };
-function Un(e) {
-	return zn(e), e;
+function Jn(e) {
+	return Wn(e), e;
 }
-function Wn(e, t) {
+function Yn(e, t) {
 	let n;
 	return r;
 	function r(t) {
 		return e.enter("content"), n = e.enter("chunkContent", { contentType: "content" }), i(t);
 	}
 	function i(t) {
-		return t === null ? a(t) : K(t) ? e.check(Hn, o, a)(t) : (e.consume(t), i);
+		return t === null ? a(t) : G(t) ? e.check(qn, o, a)(t) : (e.consume(t), i);
 	}
 	function a(n) {
 		return e.exit("chunkContent"), e.exit("content"), t(n);
@@ -3047,37 +3072,37 @@ function Wn(e, t) {
 		}), n = n.next, i;
 	}
 }
-function Gn(e, t, n) {
+function Xn(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
 		return e.exit("chunkContent"), e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), Y(e, a, "linePrefix");
 	}
 	function a(i) {
-		if (i === null || K(i)) return n(i);
+		if (i === null || G(i)) return n(i);
 		let a = r.events[r.events.length - 1];
 		return !r.parser.constructs.disable.null.includes("codeIndented") && a && a[1].type === "linePrefix" && a[2].sliceSerialize(a[1], !0).length >= 4 ? t(i) : e.interrupt(r.parser.constructs.flow, n, t)(i);
 	}
 }
 //#endregion
 //#region node_modules/micromark-factory-destination/index.js
-function Kn(e, t, n, r, i, a, o, s, c) {
+function Zn(e, t, n, r, i, a, o, s, c) {
 	let l = c || Infinity, u = 0;
 	return d;
 	function d(t) {
-		return t === 60 ? (e.enter(r), e.enter(i), e.enter(a), e.consume(t), e.exit(a), f) : t === null || t === 32 || t === 41 || Kt(t) ? n(t) : (e.enter(r), e.enter(o), e.enter(s), e.enter("chunkString", { contentType: "string" }), h(t));
+		return t === 60 ? (e.enter(r), e.enter(i), e.enter(a), e.consume(t), e.exit(a), f) : t === null || t === 32 || t === 41 || Qt(t) ? n(t) : (e.enter(r), e.enter(o), e.enter(s), e.enter("chunkString", { contentType: "string" }), h(t));
 	}
 	function f(n) {
 		return n === 62 ? (e.enter(a), e.consume(n), e.exit(a), e.exit(i), e.exit(r), t) : (e.enter(s), e.enter("chunkString", { contentType: "string" }), p(n));
 	}
 	function p(t) {
-		return t === 62 ? (e.exit("chunkString"), e.exit(s), f(t)) : t === null || t === 60 || K(t) ? n(t) : (e.consume(t), t === 92 ? m : p);
+		return t === 62 ? (e.exit("chunkString"), e.exit(s), f(t)) : t === null || t === 60 || G(t) ? n(t) : (e.consume(t), t === 92 ? m : p);
 	}
 	function m(t) {
 		return t === 60 || t === 62 || t === 92 ? (e.consume(t), p) : p(t);
 	}
 	function h(i) {
-		return !u && (i === null || i === 41 || q(i)) ? (e.exit("chunkString"), e.exit(s), e.exit(o), e.exit(r), t(i)) : u < l && i === 40 ? (e.consume(i), u++, h) : i === 41 ? (e.consume(i), u--, h) : i === null || i === 32 || i === 40 || Kt(i) ? n(i) : (e.consume(i), i === 92 ? g : h);
+		return !u && (i === null || i === 41 || K(i)) ? (e.exit("chunkString"), e.exit(s), e.exit(o), e.exit(r), t(i)) : u < l && i === 40 ? (e.consume(i), u++, h) : i === 41 ? (e.consume(i), u--, h) : i === null || i === 32 || i === 40 || Qt(i) ? n(i) : (e.consume(i), i === 92 ? g : h);
 	}
 	function g(t) {
 		return t === 40 || t === 41 || t === 92 ? (e.consume(t), h) : h(t);
@@ -3085,7 +3110,7 @@ function Kn(e, t, n, r, i, a, o, s, c) {
 }
 //#endregion
 //#region node_modules/micromark-factory-label/index.js
-function qn(e, t, n, r, i, a) {
+function Qn(e, t, n, r, i, a) {
 	let o = this, s = 0, c;
 	return l;
 	function l(t) {
@@ -3094,10 +3119,10 @@ function qn(e, t, n, r, i, a) {
 	function u(l) {
 		return s > 999 || l === null || l === 91 || l === 93 && !c || 
 		/* c8 ignore next 3 */
-		l === 94 && !s && "_hiddenFootnoteSupport" in o.parser.constructs ? n(l) : l === 93 ? (e.exit(a), e.enter(i), e.consume(l), e.exit(i), e.exit(r), t) : K(l) ? (e.enter("lineEnding"), e.consume(l), e.exit("lineEnding"), u) : (e.enter("chunkString", { contentType: "string" }), d(l));
+		l === 94 && !s && "_hiddenFootnoteSupport" in o.parser.constructs ? n(l) : l === 93 ? (e.exit(a), e.enter(i), e.consume(l), e.exit(i), e.exit(r), t) : G(l) ? (e.enter("lineEnding"), e.consume(l), e.exit("lineEnding"), u) : (e.enter("chunkString", { contentType: "string" }), d(l));
 	}
 	function d(t) {
-		return t === null || t === 91 || t === 93 || K(t) || s++ > 999 ? (e.exit("chunkString"), u(t)) : (e.consume(t), c ||= !J(t), t === 92 ? f : d);
+		return t === null || t === 91 || t === 93 || G(t) || s++ > 999 ? (e.exit("chunkString"), u(t)) : (e.consume(t), c ||= !q(t), t === 92 ? f : d);
 	}
 	function f(t) {
 		return t === 91 || t === 92 || t === 93 ? (e.consume(t), s++, d) : d(t);
@@ -3105,7 +3130,7 @@ function qn(e, t, n, r, i, a) {
 }
 //#endregion
 //#region node_modules/micromark-factory-title/index.js
-function Jn(e, t, n, r, i, a) {
+function $n(e, t, n, r, i, a) {
 	let o;
 	return s;
 	function s(t) {
@@ -3115,10 +3140,10 @@ function Jn(e, t, n, r, i, a) {
 		return n === o ? (e.enter(i), e.consume(n), e.exit(i), e.exit(r), t) : (e.enter(a), l(n));
 	}
 	function l(t) {
-		return t === o ? (e.exit(a), c(o)) : t === null ? n(t) : K(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), Y(e, l, "linePrefix")) : (e.enter("chunkString", { contentType: "string" }), u(t));
+		return t === o ? (e.exit(a), c(o)) : t === null ? n(t) : G(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), Y(e, l, "linePrefix")) : (e.enter("chunkString", { contentType: "string" }), u(t));
 	}
 	function u(t) {
-		return t === o || t === null || K(t) ? (e.exit("chunkString"), l(t)) : (e.consume(t), t === 92 ? d : u);
+		return t === o || t === null || G(t) ? (e.exit("chunkString"), l(t)) : (e.consume(t), t === 92 ? d : u);
 	}
 	function d(t) {
 		return t === o || t === 92 ? (e.consume(t), u) : u(t);
@@ -3126,88 +3151,88 @@ function Jn(e, t, n, r, i, a) {
 }
 //#endregion
 //#region node_modules/micromark-factory-whitespace/index.js
-function Yn(e, t) {
+function er(e, t) {
 	let n;
 	return r;
 	function r(i) {
-		return K(i) ? (e.enter("lineEnding"), e.consume(i), e.exit("lineEnding"), n = !0, r) : J(i) ? Y(e, r, n ? "linePrefix" : "lineSuffix")(i) : t(i);
+		return G(i) ? (e.enter("lineEnding"), e.consume(i), e.exit("lineEnding"), n = !0, r) : q(i) ? Y(e, r, n ? "linePrefix" : "lineSuffix")(i) : t(i);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/definition.js
-var Xn = {
+var tr = {
 	name: "definition",
-	tokenize: Qn
-}, Zn = {
+	tokenize: rr
+}, nr = {
 	partial: !0,
-	tokenize: $n
+	tokenize: ir
 };
-function Qn(e, t, n) {
+function rr(e, t, n) {
 	let r = this, i;
 	return a;
 	function a(t) {
 		return e.enter("definition"), o(t);
 	}
 	function o(t) {
-		return qn.call(r, e, s, n, "definitionLabel", "definitionLabelMarker", "definitionLabelString")(t);
+		return Qn.call(r, e, s, n, "definitionLabel", "definitionLabelMarker", "definitionLabelString")(t);
 	}
 	function s(t) {
-		return i = U(r.sliceSerialize(r.events[r.events.length - 1][1]).slice(1, -1)), t === 58 ? (e.enter("definitionMarker"), e.consume(t), e.exit("definitionMarker"), c) : n(t);
+		return i = H(r.sliceSerialize(r.events[r.events.length - 1][1]).slice(1, -1)), t === 58 ? (e.enter("definitionMarker"), e.consume(t), e.exit("definitionMarker"), c) : n(t);
 	}
 	function c(t) {
-		return q(t) ? Yn(e, l)(t) : l(t);
+		return K(t) ? er(e, l)(t) : l(t);
 	}
 	function l(t) {
-		return Kn(e, u, n, "definitionDestination", "definitionDestinationLiteral", "definitionDestinationLiteralMarker", "definitionDestinationRaw", "definitionDestinationString")(t);
+		return Zn(e, u, n, "definitionDestination", "definitionDestinationLiteral", "definitionDestinationLiteralMarker", "definitionDestinationRaw", "definitionDestinationString")(t);
 	}
 	function u(t) {
-		return e.attempt(Zn, d, d)(t);
+		return e.attempt(nr, d, d)(t);
 	}
 	function d(t) {
-		return J(t) ? Y(e, f, "whitespace")(t) : f(t);
+		return q(t) ? Y(e, f, "whitespace")(t) : f(t);
 	}
 	function f(a) {
-		return a === null || K(a) ? (e.exit("definition"), r.parser.defined.push(i), t(a)) : n(a);
+		return a === null || G(a) ? (e.exit("definition"), r.parser.defined.push(i), t(a)) : n(a);
 	}
 }
-function $n(e, t, n) {
+function ir(e, t, n) {
 	return r;
 	function r(t) {
-		return q(t) ? Yn(e, i)(t) : n(t);
+		return K(t) ? er(e, i)(t) : n(t);
 	}
 	function i(t) {
-		return Jn(e, a, n, "definitionTitle", "definitionTitleMarker", "definitionTitleString")(t);
+		return $n(e, a, n, "definitionTitle", "definitionTitleMarker", "definitionTitleString")(t);
 	}
 	function a(t) {
-		return J(t) ? Y(e, o, "whitespace")(t) : o(t);
+		return q(t) ? Y(e, o, "whitespace")(t) : o(t);
 	}
 	function o(e) {
-		return e === null || K(e) ? t(e) : n(e);
+		return e === null || G(e) ? t(e) : n(e);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/hard-break-escape.js
-var er = {
+var ar = {
 	name: "hardBreakEscape",
-	tokenize: tr
+	tokenize: or
 };
-function tr(e, t, n) {
+function or(e, t, n) {
 	return r;
 	function r(t) {
 		return e.enter("hardBreakEscape"), e.consume(t), i;
 	}
 	function i(r) {
-		return K(r) ? (e.exit("hardBreakEscape"), t(r)) : n(r);
+		return G(r) ? (e.exit("hardBreakEscape"), t(r)) : n(r);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/heading-atx.js
-var nr = {
+var sr = {
 	name: "headingAtx",
-	resolve: rr,
-	tokenize: ir
+	resolve: cr,
+	tokenize: lr
 };
-function rr(e, t) {
+function cr(e, t) {
 	let n = e.length - 2, r = 3, i, a;
 	return e[r][1].type === "whitespace" && (r += 2), n - 2 > r && e[n][1].type === "whitespace" && (n -= 2), e[n][1].type === "atxHeadingSequence" && (r === n - 1 || n - 4 > r && e[n - 2][1].type === "whitespace") && (n -= r + 1 === n ? 2 : 4), n > r && (i = {
 		type: "atxHeadingText",
@@ -3218,7 +3243,7 @@ function rr(e, t) {
 		start: e[r][1].start,
 		end: e[n][1].end,
 		contentType: "text"
-	}, V(e, r, n - r + 1, [
+	}, B(e, r, n - r + 1, [
 		[
 			"enter",
 			i,
@@ -3241,7 +3266,7 @@ function rr(e, t) {
 		]
 	])), e;
 }
-function ir(e, t, n) {
+function lr(e, t, n) {
 	let r = 0;
 	return i;
 	function i(t) {
@@ -3251,43 +3276,43 @@ function ir(e, t, n) {
 		return e.enter("atxHeadingSequence"), o(t);
 	}
 	function o(t) {
-		return t === 35 && r++ < 6 ? (e.consume(t), o) : t === null || q(t) ? (e.exit("atxHeadingSequence"), s(t)) : n(t);
+		return t === 35 && r++ < 6 ? (e.consume(t), o) : t === null || K(t) ? (e.exit("atxHeadingSequence"), s(t)) : n(t);
 	}
 	function s(n) {
-		return n === 35 ? (e.enter("atxHeadingSequence"), c(n)) : n === null || K(n) ? (e.exit("atxHeading"), t(n)) : J(n) ? Y(e, s, "whitespace")(n) : (e.enter("atxHeadingText"), l(n));
+		return n === 35 ? (e.enter("atxHeadingSequence"), c(n)) : n === null || G(n) ? (e.exit("atxHeading"), t(n)) : q(n) ? Y(e, s, "whitespace")(n) : (e.enter("atxHeadingText"), l(n));
 	}
 	function c(t) {
 		return t === 35 ? (e.consume(t), c) : (e.exit("atxHeadingSequence"), s(t));
 	}
 	function l(t) {
-		return t === null || t === 35 || q(t) ? (e.exit("atxHeadingText"), s(t)) : (e.consume(t), l);
+		return t === null || t === 35 || K(t) ? (e.exit("atxHeadingText"), s(t)) : (e.consume(t), l);
 	}
 }
 //#endregion
 //#region node_modules/micromark-util-html-tag-name/index.js
-var ar = /* @__PURE__ */ "address.article.aside.base.basefont.blockquote.body.caption.center.col.colgroup.dd.details.dialog.dir.div.dl.dt.fieldset.figcaption.figure.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hr.html.iframe.legend.li.link.main.menu.menuitem.nav.noframes.ol.optgroup.option.p.param.search.section.summary.table.tbody.td.tfoot.th.thead.title.tr.track.ul".split("."), or = [
+var ur = /* @__PURE__ */ "address.article.aside.base.basefont.blockquote.body.caption.center.col.colgroup.dd.details.dialog.dir.div.dl.dt.fieldset.figcaption.figure.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hr.html.iframe.legend.li.link.main.menu.menuitem.nav.noframes.ol.optgroup.option.p.param.search.section.summary.table.tbody.td.tfoot.th.thead.title.tr.track.ul".split("."), dr = [
 	"pre",
 	"script",
 	"style",
 	"textarea"
-], sr = {
+], fr = {
 	concrete: !0,
 	name: "htmlFlow",
-	resolveTo: ur,
-	tokenize: dr
-}, cr = {
+	resolveTo: hr,
+	tokenize: gr
+}, pr = {
 	partial: !0,
-	tokenize: pr
-}, lr = {
+	tokenize: vr
+}, mr = {
 	partial: !0,
-	tokenize: fr
+	tokenize: _r
 };
-function ur(e) {
+function hr(e) {
 	let t = e.length;
 	for (; t-- && (e[t][0] !== "enter" || e[t][1].type !== "htmlFlow"););
 	return t > 1 && e[t - 2][1].type === "linePrefix" && (e[t][1].start = e[t - 2][1].start, e[t + 1][1].start = e[t - 2][1].start, e.splice(t - 2, 2)), e;
 }
-function dr(e, t, n) {
+function gr(e, t, n) {
 	let r = this, i, a, o, s, c;
 	return l;
 	function l(e) {
@@ -3297,10 +3322,10 @@ function dr(e, t, n) {
 		return e.enter("htmlFlow"), e.enter("htmlFlowData"), e.consume(t), d;
 	}
 	function d(s) {
-		return s === 33 ? (e.consume(s), f) : s === 47 ? (e.consume(s), a = !0, h) : s === 63 ? (e.consume(s), i = 3, r.interrupt ? t : M) : W(s) ? (e.consume(s), o = String.fromCharCode(s), g) : n(s);
+		return s === 33 ? (e.consume(s), f) : s === 47 ? (e.consume(s), a = !0, h) : s === 63 ? (e.consume(s), i = 3, r.interrupt ? t : M) : U(s) ? (e.consume(s), o = String.fromCharCode(s), g) : n(s);
 	}
 	function f(a) {
-		return a === 45 ? (e.consume(a), i = 2, p) : a === 91 ? (e.consume(a), i = 5, s = 0, m) : W(a) ? (e.consume(a), i = 4, r.interrupt ? t : M) : n(a);
+		return a === 45 ? (e.consume(a), i = 2, p) : a === 91 ? (e.consume(a), i = 5, s = 0, m) : U(a) ? (e.consume(a), i = 4, r.interrupt ? t : M) : n(a);
 	}
 	function p(i) {
 		return i === 45 ? (e.consume(i), r.interrupt ? t : M) : n(i);
@@ -3309,59 +3334,59 @@ function dr(e, t, n) {
 		return i === "CDATA[".charCodeAt(s++) ? (e.consume(i), s === 6 ? r.interrupt ? t : O : m) : n(i);
 	}
 	function h(t) {
-		return W(t) ? (e.consume(t), o = String.fromCharCode(t), g) : n(t);
+		return U(t) ? (e.consume(t), o = String.fromCharCode(t), g) : n(t);
 	}
 	function g(s) {
-		if (s === null || s === 47 || s === 62 || q(s)) {
+		if (s === null || s === 47 || s === 62 || K(s)) {
 			let c = s === 47, l = o.toLowerCase();
-			return !c && !a && or.includes(l) ? (i = 1, r.interrupt ? t(s) : O(s)) : ar.includes(o.toLowerCase()) ? (i = 6, c ? (e.consume(s), _) : r.interrupt ? t(s) : O(s)) : (i = 7, r.interrupt && !r.parser.lazy[r.now().line] ? n(s) : a ? v(s) : y(s));
+			return !c && !a && dr.includes(l) ? (i = 1, r.interrupt ? t(s) : O(s)) : ur.includes(o.toLowerCase()) ? (i = 6, c ? (e.consume(s), _) : r.interrupt ? t(s) : O(s)) : (i = 7, r.interrupt && !r.parser.lazy[r.now().line] ? n(s) : a ? v(s) : y(s));
 		}
-		return s === 45 || G(s) ? (e.consume(s), o += String.fromCharCode(s), g) : n(s);
+		return s === 45 || W(s) ? (e.consume(s), o += String.fromCharCode(s), g) : n(s);
 	}
 	function _(i) {
 		return i === 62 ? (e.consume(i), r.interrupt ? t : O) : n(i);
 	}
 	function v(t) {
-		return J(t) ? (e.consume(t), v) : E(t);
+		return q(t) ? (e.consume(t), v) : E(t);
 	}
 	function y(t) {
-		return t === 47 ? (e.consume(t), E) : t === 58 || t === 95 || W(t) ? (e.consume(t), b) : J(t) ? (e.consume(t), y) : E(t);
+		return t === 47 ? (e.consume(t), E) : t === 58 || t === 95 || U(t) ? (e.consume(t), b) : q(t) ? (e.consume(t), y) : E(t);
 	}
 	function b(t) {
-		return t === 45 || t === 46 || t === 58 || t === 95 || G(t) ? (e.consume(t), b) : x(t);
+		return t === 45 || t === 46 || t === 58 || t === 95 || W(t) ? (e.consume(t), b) : x(t);
 	}
 	function x(t) {
-		return t === 61 ? (e.consume(t), S) : J(t) ? (e.consume(t), x) : y(t);
+		return t === 61 ? (e.consume(t), S) : q(t) ? (e.consume(t), x) : y(t);
 	}
 	function S(t) {
-		return t === null || t === 60 || t === 61 || t === 62 || t === 96 ? n(t) : t === 34 || t === 39 ? (e.consume(t), c = t, C) : J(t) ? (e.consume(t), S) : w(t);
+		return t === null || t === 60 || t === 61 || t === 62 || t === 96 ? n(t) : t === 34 || t === 39 ? (e.consume(t), c = t, C) : q(t) ? (e.consume(t), S) : w(t);
 	}
 	function C(t) {
-		return t === c ? (e.consume(t), c = null, T) : t === null || K(t) ? n(t) : (e.consume(t), C);
+		return t === c ? (e.consume(t), c = null, T) : t === null || G(t) ? n(t) : (e.consume(t), C);
 	}
 	function w(t) {
-		return t === null || t === 34 || t === 39 || t === 47 || t === 60 || t === 61 || t === 62 || t === 96 || q(t) ? x(t) : (e.consume(t), w);
+		return t === null || t === 34 || t === 39 || t === 47 || t === 60 || t === 61 || t === 62 || t === 96 || K(t) ? x(t) : (e.consume(t), w);
 	}
 	function T(e) {
-		return e === 47 || e === 62 || J(e) ? y(e) : n(e);
+		return e === 47 || e === 62 || q(e) ? y(e) : n(e);
 	}
 	function E(t) {
 		return t === 62 ? (e.consume(t), D) : n(t);
 	}
 	function D(t) {
-		return t === null || K(t) ? O(t) : J(t) ? (e.consume(t), D) : n(t);
+		return t === null || G(t) ? O(t) : q(t) ? (e.consume(t), D) : n(t);
 	}
 	function O(t) {
-		return t === 45 && i === 2 ? (e.consume(t), A) : t === 60 && i === 1 ? (e.consume(t), j) : t === 62 && i === 4 ? (e.consume(t), ie) : t === 63 && i === 3 ? (e.consume(t), M) : t === 93 && i === 5 ? (e.consume(t), re) : K(t) && (i === 6 || i === 7) ? (e.exit("htmlFlowData"), e.check(cr, ae, k)(t)) : t === null || K(t) ? (e.exit("htmlFlowData"), k(t)) : (e.consume(t), O);
+		return t === 45 && i === 2 ? (e.consume(t), A) : t === 60 && i === 1 ? (e.consume(t), j) : t === 62 && i === 4 ? (e.consume(t), ie) : t === 63 && i === 3 ? (e.consume(t), M) : t === 93 && i === 5 ? (e.consume(t), re) : G(t) && (i === 6 || i === 7) ? (e.exit("htmlFlowData"), e.check(pr, ae, k)(t)) : t === null || G(t) ? (e.exit("htmlFlowData"), k(t)) : (e.consume(t), O);
 	}
 	function k(t) {
-		return e.check(lr, ee, ae)(t);
+		return e.check(mr, ee, ae)(t);
 	}
 	function ee(t) {
 		return e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), te;
 	}
 	function te(t) {
-		return t === null || K(t) ? k(t) : (e.enter("htmlFlowData"), O(t));
+		return t === null || G(t) ? k(t) : (e.enter("htmlFlowData"), O(t));
 	}
 	function A(t) {
 		return t === 45 ? (e.consume(t), M) : O(t);
@@ -3372,9 +3397,9 @@ function dr(e, t, n) {
 	function ne(t) {
 		if (t === 62) {
 			let n = o.toLowerCase();
-			return or.includes(n) ? (e.consume(t), ie) : O(t);
+			return dr.includes(n) ? (e.consume(t), ie) : O(t);
 		}
-		return W(t) && o.length < 8 ? (e.consume(t), o += String.fromCharCode(t), ne) : O(t);
+		return U(t) && o.length < 8 ? (e.consume(t), o += String.fromCharCode(t), ne) : O(t);
 	}
 	function re(t) {
 		return t === 93 ? (e.consume(t), M) : O(t);
@@ -3383,51 +3408,51 @@ function dr(e, t, n) {
 		return t === 62 ? (e.consume(t), ie) : t === 45 && i === 2 ? (e.consume(t), M) : O(t);
 	}
 	function ie(t) {
-		return t === null || K(t) ? (e.exit("htmlFlowData"), ae(t)) : (e.consume(t), ie);
+		return t === null || G(t) ? (e.exit("htmlFlowData"), ae(t)) : (e.consume(t), ie);
 	}
 	function ae(n) {
 		return e.exit("htmlFlow"), t(n);
 	}
 }
-function fr(e, t, n) {
+function _r(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
-		return K(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), a) : n(t);
+		return G(t) ? (e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), a) : n(t);
 	}
 	function a(e) {
 		return r.parser.lazy[r.now().line] ? n(e) : t(e);
 	}
 }
-function pr(e, t, n) {
+function vr(e, t, n) {
 	return r;
 	function r(r) {
-		return e.enter("lineEnding"), e.consume(r), e.exit("lineEnding"), e.attempt(hn, t, n);
+		return e.enter("lineEnding"), e.consume(r), e.exit("lineEnding"), e.attempt(bn, t, n);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/html-text.js
-var mr = {
+var yr = {
 	name: "htmlText",
-	tokenize: hr
+	tokenize: br
 };
-function hr(e, t, n) {
+function br(e, t, n) {
 	let r = this, i, a, o;
 	return s;
 	function s(t) {
 		return e.enter("htmlText"), e.enter("htmlTextData"), e.consume(t), c;
 	}
 	function c(t) {
-		return t === 33 ? (e.consume(t), l) : t === 47 ? (e.consume(t), x) : t === 63 ? (e.consume(t), y) : W(t) ? (e.consume(t), w) : n(t);
+		return t === 33 ? (e.consume(t), l) : t === 47 ? (e.consume(t), x) : t === 63 ? (e.consume(t), y) : U(t) ? (e.consume(t), w) : n(t);
 	}
 	function l(t) {
-		return t === 45 ? (e.consume(t), u) : t === 91 ? (e.consume(t), a = 0, m) : W(t) ? (e.consume(t), v) : n(t);
+		return t === 45 ? (e.consume(t), u) : t === 91 ? (e.consume(t), a = 0, m) : U(t) ? (e.consume(t), v) : n(t);
 	}
 	function u(t) {
 		return t === 45 ? (e.consume(t), p) : n(t);
 	}
 	function d(t) {
-		return t === null ? n(t) : t === 45 ? (e.consume(t), f) : K(t) ? (o = d, j(t)) : (e.consume(t), d);
+		return t === null ? n(t) : t === 45 ? (e.consume(t), f) : G(t) ? (o = d, j(t)) : (e.consume(t), d);
 	}
 	function f(t) {
 		return t === 45 ? (e.consume(t), p) : d(t);
@@ -3439,7 +3464,7 @@ function hr(e, t, n) {
 		return t === "CDATA[".charCodeAt(a++) ? (e.consume(t), a === 6 ? h : m) : n(t);
 	}
 	function h(t) {
-		return t === null ? n(t) : t === 93 ? (e.consume(t), g) : K(t) ? (o = h, j(t)) : (e.consume(t), h);
+		return t === null ? n(t) : t === 93 ? (e.consume(t), g) : G(t) ? (o = h, j(t)) : (e.consume(t), h);
 	}
 	function g(t) {
 		return t === 93 ? (e.consume(t), _) : h(t);
@@ -3448,46 +3473,46 @@ function hr(e, t, n) {
 		return t === 62 ? A(t) : t === 93 ? (e.consume(t), _) : h(t);
 	}
 	function v(t) {
-		return t === null || t === 62 ? A(t) : K(t) ? (o = v, j(t)) : (e.consume(t), v);
+		return t === null || t === 62 ? A(t) : G(t) ? (o = v, j(t)) : (e.consume(t), v);
 	}
 	function y(t) {
-		return t === null ? n(t) : t === 63 ? (e.consume(t), b) : K(t) ? (o = y, j(t)) : (e.consume(t), y);
+		return t === null ? n(t) : t === 63 ? (e.consume(t), b) : G(t) ? (o = y, j(t)) : (e.consume(t), y);
 	}
 	function b(e) {
 		return e === 62 ? A(e) : y(e);
 	}
 	function x(t) {
-		return W(t) ? (e.consume(t), S) : n(t);
+		return U(t) ? (e.consume(t), S) : n(t);
 	}
 	function S(t) {
-		return t === 45 || G(t) ? (e.consume(t), S) : C(t);
+		return t === 45 || W(t) ? (e.consume(t), S) : C(t);
 	}
 	function C(t) {
-		return K(t) ? (o = C, j(t)) : J(t) ? (e.consume(t), C) : A(t);
+		return G(t) ? (o = C, j(t)) : q(t) ? (e.consume(t), C) : A(t);
 	}
 	function w(t) {
-		return t === 45 || G(t) ? (e.consume(t), w) : t === 47 || t === 62 || q(t) ? T(t) : n(t);
+		return t === 45 || W(t) ? (e.consume(t), w) : t === 47 || t === 62 || K(t) ? T(t) : n(t);
 	}
 	function T(t) {
-		return t === 47 ? (e.consume(t), A) : t === 58 || t === 95 || W(t) ? (e.consume(t), E) : K(t) ? (o = T, j(t)) : J(t) ? (e.consume(t), T) : A(t);
+		return t === 47 ? (e.consume(t), A) : t === 58 || t === 95 || U(t) ? (e.consume(t), E) : G(t) ? (o = T, j(t)) : q(t) ? (e.consume(t), T) : A(t);
 	}
 	function E(t) {
-		return t === 45 || t === 46 || t === 58 || t === 95 || G(t) ? (e.consume(t), E) : D(t);
+		return t === 45 || t === 46 || t === 58 || t === 95 || W(t) ? (e.consume(t), E) : D(t);
 	}
 	function D(t) {
-		return t === 61 ? (e.consume(t), O) : K(t) ? (o = D, j(t)) : J(t) ? (e.consume(t), D) : T(t);
+		return t === 61 ? (e.consume(t), O) : G(t) ? (o = D, j(t)) : q(t) ? (e.consume(t), D) : T(t);
 	}
 	function O(t) {
-		return t === null || t === 60 || t === 61 || t === 62 || t === 96 ? n(t) : t === 34 || t === 39 ? (e.consume(t), i = t, k) : K(t) ? (o = O, j(t)) : J(t) ? (e.consume(t), O) : (e.consume(t), ee);
+		return t === null || t === 60 || t === 61 || t === 62 || t === 96 ? n(t) : t === 34 || t === 39 ? (e.consume(t), i = t, k) : G(t) ? (o = O, j(t)) : q(t) ? (e.consume(t), O) : (e.consume(t), ee);
 	}
 	function k(t) {
-		return t === i ? (e.consume(t), i = void 0, te) : t === null ? n(t) : K(t) ? (o = k, j(t)) : (e.consume(t), k);
+		return t === i ? (e.consume(t), i = void 0, te) : t === null ? n(t) : G(t) ? (o = k, j(t)) : (e.consume(t), k);
 	}
 	function ee(t) {
-		return t === null || t === 34 || t === 39 || t === 60 || t === 61 || t === 96 ? n(t) : t === 47 || t === 62 || q(t) ? T(t) : (e.consume(t), ee);
+		return t === null || t === 34 || t === 39 || t === 60 || t === 61 || t === 96 ? n(t) : t === 47 || t === 62 || K(t) ? T(t) : (e.consume(t), ee);
 	}
 	function te(e) {
-		return e === 47 || e === 62 || q(e) ? T(e) : n(e);
+		return e === 47 || e === 62 || K(e) ? T(e) : n(e);
 	}
 	function A(r) {
 		return r === 62 ? (e.consume(r), e.exit("htmlTextData"), e.exit("htmlText"), t) : n(r);
@@ -3496,7 +3521,7 @@ function hr(e, t, n) {
 		return e.exit("htmlTextData"), e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), ne;
 	}
 	function ne(t) {
-		return J(t) ? Y(e, re, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : re(t);
+		return q(t) ? Y(e, re, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : re(t);
 	}
 	function re(t) {
 		return e.enter("htmlTextData"), o(t);
@@ -3504,13 +3529,13 @@ function hr(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/label-end.js
-var gr = {
+var xr = {
 	name: "labelEnd",
-	resolveAll: br,
-	resolveTo: xr,
-	tokenize: Sr
-}, _r = { tokenize: Cr }, vr = { tokenize: wr }, yr = { tokenize: Tr };
-function br(e) {
+	resolveAll: Tr,
+	resolveTo: Er,
+	tokenize: Dr
+}, Sr = { tokenize: Or }, Cr = { tokenize: kr }, wr = { tokenize: Ar };
+function Tr(e) {
 	let t = -1, n = [];
 	for (; ++t < e.length;) {
 		let r = e[t][1];
@@ -3519,9 +3544,9 @@ function br(e) {
 			r.type = "data", t += e;
 		}
 	}
-	return e.length !== n.length && V(e, 0, e.length, n), e;
+	return e.length !== n.length && B(e, 0, e.length, n), e;
 }
-function xr(e, t) {
+function Er(e, t) {
 	let n = e.length, r = 0, i, a, o, s;
 	for (; n--;) if (i = e[n][1], a) {
 		if (i.type === "link" || i.type === "labelLink" && i._inactive) break;
@@ -3553,11 +3578,11 @@ function xr(e, t) {
 		"enter",
 		l,
 		t
-	]], s = H(s, e.slice(a + 1, a + r + 3)), s = H(s, [[
+	]], s = V(s, e.slice(a + 1, a + r + 3)), s = V(s, [[
 		"enter",
 		u,
 		t
-	]]), s = H(s, cn(t.parser.constructs.insideSpan.null, e.slice(a + r + 4, o - 3), t)), s = H(s, [
+	]]), s = V(s, pn(t.parser.constructs.insideSpan.null, e.slice(a + r + 4, o - 3), t)), s = V(s, [
 		[
 			"exit",
 			u,
@@ -3570,13 +3595,13 @@ function xr(e, t) {
 			l,
 			t
 		]
-	]), s = H(s, e.slice(o + 1)), s = H(s, [[
+	]), s = V(s, e.slice(o + 1)), s = V(s, [[
 		"exit",
 		c,
 		t
-	]]), V(e, a, e.length, s), e;
+	]]), B(e, a, e.length, s), e;
 }
-function Sr(e, t, n) {
+function Dr(e, t, n) {
 	let r = this, i = r.events.length, a, o;
 	for (; i--;) if ((r.events[i][1].type === "labelImage" || r.events[i][1].type === "labelLink") && !r.events[i][1]._balanced) {
 		a = r.events[i][1];
@@ -3584,16 +3609,16 @@ function Sr(e, t, n) {
 	}
 	return s;
 	function s(t) {
-		return a ? a._inactive ? d(t) : (o = r.parser.defined.includes(U(r.sliceSerialize({
+		return a ? a._inactive ? d(t) : (o = r.parser.defined.includes(H(r.sliceSerialize({
 			start: a.end,
 			end: r.now()
 		}))), e.enter("labelEnd"), e.enter("labelMarker"), e.consume(t), e.exit("labelMarker"), e.exit("labelEnd"), c) : n(t);
 	}
 	function c(t) {
-		return t === 40 ? e.attempt(_r, u, o ? u : d)(t) : t === 91 ? e.attempt(vr, u, o ? l : d)(t) : o ? u(t) : d(t);
+		return t === 40 ? e.attempt(Sr, u, o ? u : d)(t) : t === 91 ? e.attempt(Cr, u, o ? l : d)(t) : o ? u(t) : d(t);
 	}
 	function l(t) {
-		return e.attempt(yr, u, d)(t);
+		return e.attempt(wr, u, d)(t);
 	}
 	function u(e) {
 		return t(e);
@@ -3602,47 +3627,47 @@ function Sr(e, t, n) {
 		return a._balanced = !0, n(e);
 	}
 }
-function Cr(e, t, n) {
+function Or(e, t, n) {
 	return r;
 	function r(t) {
 		return e.enter("resource"), e.enter("resourceMarker"), e.consume(t), e.exit("resourceMarker"), i;
 	}
 	function i(t) {
-		return q(t) ? Yn(e, a)(t) : a(t);
+		return K(t) ? er(e, a)(t) : a(t);
 	}
 	function a(t) {
-		return t === 41 ? u(t) : Kn(e, o, s, "resourceDestination", "resourceDestinationLiteral", "resourceDestinationLiteralMarker", "resourceDestinationRaw", "resourceDestinationString", 32)(t);
+		return t === 41 ? u(t) : Zn(e, o, s, "resourceDestination", "resourceDestinationLiteral", "resourceDestinationLiteralMarker", "resourceDestinationRaw", "resourceDestinationString", 32)(t);
 	}
 	function o(t) {
-		return q(t) ? Yn(e, c)(t) : u(t);
+		return K(t) ? er(e, c)(t) : u(t);
 	}
 	function s(e) {
 		return n(e);
 	}
 	function c(t) {
-		return t === 34 || t === 39 || t === 40 ? Jn(e, l, n, "resourceTitle", "resourceTitleMarker", "resourceTitleString")(t) : u(t);
+		return t === 34 || t === 39 || t === 40 ? $n(e, l, n, "resourceTitle", "resourceTitleMarker", "resourceTitleString")(t) : u(t);
 	}
 	function l(t) {
-		return q(t) ? Yn(e, u)(t) : u(t);
+		return K(t) ? er(e, u)(t) : u(t);
 	}
 	function u(r) {
 		return r === 41 ? (e.enter("resourceMarker"), e.consume(r), e.exit("resourceMarker"), e.exit("resource"), t) : n(r);
 	}
 }
-function wr(e, t, n) {
+function kr(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
-		return qn.call(r, e, a, o, "reference", "referenceMarker", "referenceString")(t);
+		return Qn.call(r, e, a, o, "reference", "referenceMarker", "referenceString")(t);
 	}
 	function a(e) {
-		return r.parser.defined.includes(U(r.sliceSerialize(r.events[r.events.length - 1][1]).slice(1, -1))) ? t(e) : n(e);
+		return r.parser.defined.includes(H(r.sliceSerialize(r.events[r.events.length - 1][1]).slice(1, -1))) ? t(e) : n(e);
 	}
 	function o(e) {
 		return n(e);
 	}
 }
-function Tr(e, t, n) {
+function Ar(e, t, n) {
 	return r;
 	function r(t) {
 		return e.enter("reference"), e.enter("referenceMarker"), e.consume(t), e.exit("referenceMarker"), i;
@@ -3653,12 +3678,12 @@ function Tr(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/label-start-image.js
-var Er = {
+var jr = {
 	name: "labelStartImage",
-	resolveAll: gr.resolveAll,
-	tokenize: Dr
+	resolveAll: xr.resolveAll,
+	tokenize: Mr
 };
-function Dr(e, t, n) {
+function Mr(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
@@ -3674,12 +3699,12 @@ function Dr(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/label-start-link.js
-var Or = {
+var Nr = {
 	name: "labelStartLink",
-	resolveAll: gr.resolveAll,
-	tokenize: kr
+	resolveAll: xr.resolveAll,
+	tokenize: Pr
 };
-function kr(e, t, n) {
+function Pr(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
@@ -3692,11 +3717,11 @@ function kr(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/line-ending.js
-var Ar = {
+var Fr = {
 	name: "lineEnding",
-	tokenize: jr
+	tokenize: Ir
 };
-function jr(e, t) {
+function Ir(e, t) {
 	return n;
 	function n(n) {
 		return e.enter("lineEnding"), e.consume(n), e.exit("lineEnding"), Y(e, t, "linePrefix");
@@ -3704,11 +3729,11 @@ function jr(e, t) {
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/thematic-break.js
-var Mr = {
+var Lr = {
 	name: "thematicBreak",
-	tokenize: Nr
+	tokenize: Rr
 };
-function Nr(e, t, n) {
+function Rr(e, t, n) {
 	let r = 0, i;
 	return a;
 	function a(t) {
@@ -3718,67 +3743,67 @@ function Nr(e, t, n) {
 		return i = e, s(e);
 	}
 	function s(a) {
-		return a === i ? (e.enter("thematicBreakSequence"), c(a)) : r >= 3 && (a === null || K(a)) ? (e.exit("thematicBreak"), t(a)) : n(a);
+		return a === i ? (e.enter("thematicBreakSequence"), c(a)) : r >= 3 && (a === null || G(a)) ? (e.exit("thematicBreak"), t(a)) : n(a);
 	}
 	function c(t) {
-		return t === i ? (e.consume(t), r++, c) : (e.exit("thematicBreakSequence"), J(t) ? Y(e, s, "whitespace")(t) : s(t));
+		return t === i ? (e.consume(t), r++, c) : (e.exit("thematicBreakSequence"), q(t) ? Y(e, s, "whitespace")(t) : s(t));
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/list.js
 var X = {
-	continuation: { tokenize: Lr },
-	exit: zr,
+	continuation: { tokenize: Hr },
+	exit: Wr,
 	name: "list",
-	tokenize: Ir
-}, Pr = {
+	tokenize: Vr
+}, zr = {
 	partial: !0,
-	tokenize: Br
-}, Fr = {
+	tokenize: Gr
+}, Br = {
 	partial: !0,
-	tokenize: Rr
+	tokenize: Ur
 };
-function Ir(e, t, n) {
+function Vr(e, t, n) {
 	let r = this, i = r.events[r.events.length - 1], a = i && i[1].type === "linePrefix" ? i[2].sliceSerialize(i[1], !0).length : 0, o = 0;
 	return s;
 	function s(t) {
 		let i = r.containerState.type || (t === 42 || t === 43 || t === 45 ? "listUnordered" : "listOrdered");
-		if (i === "listUnordered" ? !r.containerState.marker || t === r.containerState.marker : qt(t)) {
-			if (r.containerState.type || (r.containerState.type = i, e.enter(i, { _container: !0 })), i === "listUnordered") return e.enter("listItemPrefix"), t === 42 || t === 45 ? e.check(Mr, n, l)(t) : l(t);
+		if (i === "listUnordered" ? !r.containerState.marker || t === r.containerState.marker : $t(t)) {
+			if (r.containerState.type || (r.containerState.type = i, e.enter(i, { _container: !0 })), i === "listUnordered") return e.enter("listItemPrefix"), t === 42 || t === 45 ? e.check(Lr, n, l)(t) : l(t);
 			if (!r.interrupt || t === 49) return e.enter("listItemPrefix"), e.enter("listItemValue"), c(t);
 		}
 		return n(t);
 	}
 	function c(t) {
-		return qt(t) && ++o < 10 ? (e.consume(t), c) : (!r.interrupt || o < 2) && (r.containerState.marker ? t === r.containerState.marker : t === 41 || t === 46) ? (e.exit("listItemValue"), l(t)) : n(t);
+		return $t(t) && ++o < 10 ? (e.consume(t), c) : (!r.interrupt || o < 2) && (r.containerState.marker ? t === r.containerState.marker : t === 41 || t === 46) ? (e.exit("listItemValue"), l(t)) : n(t);
 	}
 	function l(t) {
-		return e.enter("listItemMarker"), e.consume(t), e.exit("listItemMarker"), r.containerState.marker = r.containerState.marker || t, e.check(hn, r.interrupt ? n : u, e.attempt(Pr, f, d));
+		return e.enter("listItemMarker"), e.consume(t), e.exit("listItemMarker"), r.containerState.marker = r.containerState.marker || t, e.check(bn, r.interrupt ? n : u, e.attempt(zr, f, d));
 	}
 	function u(e) {
 		return r.containerState.initialBlankLine = !0, a++, f(e);
 	}
 	function d(t) {
-		return J(t) ? (e.enter("listItemPrefixWhitespace"), e.consume(t), e.exit("listItemPrefixWhitespace"), f) : n(t);
+		return q(t) ? (e.enter("listItemPrefixWhitespace"), e.consume(t), e.exit("listItemPrefixWhitespace"), f) : n(t);
 	}
 	function f(n) {
 		return r.containerState.size = a + r.sliceSerialize(e.exit("listItemPrefix"), !0).length, t(n);
 	}
 }
-function Lr(e, t, n) {
+function Hr(e, t, n) {
 	let r = this;
-	return r.containerState._closeFlow = void 0, e.check(hn, i, a);
+	return r.containerState._closeFlow = void 0, e.check(bn, i, a);
 	function i(n) {
 		return r.containerState.furtherBlankLines = r.containerState.furtherBlankLines || r.containerState.initialBlankLine, Y(e, t, "listItemIndent", r.containerState.size + 1)(n);
 	}
 	function a(n) {
-		return r.containerState.furtherBlankLines || !J(n) ? (r.containerState.furtherBlankLines = void 0, r.containerState.initialBlankLine = void 0, o(n)) : (r.containerState.furtherBlankLines = void 0, r.containerState.initialBlankLine = void 0, e.attempt(Fr, t, o)(n));
+		return r.containerState.furtherBlankLines || !q(n) ? (r.containerState.furtherBlankLines = void 0, r.containerState.initialBlankLine = void 0, o(n)) : (r.containerState.furtherBlankLines = void 0, r.containerState.initialBlankLine = void 0, e.attempt(Br, t, o)(n));
 	}
 	function o(i) {
 		return r.containerState._closeFlow = !0, r.interrupt = void 0, Y(e, e.attempt(X, t, n), "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(i);
 	}
 }
-function Rr(e, t, n) {
+function Ur(e, t, n) {
 	let r = this;
 	return Y(e, i, "listItemIndent", r.containerState.size + 1);
 	function i(e) {
@@ -3786,25 +3811,25 @@ function Rr(e, t, n) {
 		return i && i[1].type === "listItemIndent" && i[2].sliceSerialize(i[1], !0).length === r.containerState.size ? t(e) : n(e);
 	}
 }
-function zr(e) {
+function Wr(e) {
 	e.exit(this.containerState.type);
 }
-function Br(e, t, n) {
+function Gr(e, t, n) {
 	let r = this;
 	return Y(e, i, "listItemPrefixWhitespace", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 5);
 	function i(e) {
 		let i = r.events[r.events.length - 1];
-		return !J(e) && i && i[1].type === "listItemPrefixWhitespace" ? t(e) : n(e);
+		return !q(e) && i && i[1].type === "listItemPrefixWhitespace" ? t(e) : n(e);
 	}
 }
 //#endregion
 //#region node_modules/micromark-core-commonmark/lib/setext-underline.js
-var Vr = {
+var Kr = {
 	name: "setextUnderline",
-	resolveTo: Hr,
-	tokenize: Ur
+	resolveTo: qr,
+	tokenize: Jr
 };
-function Hr(e, t) {
+function qr(e, t) {
 	let n = e.length, r, i, a;
 	for (; n--;) if (e[n][0] === "enter") {
 		if (e[n][1].type === "content") {
@@ -3832,7 +3857,7 @@ function Hr(e, t) {
 		t
 	]), e;
 }
-function Ur(e, t, n) {
+function Jr(e, t, n) {
 	let r = this, i;
 	return a;
 	function a(t) {
@@ -3847,17 +3872,17 @@ function Ur(e, t, n) {
 		return e.enter("setextHeadingLineSequence"), s(t);
 	}
 	function s(t) {
-		return t === i ? (e.consume(t), s) : (e.exit("setextHeadingLineSequence"), J(t) ? Y(e, c, "lineSuffix")(t) : c(t));
+		return t === i ? (e.consume(t), s) : (e.exit("setextHeadingLineSequence"), q(t) ? Y(e, c, "lineSuffix")(t) : c(t));
 	}
 	function c(r) {
-		return r === null || K(r) ? (e.exit("setextHeadingLine"), t(r)) : n(r);
+		return r === null || G(r) ? (e.exit("setextHeadingLine"), t(r)) : n(r);
 	}
 }
 //#endregion
 //#region node_modules/micromark/lib/initialize/flow.js
-var Wr = { tokenize: Gr };
-function Gr(e) {
-	let t = this, n = e.attempt(hn, r, e.attempt(this.parser.constructs.flowInitial, i, Y(e, e.attempt(this.parser.constructs.flow, i, e.attempt(Vn, i)), "linePrefix")));
+var Yr = { tokenize: Xr };
+function Xr(e) {
+	let t = this, n = e.attempt(bn, r, e.attempt(this.parser.constructs.flowInitial, i, Y(e, e.attempt(this.parser.constructs.flow, i, e.attempt(Kn, i)), "linePrefix")));
 	return n;
 	function r(r) {
 		if (r === null) {
@@ -3876,10 +3901,10 @@ function Gr(e) {
 }
 //#endregion
 //#region node_modules/micromark/lib/initialize/text.js
-var Kr = { resolveAll: Xr() }, qr = Yr("string"), Jr = Yr("text");
-function Yr(e) {
+var Zr = { resolveAll: ti() }, Qr = ei("string"), $r = ei("text");
+function ei(e) {
 	return {
-		resolveAll: Xr(e === "text" ? Zr : void 0),
+		resolveAll: ti(e === "text" ? ni : void 0),
 		tokenize: t
 	};
 	function t(t) {
@@ -3909,7 +3934,7 @@ function Yr(e) {
 		}
 	}
 }
-function Xr(e) {
+function ti(e) {
 	return t;
 	function t(t, n) {
 		let r = -1, i;
@@ -3917,7 +3942,7 @@ function Xr(e) {
 		return e ? e(t, n) : t;
 	}
 }
-function Zr(e, t) {
+function ni(e, t) {
 	let n = 0;
 	for (; ++n <= e.length;) if ((n === e.length || e[n][1].type === "lineEnding") && e[n - 1][1].type === "data") {
 		let r = e[n - 1][1], i = t.sliceStream(r), a = i.length, o = -1, s = 0, c;
@@ -3961,17 +3986,17 @@ function Zr(e, t) {
 }
 //#endregion
 //#region node_modules/micromark/lib/constructs.js
-var Qr = /* @__PURE__ */ m({
-	attentionMarkers: () => oi,
-	contentInitial: () => ei,
-	disable: () => si,
-	document: () => $r,
-	flow: () => ni,
-	flowInitial: () => ti,
-	insideSpan: () => ai,
-	string: () => ri,
-	text: () => ii
-}), $r = {
+var ri = /* @__PURE__ */ h({
+	attentionMarkers: () => di,
+	contentInitial: () => ai,
+	disable: () => fi,
+	document: () => ii,
+	flow: () => si,
+	flowInitial: () => oi,
+	insideSpan: () => ui,
+	string: () => ci,
+	text: () => li
+}), ii = {
 	42: X,
 	43: X,
 	45: X,
@@ -3985,40 +4010,40 @@ var Qr = /* @__PURE__ */ m({
 	55: X,
 	56: X,
 	57: X,
-	62: _n
-}, ei = { 91: Xn }, ti = {
-	[-2]: kn,
-	[-1]: kn,
-	32: kn
-}, ni = {
-	35: nr,
-	42: Mr,
-	45: [Vr, Mr],
-	60: sr,
-	61: Vr,
-	95: Mr,
-	96: En,
-	126: En
-}, ri = {
-	38: Cn,
-	92: xn
-}, ii = {
-	[-5]: Ar,
-	[-4]: Ar,
-	[-3]: Ar,
-	33: Er,
-	38: Cn,
-	42: ln,
-	60: [pn, mr],
-	91: Or,
-	92: [er, xn],
-	93: gr,
-	95: ln,
-	96: Nn
-}, ai = { null: [ln, Kr] }, oi = { null: [42, 95] }, si = { null: [] };
+	62: Sn
+}, ai = { 91: tr }, oi = {
+	[-2]: Pn,
+	[-1]: Pn,
+	32: Pn
+}, si = {
+	35: sr,
+	42: Lr,
+	45: [Kr, Lr],
+	60: fr,
+	61: Kr,
+	95: Lr,
+	96: jn,
+	126: jn
+}, ci = {
+	38: On,
+	92: En
+}, li = {
+	[-5]: Fr,
+	[-4]: Fr,
+	[-3]: Fr,
+	33: jr,
+	38: On,
+	42: mn,
+	60: [vn, yr],
+	91: Nr,
+	92: [ar, En],
+	93: xr,
+	95: mn,
+	96: Rn
+}, ui = { null: [mn, Zr] }, di = { null: [42, 95] }, fi = { null: [] };
 //#endregion
 //#region node_modules/micromark/lib/create-tokenizer.js
-function ci(e, t, n) {
+function pi(e, t, n) {
 	let r = {
 		_bufferIndex: -1,
 		_index: 0,
@@ -4046,13 +4071,13 @@ function ci(e, t, n) {
 	}, u = t.tokenize.call(l, c);
 	return t.resolveAll && a.push(t), l;
 	function d(e) {
-		return o = H(o, e), g(), o[o.length - 1] === null ? (w(t, 0), l.events = cn(a, l.events, l), l.events) : [];
+		return o = V(o, e), g(), o[o.length - 1] === null ? (w(t, 0), l.events = pn(a, l.events, l), l.events) : [];
 	}
 	function f(e, t) {
-		return ui(p(e), t);
+		return hi(p(e), t);
 	}
 	function p(e) {
-		return li(o, e);
+		return mi(o, e);
 	}
 	function m() {
 		let { _bufferIndex: e, _index: t, line: n, column: i, offset: a } = r;
@@ -4079,7 +4104,7 @@ function ci(e, t, n) {
 		u = u(e);
 	}
 	function v(e) {
-		K(e) ? (r.line++, r.column = 1, r.offset += e === -3 ? 2 : 1, E()) : e !== -1 && (r.column++, r.offset++), r._bufferIndex < 0 ? r._index++ : (r._bufferIndex++, r._bufferIndex === o[r._index].length && (r._bufferIndex = -1, r._index++)), l.previous = e;
+		G(e) ? (r.line++, r.column = 1, r.offset += e === -3 ? 2 : 1, E()) : e !== -1 && (r.column++, r.offset++), r._bufferIndex < 0 ? r._index++ : (r._bufferIndex++, r._bufferIndex === o[r._index].length && (r._bufferIndex = -1, r._index++)), l.previous = e;
 	}
 	function y(e, t) {
 		let n = t || {};
@@ -4133,7 +4158,7 @@ function ci(e, t, n) {
 		}
 	}
 	function w(e, t) {
-		e.resolveAll && !a.includes(e) && a.push(e), e.resolve && V(l.events, t, l.events.length - t, e.resolve(l.events.slice(t), l)), e.resolveTo && (l.events = e.resolveTo(l.events, l));
+		e.resolveAll && !a.includes(e) && a.push(e), e.resolve && B(l.events, t, l.events.length - t, e.resolve(l.events.slice(t), l)), e.resolveTo && (l.events = e.resolveTo(l.events, l));
 	}
 	function T() {
 		let e = m(), t = l.previous, n = l.currentConstruct, i = l.events.length, a = Array.from(s);
@@ -4149,7 +4174,7 @@ function ci(e, t, n) {
 		r.line in i && r.column < 2 && (r.column = i[r.line], r.offset += i[r.line] - 1);
 	}
 }
-function li(e, t) {
+function mi(e, t) {
 	let n = t.start._index, r = t.start._bufferIndex, i = t.end._index, a = t.end._bufferIndex, o;
 	if (n === i) o = [e[n].slice(r, a)];
 	else {
@@ -4161,7 +4186,7 @@ function li(e, t) {
 	}
 	return o;
 }
-function ui(e, t) {
+function hi(e, t) {
 	let n = -1, r = [], i;
 	for (; ++n < e.length;) {
 		let a = e[n], o;
@@ -4191,41 +4216,41 @@ function ui(e, t) {
 }
 //#endregion
 //#region node_modules/micromark/lib/parse.js
-function di(e) {
+function gi(e) {
 	let t = {
-		constructs: Vt([Qr, ...(e || {}).extensions || []]),
-		content: n(en),
+		constructs: qt([ri, ...(e || {}).extensions || []]),
+		content: n(on),
 		defined: [],
-		document: n(nn),
-		flow: n(Wr),
+		document: n(cn),
+		flow: n(Yr),
 		lazy: {},
-		string: n(qr),
-		text: n(Jr)
+		string: n(Qr),
+		text: n($r)
 	};
 	return t;
 	function n(e) {
 		return n;
 		function n(n) {
-			return ci(t, e, n);
+			return pi(t, e, n);
 		}
 	}
 }
 //#endregion
 //#region node_modules/micromark/lib/postprocess.js
-function fi(e) {
-	for (; !zn(e););
+function _i(e) {
+	for (; !Wn(e););
 	return e;
 }
 //#endregion
 //#region node_modules/micromark/lib/preprocess.js
-var pi = /[\0\t\n\r]/g;
-function mi() {
+var vi = /[\0\t\n\r]/g;
+function yi() {
 	let e = 1, t = "", n = !0, r;
 	return i;
 	function i(i, a, o) {
 		let s = [], c, l, u, d, f;
 		for (i = t + (typeof i == "string" ? i.toString() : new TextDecoder(a || void 0).decode(i)), u = 0, t = "", n &&= (i.charCodeAt(0) === 65279 && u++, void 0); u < i.length;) {
-			if (pi.lastIndex = u, c = pi.exec(i), d = c && c.index !== void 0 ? c.index : i.length, f = i.charCodeAt(d), !c) {
+			if (vi.lastIndex = u, c = vi.exec(i), d = c && c.index !== void 0 ? c.index : i.length, f = i.charCodeAt(d), !c) {
 				t = i.slice(u);
 				break;
 			}
@@ -4249,25 +4274,25 @@ function mi() {
 }
 //#endregion
 //#region node_modules/micromark-util-decode-string/index.js
-var hi = /\\([!-/:-@[-`{-~])|&(#(?:\d{1,7}|x[\da-f]{1,6})|[\da-z]{1,31});/gi;
-function gi(e) {
-	return e.replace(hi, _i);
+var bi = /\\([!-/:-@[-`{-~])|&(#(?:\d{1,7}|x[\da-f]{1,6})|[\da-z]{1,31});/gi;
+function xi(e) {
+	return e.replace(bi, Si);
 }
-function _i(e, t, n) {
+function Si(e, t, n) {
 	if (t) return t;
 	if (n.charCodeAt(0) === 35) {
 		let e = n.charCodeAt(1), t = e === 120 || e === 88;
-		return Wt(n.slice(t ? 2 : 1), t ? 16 : 10);
+		return Xt(n.slice(t ? 2 : 1), t ? 16 : 10);
 	}
-	return zt(n) || e;
+	return Gt(n) || e;
 }
 //#endregion
 //#region node_modules/mdast-util-from-markdown/lib/index.js
-var vi = {}.hasOwnProperty;
-function yi(e, t, n) {
-	return t && typeof t == "object" && (n = t, t = void 0), bi(n)(fi(di(n).document().write(mi()(e, t, !0))));
+var Ci = {}.hasOwnProperty;
+function wi(e, t, n) {
+	return t && typeof t == "object" && (n = t, t = void 0), Ti(n)(_i(gi(n).document().write(yi()(e, t, !0))));
 }
-function bi(e) {
+function Ti(e) {
 	let t = {
 		transforms: [],
 		canContainEols: [
@@ -4278,7 +4303,7 @@ function bi(e) {
 			"strong"
 		],
 		enter: {
-			autolink: a(P),
+			autolink: a(Se),
 			autolinkProtocol: T,
 			autolinkEmail: T,
 			atxHeading: a(ve),
@@ -4298,27 +4323,27 @@ function bi(e) {
 			definitionLabelString: o,
 			definitionTitleString: o,
 			emphasis: a(_e),
-			hardBreakEscape: a(N),
-			hardBreakTrailing: a(N),
-			htmlFlow: a(ye, o),
+			hardBreakEscape: a(ye),
+			hardBreakTrailing: a(ye),
+			htmlFlow: a(be, o),
 			htmlFlowData: T,
-			htmlText: a(ye, o),
+			htmlText: a(be, o),
 			htmlTextData: T,
-			image: a(be),
+			image: a(xe),
 			label: o,
-			link: a(P),
-			listItem: a(xe),
+			link: a(Se),
+			listItem: a(N),
 			listItemValue: f,
-			listOrdered: a(F, d),
-			listUnordered: a(F),
-			paragraph: a(I),
+			listOrdered: a(Ce, d),
+			listUnordered: a(Ce),
+			paragraph: a(we),
 			reference: oe,
 			referenceString: o,
 			resourceDestinationString: o,
 			resourceTitleString: o,
 			setextHeading: a(ve),
-			strong: a(L),
-			thematicBreak: a(z)
+			strong: a(Te),
+			thematicBreak: a(F)
 		},
 		exit: {
 			atxHeading: c(),
@@ -4372,7 +4397,7 @@ function bi(e) {
 			thematicBreak: c()
 		}
 	};
-	Si(t, (e || {}).mdastExtensions || []);
+	Di(t, (e || {}).mdastExtensions || []);
 	let n = {};
 	return r;
 	function r(e) {
@@ -4392,19 +4417,19 @@ function bi(e) {
 		for (; ++d < e.length;) (e[d][1].type === "listOrdered" || e[d][1].type === "listUnordered") && (e[d][0] === "enter" ? c.push(d) : d = i(e, c.pop(), d));
 		for (d = -1; ++d < e.length;) {
 			let n = t[e[d][0]];
-			vi.call(n, e[d][1].type) && n[e[d][1].type].call(Object.assign({ sliceSerialize: e[d][2].sliceSerialize }, a), e[d][1]);
+			Ci.call(n, e[d][1].type) && n[e[d][1].type].call(Object.assign({ sliceSerialize: e[d][2].sliceSerialize }, a), e[d][1]);
 		}
 		if (a.tokenStack.length > 0) {
 			let e = a.tokenStack[a.tokenStack.length - 1];
-			(e[1] || wi).call(a, void 0, e[0]);
+			(e[1] || ki).call(a, void 0, e[0]);
 		}
 		for (r.position = {
-			start: xi(e.length > 0 ? e[0][1].start : {
+			start: Ei(e.length > 0 ? e[0][1].start : {
 				line: 1,
 				column: 1,
 				offset: 0
 			}),
-			end: xi(e.length > 0 ? e[e.length - 2][1].end : {
+			end: Ei(e.length > 0 ? e[e.length - 2][1].end : {
 				line: 1,
 				column: 1,
 				offset: 0
@@ -4479,7 +4504,7 @@ function bi(e) {
 	}
 	function s(e, t, n) {
 		this.stack[this.stack.length - 1].children.push(e), this.stack.push(e), this.tokenStack.push([t, n || void 0]), e.position = {
-			start: xi(t.start),
+			start: Ei(t.start),
 			end: void 0
 		};
 	}
@@ -4491,15 +4516,15 @@ function bi(e) {
 	}
 	function l(e, t) {
 		let n = this.stack.pop(), r = this.tokenStack.pop();
-		if (r) r[0].type !== e.type && (t ? t.call(this, e, r[0]) : (r[1] || wi).call(this, e, r[0]));
-		else throw Error("Cannot close `" + e.type + "` (" + $e({
+		if (r) r[0].type !== e.type && (t ? t.call(this, e, r[0]) : (r[1] || ki).call(this, e, r[0]));
+		else throw Error("Cannot close `" + e.type + "` (" + at({
 			start: e.start,
 			end: e.end
 		}) + "): it’s not open");
-		n.position.end = xi(e.end);
+		n.position.end = Ei(e.end);
 	}
 	function u() {
-		return Pt(this.stack.pop());
+		return Bt(this.stack.pop());
 	}
 	function d() {
 		this.data.expectingFirstListItemValue = !0;
@@ -4531,7 +4556,7 @@ function bi(e) {
 	}
 	function v(e) {
 		let t = this.resume(), n = this.stack[this.stack.length - 1];
-		n.label = t, n.identifier = U(this.sliceSerialize(e)).toLowerCase();
+		n.label = t, n.identifier = H(this.sliceSerialize(e)).toLowerCase();
 	}
 	function y() {
 		let e = this.resume(), t = this.stack[this.stack.length - 1];
@@ -4557,20 +4582,20 @@ function bi(e) {
 	}
 	function T(e) {
 		let t = this.stack[this.stack.length - 1].children, n = t[t.length - 1];
-		(!n || n.type !== "text") && (n = R(), n.position = {
-			start: xi(e.start),
+		(!n || n.type !== "text") && (n = P(), n.position = {
+			start: Ei(e.start),
 			end: void 0
 		}, t.push(n)), this.stack.push(n);
 	}
 	function E(e) {
 		let t = this.stack.pop();
-		t.value += this.sliceSerialize(e), t.position.end = xi(e.end);
+		t.value += this.sliceSerialize(e), t.position.end = Ei(e.end);
 	}
 	function D(e) {
 		let n = this.stack[this.stack.length - 1];
 		if (this.data.atHardBreak) {
 			let t = n.children[n.children.length - 1];
-			t.position.end = xi(e.end), this.data.atHardBreak = void 0;
+			t.position.end = Ei(e.end), this.data.atHardBreak = void 0;
 			return;
 		}
 		!this.data.setextHeadingSlurpLineEnding && t.canContainEols.includes(n.type) && (T.call(this, e), E.call(this, e));
@@ -4608,7 +4633,7 @@ function bi(e) {
 	}
 	function ne(e) {
 		let t = this.sliceSerialize(e), n = this.stack[this.stack.length - 2];
-		n.label = gi(t), n.identifier = U(t).toLowerCase();
+		n.label = xi(t), n.identifier = H(t).toLowerCase();
 	}
 	function re() {
 		let e = this.stack[this.stack.length - 1], t = this.resume(), n = this.stack[this.stack.length - 1];
@@ -4630,20 +4655,20 @@ function bi(e) {
 	}
 	function se(e) {
 		let t = this.resume(), n = this.stack[this.stack.length - 1];
-		n.label = t, n.identifier = U(this.sliceSerialize(e)).toLowerCase(), this.data.referenceType = "full";
+		n.label = t, n.identifier = H(this.sliceSerialize(e)).toLowerCase(), this.data.referenceType = "full";
 	}
 	function ce(e) {
 		this.data.characterReferenceType = e.type;
 	}
 	function le(e) {
 		let t = this.sliceSerialize(e), n = this.data.characterReferenceType, r;
-		n ? (r = Wt(t, n === "characterReferenceMarkerNumeric" ? 10 : 16), this.data.characterReferenceType = void 0) : r = zt(t);
+		n ? (r = Xt(t, n === "characterReferenceMarkerNumeric" ? 10 : 16), this.data.characterReferenceType = void 0) : r = Gt(t);
 		let i = this.stack[this.stack.length - 1];
 		i.value += r;
 	}
 	function ue(e) {
 		let t = this.stack.pop();
-		t.position.end = xi(e.end);
+		t.position.end = Ei(e.end);
 	}
 	function de(e) {
 		E.call(this, e);
@@ -4697,16 +4722,16 @@ function bi(e) {
 			children: []
 		};
 	}
-	function N() {
+	function ye() {
 		return { type: "break" };
 	}
-	function ye() {
+	function be() {
 		return {
 			type: "html",
 			value: ""
 		};
 	}
-	function be() {
+	function xe() {
 		return {
 			type: "image",
 			title: null,
@@ -4714,7 +4739,7 @@ function bi(e) {
 			alt: null
 		};
 	}
-	function P() {
+	function Se() {
 		return {
 			type: "link",
 			title: null,
@@ -4722,7 +4747,7 @@ function bi(e) {
 			children: []
 		};
 	}
-	function F(e) {
+	function Ce(e) {
 		return {
 			type: "list",
 			ordered: e.type === "listOrdered",
@@ -4731,7 +4756,7 @@ function bi(e) {
 			children: []
 		};
 	}
-	function xe(e) {
+	function N(e) {
 		return {
 			type: "listItem",
 			spread: e._spread,
@@ -4739,45 +4764,45 @@ function bi(e) {
 			children: []
 		};
 	}
-	function I() {
+	function we() {
 		return {
 			type: "paragraph",
 			children: []
 		};
 	}
-	function L() {
+	function Te() {
 		return {
 			type: "strong",
 			children: []
 		};
 	}
-	function R() {
+	function P() {
 		return {
 			type: "text",
 			value: ""
 		};
 	}
-	function z() {
+	function F() {
 		return { type: "thematicBreak" };
 	}
 }
-function xi(e) {
+function Ei(e) {
 	return {
 		line: e.line,
 		column: e.column,
 		offset: e.offset
 	};
 }
-function Si(e, t) {
+function Di(e, t) {
 	let n = -1;
 	for (; ++n < t.length;) {
 		let r = t[n];
-		Array.isArray(r) ? Si(e, r) : Ci(e, r);
+		Array.isArray(r) ? Di(e, r) : Oi(e, r);
 	}
 }
-function Ci(e, t) {
+function Oi(e, t) {
 	let n;
-	for (n in t) if (vi.call(t, n)) switch (n) {
+	for (n in t) if (Ci.call(t, n)) switch (n) {
 		case "canContainEols": {
 			let r = t[n];
 			r && e[n].push(...r);
@@ -4796,25 +4821,25 @@ function Ci(e, t) {
 		}
 	}
 }
-function wi(e, t) {
-	throw Error(e ? "Cannot close `" + e.type + "` (" + $e({
+function ki(e, t) {
+	throw Error(e ? "Cannot close `" + e.type + "` (" + at({
 		start: e.start,
 		end: e.end
-	}) + "): a different token (`" + t.type + "`, " + $e({
+	}) + "): a different token (`" + t.type + "`, " + at({
 		start: t.start,
 		end: t.end
-	}) + ") is open" : "Cannot close document, a token (`" + t.type + "`, " + $e({
+	}) + ") is open" : "Cannot close document, a token (`" + t.type + "`, " + at({
 		start: t.start,
 		end: t.end
 	}) + ") is still open");
 }
 //#endregion
 //#region node_modules/remark-parse/lib/index.js
-function Ti(e) {
+function Ai(e) {
 	let t = this;
 	t.parser = n;
 	function n(n) {
-		return yi(n, {
+		return wi(n, {
 			...t.data("settings"),
 			...e,
 			extensions: t.data("micromarkExtensions") || [],
@@ -4824,7 +4849,7 @@ function Ti(e) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/blockquote.js
-function Ei(e, t) {
+function ji(e, t) {
 	let n = {
 		type: "element",
 		tagName: "blockquote",
@@ -4835,7 +4860,7 @@ function Ei(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/break.js
-function Di(e, t) {
+function Mi(e, t) {
 	let n = {
 		type: "element",
 		tagName: "br",
@@ -4849,7 +4874,7 @@ function Di(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/code.js
-function Oi(e, t) {
+function Ni(e, t) {
 	let n = t.value ? t.value + "\n" : "", r = {}, i = t.lang ? t.lang.split(/\s+/) : [];
 	i.length > 0 && (r.className = ["language-" + i[0]]);
 	let a = {
@@ -4870,7 +4895,7 @@ function Oi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/delete.js
-function ki(e, t) {
+function Pi(e, t) {
 	let n = {
 		type: "element",
 		tagName: "del",
@@ -4881,7 +4906,7 @@ function ki(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/emphasis.js
-function Ai(e, t) {
+function Fi(e, t) {
 	let n = {
 		type: "element",
 		tagName: "em",
@@ -4892,8 +4917,8 @@ function Ai(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/footnote-reference.js
-function ji(e, t) {
-	let n = typeof e.options.clobberPrefix == "string" ? e.options.clobberPrefix : "user-content-", r = String(t.identifier).toUpperCase(), i = $t(r.toLowerCase()), a = e.footnoteOrder.indexOf(r), o, s = e.footnoteCounts.get(r);
+function Ii(e, t) {
+	let n = typeof e.options.clobberPrefix == "string" ? e.options.clobberPrefix : "user-content-", r = String(t.identifier).toUpperCase(), i = an(r.toLowerCase()), a = e.footnoteOrder.indexOf(r), o, s = e.footnoteCounts.get(r);
 	s === void 0 ? (s = 0, e.footnoteOrder.push(r), o = e.footnoteOrder.length) : o = a + 1, s += 1, e.footnoteCounts.set(r, s);
 	let c = {
 		type: "element",
@@ -4920,7 +4945,7 @@ function ji(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/heading.js
-function Mi(e, t) {
+function Li(e, t) {
 	let n = {
 		type: "element",
 		tagName: "h" + t.depth,
@@ -4931,7 +4956,7 @@ function Mi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/html.js
-function Ni(e, t) {
+function Ri(e, t) {
 	if (e.options.allowDangerousHtml) {
 		let n = {
 			type: "raw",
@@ -4942,7 +4967,7 @@ function Ni(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/revert.js
-function Pi(e, t) {
+function zi(e, t) {
 	let n = t.referenceType, r = "]";
 	if (n === "collapsed" ? r += "[]" : n === "full" && (r += "[" + (t.label || t.identifier) + "]"), t.type === "imageReference") return [{
 		type: "text",
@@ -4961,11 +4986,11 @@ function Pi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/image-reference.js
-function Fi(e, t) {
+function Bi(e, t) {
 	let n = String(t.identifier).toUpperCase(), r = e.definitionById.get(n);
-	if (!r) return Pi(e, t);
+	if (!r) return zi(e, t);
 	let i = {
-		src: $t(r.url || ""),
+		src: an(r.url || ""),
 		alt: t.alt
 	};
 	r.title !== null && r.title !== void 0 && (i.title = r.title);
@@ -4979,8 +5004,8 @@ function Fi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/image.js
-function Ii(e, t) {
-	let n = { src: $t(t.url) };
+function Vi(e, t) {
+	let n = { src: an(t.url) };
 	t.alt !== null && t.alt !== void 0 && (n.alt = t.alt), t.title !== null && t.title !== void 0 && (n.title = t.title);
 	let r = {
 		type: "element",
@@ -4992,7 +5017,7 @@ function Ii(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/inline-code.js
-function Li(e, t) {
+function Hi(e, t) {
 	let n = {
 		type: "text",
 		value: t.value.replace(/\r?\n|\r/g, " ")
@@ -5008,10 +5033,10 @@ function Li(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/link-reference.js
-function Ri(e, t) {
+function Ui(e, t) {
 	let n = String(t.identifier).toUpperCase(), r = e.definitionById.get(n);
-	if (!r) return Pi(e, t);
-	let i = { href: $t(r.url || "") };
+	if (!r) return zi(e, t);
+	let i = { href: an(r.url || "") };
 	r.title !== null && r.title !== void 0 && (i.title = r.title);
 	let a = {
 		type: "element",
@@ -5023,8 +5048,8 @@ function Ri(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/link.js
-function zi(e, t) {
-	let n = { href: $t(t.url) };
+function Wi(e, t) {
+	let n = { href: an(t.url) };
 	t.title !== null && t.title !== void 0 && (n.title = t.title);
 	let r = {
 		type: "element",
@@ -5036,8 +5061,8 @@ function zi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/list-item.js
-function Bi(e, t, n) {
-	let r = e.all(t), i = n ? Vi(n) : Hi(t), a = {}, o = [];
+function Gi(e, t, n) {
+	let r = e.all(t), i = n ? Ki(n) : qi(t), a = {}, o = [];
 	if (typeof t.checked == "boolean") {
 		let e = r[0], n;
 		e && e.type === "element" && e.tagName === "p" ? n = e : (n = {
@@ -5080,21 +5105,21 @@ function Bi(e, t, n) {
 	};
 	return e.patch(t, l), e.applyData(t, l);
 }
-function Vi(e) {
+function Ki(e) {
 	let t = !1;
 	if (e.type === "list") {
 		t = e.spread || !1;
 		let n = e.children, r = -1;
-		for (; !t && ++r < n.length;) t = Hi(n[r]);
+		for (; !t && ++r < n.length;) t = qi(n[r]);
 	}
 	return t;
 }
-function Hi(e) {
+function qi(e) {
 	return e.spread ?? e.children.length > 1;
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/list.js
-function Ui(e, t) {
+function Ji(e, t) {
 	let n = {}, r = e.all(t), i = -1;
 	for (typeof t.start == "number" && t.start !== 1 && (n.start = t.start); ++i < r.length;) {
 		let e = r[i];
@@ -5113,7 +5138,7 @@ function Ui(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/paragraph.js
-function Wi(e, t) {
+function Yi(e, t) {
 	let n = {
 		type: "element",
 		tagName: "p",
@@ -5124,7 +5149,7 @@ function Wi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/root.js
-function Gi(e, t) {
+function Xi(e, t) {
 	let n = {
 		type: "root",
 		children: e.wrap(e.all(t))
@@ -5133,7 +5158,7 @@ function Gi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/strong.js
-function Ki(e, t) {
+function Zi(e, t) {
 	let n = {
 		type: "element",
 		tagName: "strong",
@@ -5144,7 +5169,7 @@ function Ki(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/table.js
-function qi(e, t) {
+function Qi(e, t) {
 	let n = e.all(t), r = n.shift(), i = [];
 	if (r) {
 		let n = {
@@ -5161,7 +5186,7 @@ function qi(e, t) {
 			tagName: "tbody",
 			properties: {},
 			children: e.wrap(n, !0)
-		}, a = Xe(t.children[1]), o = Ye(t.children[t.children.length - 1]);
+		}, a = nt(t.children[1]), o = tt(t.children[t.children.length - 1]);
 		a && o && (r.position = {
 			start: a,
 			end: o
@@ -5177,7 +5202,7 @@ function qi(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/table-row.js
-function Ji(e, t, n) {
+function $i(e, t, n) {
 	let r = n ? n.children : void 0, i = (r ? r.indexOf(t) : 1) === 0 ? "th" : "td", a = n && n.type === "table" ? n.align : void 0, o = a ? a.length : t.children.length, s = -1, c = [];
 	for (; ++s < o;) {
 		let n = t.children[s], r = {}, o = a ? a[s] : void 0;
@@ -5200,7 +5225,7 @@ function Ji(e, t, n) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/table-cell.js
-function Yi(e, t) {
+function ea(e, t) {
 	let n = {
 		type: "element",
 		tagName: "td",
@@ -5211,36 +5236,36 @@ function Yi(e, t) {
 }
 //#endregion
 //#region node_modules/trim-lines/index.js
-var Xi = 9, Zi = 32;
-function Qi(e) {
+var ta = 9, na = 32;
+function ra(e) {
 	let t = String(e), n = /\r?\n|\r/g, r = n.exec(t), i = 0, a = [];
-	for (; r;) a.push($i(t.slice(i, r.index), i > 0, !0), r[0]), i = r.index + r[0].length, r = n.exec(t);
-	return a.push($i(t.slice(i), i > 0, !1)), a.join("");
+	for (; r;) a.push(ia(t.slice(i, r.index), i > 0, !0), r[0]), i = r.index + r[0].length, r = n.exec(t);
+	return a.push(ia(t.slice(i), i > 0, !1)), a.join("");
 }
-function $i(e, t, n) {
+function ia(e, t, n) {
 	let r = 0, i = e.length;
 	if (t) {
 		let t = e.codePointAt(r);
-		for (; t === Xi || t === Zi;) r++, t = e.codePointAt(r);
+		for (; t === ta || t === na;) r++, t = e.codePointAt(r);
 	}
 	if (n) {
 		let t = e.codePointAt(i - 1);
-		for (; t === Xi || t === Zi;) i--, t = e.codePointAt(i - 1);
+		for (; t === ta || t === na;) i--, t = e.codePointAt(i - 1);
 	}
 	return i > r ? e.slice(r, i) : "";
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/text.js
-function ea(e, t) {
+function aa(e, t) {
 	let n = {
 		type: "text",
-		value: Qi(String(t.value))
+		value: ra(String(t.value))
 	};
 	return e.patch(t, n), e.applyData(t, n);
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/thematic-break.js
-function ta(e, t) {
+function oa(e, t) {
 	let n = {
 		type: "element",
 		tagName: "hr",
@@ -5251,39 +5276,39 @@ function ta(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/handlers/index.js
-var na = {
-	blockquote: Ei,
-	break: Di,
-	code: Oi,
-	delete: ki,
-	emphasis: Ai,
-	footnoteReference: ji,
-	heading: Mi,
-	html: Ni,
-	imageReference: Fi,
-	image: Ii,
-	inlineCode: Li,
-	linkReference: Ri,
-	link: zi,
-	listItem: Bi,
-	list: Ui,
-	paragraph: Wi,
-	root: Gi,
-	strong: Ki,
-	table: qi,
-	tableCell: Yi,
-	tableRow: Ji,
-	text: ea,
-	thematicBreak: ta,
-	toml: ra,
-	yaml: ra,
-	definition: ra,
-	footnoteDefinition: ra
+var sa = {
+	blockquote: ji,
+	break: Mi,
+	code: Ni,
+	delete: Pi,
+	emphasis: Fi,
+	footnoteReference: Ii,
+	heading: Li,
+	html: Ri,
+	imageReference: Bi,
+	image: Vi,
+	inlineCode: Hi,
+	linkReference: Ui,
+	link: Wi,
+	listItem: Gi,
+	list: Ji,
+	paragraph: Yi,
+	root: Xi,
+	strong: Zi,
+	table: Qi,
+	tableCell: ea,
+	tableRow: $i,
+	text: aa,
+	thematicBreak: oa,
+	toml: ca,
+	yaml: ca,
+	definition: ca,
+	footnoteDefinition: ca
 };
-function ra() {}
+function ca() {}
 //#endregion
 //#region node_modules/@ungap/structured-clone/esm/deserialize.js
-var ia = typeof self == "object" ? self : globalThis, aa = (e, t) => {
+var la = typeof self == "object" ? self : globalThis, ua = (e, t) => {
 	switch (e) {
 		case "Function":
 		case "SharedWorker":
@@ -5292,8 +5317,8 @@ var ia = typeof self == "object" ? self : globalThis, aa = (e, t) => {
 		case "setInterval":
 		case "setTimeout": throw TypeError("unable to deserialize " + e);
 	}
-	return new ia[e](t);
-}, oa = (e, t) => {
+	return new la[e](t);
+}, da = (e, t) => {
 	let n = (t, n) => (e.set(n, t), t), r = (i) => {
 		if (e.has(i)) return e.get(i);
 		let [a, o] = t[i];
@@ -5327,7 +5352,7 @@ var ia = typeof self == "object" ? self : globalThis, aa = (e, t) => {
 			}
 			case 7: {
 				let { name: e, message: t } = o;
-				return n(typeof ia[e] == "function" ? aa(e, t) : Error(t), i);
+				return n(typeof la[e] == "function" ? ua(e, t) : Error(t), i);
 			}
 			case 8: return n(BigInt(o), i);
 			case "BigInt": return n(Object(BigInt(o)), i);
@@ -5337,30 +5362,30 @@ var ia = typeof self == "object" ? self : globalThis, aa = (e, t) => {
 				return n(new DataView(e), o);
 			}
 		}
-		return n(aa(a, o), i);
+		return n(ua(a, o), i);
 	};
 	return r;
-}, sa = (e) => oa(/* @__PURE__ */ new Map(), e)(0), ca = "", { toString: la } = {}, { keys: ua } = Object, da = (e) => {
+}, fa = (e) => da(/* @__PURE__ */ new Map(), e)(0), pa = "", { toString: ma } = {}, { keys: ha } = Object, ga = (e) => {
 	let t = typeof e;
 	if (t !== "object" || !e) return [0, t];
-	let n = la.call(e).slice(8, -1);
+	let n = ma.call(e).slice(8, -1);
 	switch (n) {
-		case "Array": return [1, ca];
-		case "Object": return [2, ca];
-		case "Date": return [3, ca];
-		case "RegExp": return [4, ca];
-		case "Map": return [5, ca];
-		case "Set": return [6, ca];
+		case "Array": return [1, pa];
+		case "Object": return [2, pa];
+		case "Date": return [3, pa];
+		case "RegExp": return [4, pa];
+		case "Map": return [5, pa];
+		case "Set": return [6, pa];
 		case "DataView": return [1, n];
 	}
 	return n.includes("Array") ? [1, n] : e instanceof Error ? [7, e.name || "Error"] : [2, n];
-}, fa = ([e, t]) => e === 0 && (t === "function" || t === "symbol"), pa = (e, t, n, r) => {
+}, _a = ([e, t]) => e === 0 && (t === "function" || t === "symbol"), va = (e, t, n, r) => {
 	let i = (e, t) => {
 		let i = r.push(e) - 1;
 		return n.set(t, i), i;
 	}, a = (r) => {
 		if (n.has(r)) return n.get(r);
-		let [o, s] = da(r);
+		let [o, s] = ga(r);
 		switch (o) {
 			case 0: {
 				let t = r;
@@ -5395,10 +5420,10 @@ var ia = typeof self == "object" ? self : globalThis, aa = (e, t) => {
 				}
 				if (t && "toJSON" in r) return a(r.toJSON());
 				let n = [], c = i([o, n], r);
-				for (let t of ua(r)) (e || !fa(da(r[t]))) && n.push([a(t), a(r[t])]);
+				for (let t of ha(r)) (e || !_a(ga(r[t]))) && n.push([a(t), a(r[t])]);
 				return c;
 			}
-			case 3: return i([o, isNaN(r.getTime()) ? ca : r.toISOString()], r);
+			case 3: return i([o, isNaN(r.getTime()) ? pa : r.toISOString()], r);
 			case 4: {
 				let { source: e, flags: t } = r;
 				return i([o, {
@@ -5408,12 +5433,12 @@ var ia = typeof self == "object" ? self : globalThis, aa = (e, t) => {
 			}
 			case 5: {
 				let t = [], n = i([o, t], r);
-				for (let [n, i] of r) (e || !(fa(da(n)) || fa(da(i)))) && t.push([a(n), a(i)]);
+				for (let [n, i] of r) (e || !(_a(ga(n)) || _a(ga(i)))) && t.push([a(n), a(i)]);
 				return n;
 			}
 			case 6: {
 				let t = [], n = i([o, t], r);
-				for (let n of r) (e || !fa(da(n))) && t.push(a(n));
+				for (let n of r) (e || !_a(ga(n))) && t.push(a(n));
 				return n;
 			}
 		}
@@ -5424,15 +5449,15 @@ var ia = typeof self == "object" ? self : globalThis, aa = (e, t) => {
 		}], r);
 	};
 	return a;
-}, ma = (e, { json: t, lossy: n } = {}) => {
+}, ya = (e, { json: t, lossy: n } = {}) => {
 	let r = [];
-	return pa(!(t || n), !!t, /* @__PURE__ */ new Map(), r)(e), r;
-}, ha = typeof structuredClone == "function" ? 
+	return va(!(t || n), !!t, /* @__PURE__ */ new Map(), r)(e), r;
+}, ba = typeof structuredClone == "function" ? 
 /* c8 ignore start */
-(e, t) => t && ("json" in t || "lossy" in t) ? sa(ma(e, t)) : structuredClone(e) : (e, t) => sa(ma(e, t));
+(e, t) => t && ("json" in t || "lossy" in t) ? fa(ya(e, t)) : structuredClone(e) : (e, t) => fa(ya(e, t));
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/footer.js
-function ga(e, t) {
+function xa(e, t) {
 	let n = [{
 		type: "text",
 		value: "↩"
@@ -5447,15 +5472,15 @@ function ga(e, t) {
 		}]
 	}), n;
 }
-function _a(e, t) {
+function Sa(e, t) {
 	return "Back to reference " + (e + 1) + (t > 1 ? "-" + t : "");
 }
-function va(e) {
-	let t = typeof e.options.clobberPrefix == "string" ? e.options.clobberPrefix : "user-content-", n = e.options.footnoteBackContent || ga, r = e.options.footnoteBackLabel || _a, i = e.options.footnoteLabel || "Footnotes", a = e.options.footnoteLabelTagName || "h2", o = e.options.footnoteLabelProperties || { className: ["sr-only"] }, s = [], c = -1;
+function Ca(e) {
+	let t = typeof e.options.clobberPrefix == "string" ? e.options.clobberPrefix : "user-content-", n = e.options.footnoteBackContent || xa, r = e.options.footnoteBackLabel || Sa, i = e.options.footnoteLabel || "Footnotes", a = e.options.footnoteLabelTagName || "h2", o = e.options.footnoteLabelProperties || { className: ["sr-only"] }, s = [], c = -1;
 	for (; ++c < e.footnoteOrder.length;) {
 		let i = e.footnoteById.get(e.footnoteOrder[c]);
 		if (!i) continue;
-		let a = e.all(i), o = String(i.identifier).toUpperCase(), l = $t(o.toLowerCase()), u = 0, d = [], f = e.footnoteCounts.get(o);
+		let a = e.all(i), o = String(i.identifier).toUpperCase(), l = an(o.toLowerCase()), u = 0, d = [], f = e.footnoteCounts.get(o);
 		for (; f !== void 0 && ++u <= f;) {
 			d.length > 0 && d.push({
 				type: "text",
@@ -5505,7 +5530,7 @@ function va(e) {
 				type: "element",
 				tagName: a,
 				properties: {
-					...ha(o),
+					...ba(o),
 					id: "footnote-label"
 				},
 				children: [{
@@ -5532,73 +5557,73 @@ function va(e) {
 }
 //#endregion
 //#region node_modules/unist-util-is/lib/index.js
-var ya = (function(e) {
-	if (e == null) return wa;
-	if (typeof e == "function") return Ca(e);
-	if (typeof e == "object") return Array.isArray(e) ? ba(e) : xa(e);
-	if (typeof e == "string") return Sa(e);
+var wa = (function(e) {
+	if (e == null) return ka;
+	if (typeof e == "function") return Oa(e);
+	if (typeof e == "object") return Array.isArray(e) ? Ta(e) : Ea(e);
+	if (typeof e == "string") return Da(e);
 	throw Error("Expected function, string, or object as test");
 });
-function ba(e) {
+function Ta(e) {
 	let t = [], n = -1;
-	for (; ++n < e.length;) t[n] = ya(e[n]);
-	return Ca(r);
+	for (; ++n < e.length;) t[n] = wa(e[n]);
+	return Oa(r);
 	function r(...e) {
 		let n = -1;
 		for (; ++n < t.length;) if (t[n].apply(this, e)) return !0;
 		return !1;
 	}
 }
-function xa(e) {
+function Ea(e) {
 	let t = e;
-	return Ca(n);
+	return Oa(n);
 	function n(n) {
 		let r = n, i;
 		for (i in e) if (r[i] !== t[i]) return !1;
 		return !0;
 	}
 }
-function Sa(e) {
-	return Ca(t);
+function Da(e) {
+	return Oa(t);
 	function t(t) {
 		return t && t.type === e;
 	}
 }
-function Ca(e) {
+function Oa(e) {
 	return t;
 	function t(t, n, r) {
-		return !!(Ta(t) && e.call(this, t, typeof n == "number" ? n : void 0, r || void 0));
+		return !!(Aa(t) && e.call(this, t, typeof n == "number" ? n : void 0, r || void 0));
 	}
 }
-function wa() {
+function ka() {
 	return !0;
 }
-function Ta(e) {
+function Aa(e) {
 	return typeof e == "object" && !!e && "type" in e;
 }
 //#endregion
 //#region node_modules/unist-util-visit-parents/lib/color.js
-function Ea(e) {
+function ja(e) {
 	return e;
 }
 //#endregion
 //#region node_modules/unist-util-visit-parents/lib/index.js
-var Da = [];
-function Oa(e, t, n, r) {
+var Ma = [];
+function Na(e, t, n, r) {
 	let i;
 	typeof t == "function" && typeof n != "function" ? (r = n, n = t) : i = t;
-	let a = ya(i), o = r ? -1 : 1;
+	let a = wa(i), o = r ? -1 : 1;
 	s(e, void 0, [])();
 	function s(e, i, c) {
 		let l = e && typeof e == "object" ? e : {};
 		if (typeof l.type == "string") {
 			let t = typeof l.tagName == "string" ? l.tagName : typeof l.name == "string" ? l.name : void 0;
-			Object.defineProperty(u, "name", { value: "node (" + Ea(e.type + (t ? "<" + t + ">" : "")) + ")" });
+			Object.defineProperty(u, "name", { value: "node (" + ja(e.type + (t ? "<" + t + ">" : "")) + ")" });
 		}
 		return u;
 		function u() {
-			let l = Da, u, d, f;
-			if ((!t || a(e, i, c[c.length - 1] || void 0)) && (l = ka(n(e, c)), l[0] === !1)) return l;
+			let l = Ma, u, d, f;
+			if ((!t || a(e, i, c[c.length - 1] || void 0)) && (l = Pa(n(e, c)), l[0] === !1)) return l;
 			if ("children" in e && e.children) {
 				let t = e;
 				if (t.children && l[0] !== "skip") for (d = (r ? t.children.length : -1) + o, f = c.concat(t); d > -1 && d < t.children.length;) {
@@ -5611,14 +5636,14 @@ function Oa(e, t, n, r) {
 		}
 	}
 }
-function ka(e) {
-	return Array.isArray(e) ? e : typeof e == "number" ? [!0, e] : e == null ? Da : [e];
+function Pa(e) {
+	return Array.isArray(e) ? e : typeof e == "number" ? [!0, e] : e == null ? Ma : [e];
 }
 //#endregion
 //#region node_modules/unist-util-visit/lib/index.js
-function Aa(e, t, n, r) {
+function Fa(e, t, n, r) {
 	let i, a, o;
-	typeof t == "function" && typeof n != "function" ? (a = void 0, o = t, i = n) : (a = t, o = n, i = r), Oa(e, a, s, i);
+	typeof t == "function" && typeof n != "function" ? (a = void 0, o = t, i = n) : (a = t, o = n, i = r), Na(e, a, s, i);
 	function s(e, t) {
 		let n = t[t.length - 1], r = n ? n.children.indexOf(e) : void 0;
 		return o(e, r, n);
@@ -5626,25 +5651,25 @@ function Aa(e, t, n, r) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/state.js
-var ja = {}.hasOwnProperty, Ma = {};
-function Na(e, t) {
-	let n = t || Ma, r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map(), a = {
+var Ia = {}.hasOwnProperty, La = {};
+function Ra(e, t) {
+	let n = t || La, r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map(), a = {
 		all: s,
-		applyData: Fa,
+		applyData: Ba,
 		definitionById: r,
 		footnoteById: i,
 		footnoteCounts: /* @__PURE__ */ new Map(),
 		footnoteOrder: [],
 		handlers: {
-			...na,
+			...sa,
 			...n.handlers
 		},
 		one: o,
 		options: n,
-		patch: Pa,
-		wrap: La
+		patch: za,
+		wrap: Ha
 	};
-	return Aa(e, function(e) {
+	return Fa(e, function(e) {
 		if (e.type === "definition" || e.type === "footnoteDefinition") {
 			let t = e.type === "definition" ? r : i, n = String(e.identifier).toUpperCase();
 			t.has(n) || t.set(n, e);
@@ -5652,15 +5677,15 @@ function Na(e, t) {
 	}), a;
 	function o(e, t) {
 		let n = e.type, r = a.handlers[n];
-		if (ja.call(a.handlers, n) && r) return r(a, e, t);
+		if (Ia.call(a.handlers, n) && r) return r(a, e, t);
 		if (a.options.passThrough && a.options.passThrough.includes(n)) {
 			if ("children" in e) {
-				let { children: t, ...n } = e, r = ha(n);
+				let { children: t, ...n } = e, r = ba(n);
 				return r.children = a.all(e), r;
 			}
-			return ha(e);
+			return ba(e);
 		}
-		return (a.options.unknownHandler || Ia)(a, e, t);
+		return (a.options.unknownHandler || Va)(a, e, t);
 	}
 	function s(e) {
 		let t = [];
@@ -5669,9 +5694,9 @@ function Na(e, t) {
 			for (; ++r < n.length;) {
 				let i = a.one(n[r], e);
 				if (i) {
-					if (r && n[r - 1].type === "break" && (!Array.isArray(i) && i.type === "text" && (i.value = Ra(i.value)), !Array.isArray(i) && i.type === "element")) {
+					if (r && n[r - 1].type === "break" && (!Array.isArray(i) && i.type === "text" && (i.value = Ua(i.value)), !Array.isArray(i) && i.type === "element")) {
 						let e = i.children[0];
-						e && e.type === "text" && (e.value = Ra(e.value));
+						e && e.type === "text" && (e.value = Ua(e.value));
 					}
 					Array.isArray(i) ? t.push(...i) : t.push(i);
 				}
@@ -5680,10 +5705,10 @@ function Na(e, t) {
 		return t;
 	}
 }
-function Pa(e, t) {
-	e.position && (t.position = Qe(e));
+function za(e, t) {
+	e.position && (t.position = it(e));
 }
-function Fa(e, t) {
+function Ba(e, t) {
 	let n = t;
 	if (e && e.data) {
 		let t = e.data.hName, r = e.data.hChildren, i = e.data.hProperties;
@@ -5692,12 +5717,12 @@ function Fa(e, t) {
 			tagName: t,
 			properties: {},
 			children: "children" in n ? n.children : [n]
-		}), n.type === "element" && i && Object.assign(n.properties, ha(i)), "children" in n && n.children && r != null && (n.children = r);
+		}), n.type === "element" && i && Object.assign(n.properties, ba(i)), "children" in n && n.children && r != null && (n.children = r);
 	}
 	return n;
 }
-function Ia(e, t) {
-	let n = t.data || {}, r = "value" in t && !(ja.call(n, "hProperties") || ja.call(n, "hChildren")) ? {
+function Va(e, t) {
+	let n = t.data || {}, r = "value" in t && !(Ia.call(n, "hProperties") || Ia.call(n, "hChildren")) ? {
 		type: "text",
 		value: t.value
 	} : {
@@ -5708,7 +5733,7 @@ function Ia(e, t) {
 	};
 	return e.patch(t, r), e.applyData(t, r);
 }
-function La(e, t) {
+function Ha(e, t) {
 	let n = [], r = -1;
 	for (t && n.push({
 		type: "text",
@@ -5722,15 +5747,15 @@ function La(e, t) {
 		value: "\n"
 	}), n;
 }
-function Ra(e) {
+function Ua(e) {
 	let t = 0, n = e.charCodeAt(t);
 	for (; n === 9 || n === 32;) t++, n = e.charCodeAt(t);
 	return e.slice(t);
 }
 //#endregion
 //#region node_modules/mdast-util-to-hast/lib/index.js
-function za(e, t) {
-	let n = Na(e, t), r = n.one(e, void 0), i = va(n), a = Array.isArray(r) ? {
+function Wa(e, t) {
+	let n = Ra(e, t), r = n.one(e, void 0), i = Ca(n), a = Array.isArray(r) ? {
 		type: "root",
 		children: r
 	} : r || {
@@ -5744,15 +5769,15 @@ function za(e, t) {
 }
 //#endregion
 //#region node_modules/remark-rehype/lib/index.js
-function Ba(e, t) {
+function Ga(e, t) {
 	return e && "run" in e ? async function(n, r) {
-		let i = za(n, {
+		let i = Wa(n, {
 			file: r,
 			...t
 		});
 		await e.run(i, r);
 	} : function(n, r) {
-		return za(n, {
+		return Wa(n, {
 			file: r,
 			...e || t
 		});
@@ -5760,12 +5785,12 @@ function Ba(e, t) {
 }
 //#endregion
 //#region node_modules/bail/index.js
-function Va(e) {
+function Ka(e) {
 	if (e) throw e;
 }
 //#endregion
 //#region node_modules/extend/index.js
-var Ha = /* @__PURE__ */ p(((e, t) => {
+var qa = /* @__PURE__ */ m(((e, t) => {
 	var n = Object.prototype.hasOwnProperty, r = Object.prototype.toString, i = Object.defineProperty, a = Object.getOwnPropertyDescriptor, o = function(e) {
 		return typeof Array.isArray == "function" ? Array.isArray(e) : r.call(e) === "[object Array]";
 	}, s = function(e) {
@@ -5802,14 +5827,14 @@ var Ha = /* @__PURE__ */ p(((e, t) => {
 }));
 //#endregion
 //#region node_modules/is-plain-obj/index.js
-function Ua(e) {
+function Ja(e) {
 	if (typeof e != "object" || !e) return !1;
 	let t = Object.getPrototypeOf(e);
 	return (t === null || t === Object.prototype || Object.getPrototypeOf(t) === null) && !(Symbol.toStringTag in e) && !(Symbol.iterator in e);
 }
 //#endregion
 //#region node_modules/trough/lib/index.js
-function Wa() {
+function Ya() {
 	let e = [], t = {
 		run: n,
 		use: r
@@ -5826,7 +5851,7 @@ function Wa() {
 				return;
 			}
 			for (; ++c < t.length;) (o[c] === null || o[c] === void 0) && (o[c] = t[c]);
-			t = o, s ? Ga(s, i)(...o) : r(null, ...o);
+			t = o, s ? Xa(s, i)(...o) : r(null, ...o);
 		}
 	}
 	function r(n) {
@@ -5834,7 +5859,7 @@ function Wa() {
 		return e.push(n), t;
 	}
 }
-function Ga(e, t) {
+function Xa(e, t) {
 	let n;
 	return r;
 	function r(...t) {
@@ -5859,15 +5884,15 @@ function Ga(e, t) {
 //#endregion
 //#region node_modules/vfile/lib/minpath.browser.js
 var Z = {
-	basename: Ka,
-	dirname: qa,
-	extname: Ja,
-	join: Ya,
+	basename: Za,
+	dirname: Qa,
+	extname: $a,
+	join: eo,
 	sep: "/"
 };
-function Ka(e, t) {
+function Za(e, t) {
 	if (t !== void 0 && typeof t != "string") throw TypeError("\"ext\" argument must be a string");
-	Qa(e);
+	ro(e);
 	let n = 0, r = -1, i = e.length, a;
 	if (t === void 0 || t.length === 0 || t.length > e.length) {
 		for (; i--;) if (e.codePointAt(i) === 47) {
@@ -5888,8 +5913,8 @@ function Ka(e, t) {
 	} else o < 0 && (a = !0, o = i + 1), s > -1 && (e.codePointAt(i) === t.codePointAt(s--) ? s < 0 && (r = i) : (s = -1, r = o));
 	return n === r ? r = o : r < 0 && (r = e.length), e.slice(n, r);
 }
-function qa(e) {
-	if (Qa(e), e.length === 0) return ".";
+function Qa(e) {
+	if (ro(e), e.length === 0) return ".";
 	let t = -1, n = e.length, r;
 	for (; --n;) if (e.codePointAt(n) === 47) {
 		if (r) {
@@ -5899,8 +5924,8 @@ function qa(e) {
 	} else r ||= !0;
 	return t < 0 ? e.codePointAt(0) === 47 ? "/" : "." : t === 1 && e.codePointAt(0) === 47 ? "//" : e.slice(0, t);
 }
-function Ja(e) {
-	Qa(e);
+function $a(e) {
+	ro(e);
 	let t = e.length, n = -1, r = 0, i = -1, a = 0, o;
 	for (; t--;) {
 		let s = e.codePointAt(t);
@@ -5915,17 +5940,17 @@ function Ja(e) {
 	}
 	return i < 0 || n < 0 || a === 0 || a === 1 && i === n - 1 && i === r + 1 ? "" : e.slice(i, n);
 }
-function Ya(...e) {
+function eo(...e) {
 	let t = -1, n;
-	for (; ++t < e.length;) Qa(e[t]), e[t] && (n = n === void 0 ? e[t] : n + "/" + e[t]);
-	return n === void 0 ? "." : Xa(n);
+	for (; ++t < e.length;) ro(e[t]), e[t] && (n = n === void 0 ? e[t] : n + "/" + e[t]);
+	return n === void 0 ? "." : to(n);
 }
-function Xa(e) {
-	Qa(e);
-	let t = e.codePointAt(0) === 47, n = Za(e, !t);
+function to(e) {
+	ro(e);
+	let t = e.codePointAt(0) === 47, n = no(e, !t);
 	return n.length === 0 && !t && (n = "."), n.length > 0 && e.codePointAt(e.length - 1) === 47 && (n += "/"), t ? "/" + n : n;
 }
-function Za(e, t) {
+function no(e, t) {
 	let n = "", r = 0, i = -1, a = 0, o = -1, s, c;
 	for (; ++o <= e.length;) {
 		if (o < e.length) s = e.codePointAt(o);
@@ -5953,25 +5978,25 @@ function Za(e, t) {
 	}
 	return n;
 }
-function Qa(e) {
+function ro(e) {
 	if (typeof e != "string") throw TypeError("Path must be a string. Received " + JSON.stringify(e));
 }
 //#endregion
 //#region node_modules/vfile/lib/minproc.browser.js
-var $a = { cwd: eo };
-function eo() {
+var io = { cwd: ao };
+function ao() {
 	return "/";
 }
 //#endregion
 //#region node_modules/vfile/lib/minurl.shared.js
-function to(e) {
+function oo(e) {
 	return !!(typeof e == "object" && e && "href" in e && e.href && "protocol" in e && e.protocol && e.auth === void 0);
 }
 //#endregion
 //#region node_modules/vfile/lib/minurl.browser.js
-function no(e) {
+function so(e) {
 	if (typeof e == "string") e = new URL(e);
-	else if (!to(e)) {
+	else if (!oo(e)) {
 		let t = /* @__PURE__ */ TypeError("The \"path\" argument must be of type string or an instance of URL. Received `" + e + "`");
 		throw t.code = "ERR_INVALID_ARG_TYPE", t;
 	}
@@ -5979,9 +6004,9 @@ function no(e) {
 		let e = /* @__PURE__ */ TypeError("The URL must be of scheme file");
 		throw e.code = "ERR_INVALID_URL_SCHEME", e;
 	}
-	return ro(e);
+	return co(e);
 }
-function ro(e) {
+function co(e) {
 	if (e.hostname !== "") {
 		let e = /* @__PURE__ */ TypeError("File URL host must be \"localhost\" or empty on darwin");
 		throw e.code = "ERR_INVALID_FILE_URL_HOST", e;
@@ -5998,42 +6023,42 @@ function ro(e) {
 }
 //#endregion
 //#region node_modules/vfile/lib/index.js
-var io = [
+var lo = [
 	"history",
 	"path",
 	"basename",
 	"stem",
 	"extname",
 	"dirname"
-], ao = class {
+], uo = class {
 	constructor(e) {
 		let t;
-		t = e ? to(e) ? { path: e } : typeof e == "string" || lo(e) ? { value: e } : e : {}, this.cwd = "cwd" in t ? "" : $a.cwd(), this.data = {}, this.history = [], this.messages = [], this.value, this.map, this.result, this.stored;
+		t = e ? oo(e) ? { path: e } : typeof e == "string" || ho(e) ? { value: e } : e : {}, this.cwd = "cwd" in t ? "" : io.cwd(), this.data = {}, this.history = [], this.messages = [], this.value, this.map, this.result, this.stored;
 		let n = -1;
-		for (; ++n < io.length;) {
-			let e = io[n];
+		for (; ++n < lo.length;) {
+			let e = lo[n];
 			e in t && t[e] !== void 0 && t[e] !== null && (this[e] = e === "history" ? [...t[e]] : t[e]);
 		}
 		let r;
-		for (r in t) io.includes(r) || (this[r] = t[r]);
+		for (r in t) lo.includes(r) || (this[r] = t[r]);
 	}
 	get basename() {
 		return typeof this.path == "string" ? Z.basename(this.path) : void 0;
 	}
 	set basename(e) {
-		so(e, "basename"), oo(e, "basename"), this.path = Z.join(this.dirname || "", e);
+		po(e, "basename"), fo(e, "basename"), this.path = Z.join(this.dirname || "", e);
 	}
 	get dirname() {
 		return typeof this.path == "string" ? Z.dirname(this.path) : void 0;
 	}
 	set dirname(e) {
-		co(this.basename, "dirname"), this.path = Z.join(e || "", this.basename);
+		mo(this.basename, "dirname"), this.path = Z.join(e || "", this.basename);
 	}
 	get extname() {
 		return typeof this.path == "string" ? Z.extname(this.path) : void 0;
 	}
 	set extname(e) {
-		if (oo(e, "extname"), co(this.dirname, "extname"), e) {
+		if (fo(e, "extname"), mo(this.dirname, "extname"), e) {
 			if (e.codePointAt(0) !== 46) throw Error("`extname` must start with `.`");
 			if (e.includes(".", 1)) throw Error("`extname` cannot contain multiple dots");
 		}
@@ -6043,13 +6068,13 @@ var io = [
 		return this.history[this.history.length - 1];
 	}
 	set path(e) {
-		to(e) && (e = no(e)), so(e, "path"), this.path !== e && this.history.push(e);
+		oo(e) && (e = so(e)), po(e, "path"), this.path !== e && this.history.push(e);
 	}
 	get stem() {
 		return typeof this.path == "string" ? Z.basename(this.path, this.extname) : void 0;
 	}
 	set stem(e) {
-		so(e, "stem"), oo(e, "stem"), this.path = Z.join(this.dirname || "", e + (this.extname || ""));
+		po(e, "stem"), fo(e, "stem"), this.path = Z.join(this.dirname || "", e + (this.extname || ""));
 	}
 	fail(e, t, n) {
 		let r = this.message(e, t, n);
@@ -6060,35 +6085,35 @@ var io = [
 		return r.fatal = void 0, r;
 	}
 	message(e, t, n) {
-		let r = new B(e, t, n);
+		let r = new z(e, t, n);
 		return this.path && (r.name = this.path + ":" + r.name, r.file = this.path), r.fatal = !1, this.messages.push(r), r;
 	}
 	toString(e) {
 		return this.value === void 0 ? "" : typeof this.value == "string" ? this.value : new TextDecoder(e || void 0).decode(this.value);
 	}
 };
-function oo(e, t) {
+function fo(e, t) {
 	if (e && e.includes(Z.sep)) throw Error("`" + t + "` cannot be a path: did not expect `" + Z.sep + "`");
 }
-function so(e, t) {
+function po(e, t) {
 	if (!e) throw Error("`" + t + "` cannot be empty");
 }
-function co(e, t) {
+function mo(e, t) {
 	if (!e) throw Error("Setting `" + t + "` requires `path` to be set too");
 }
-function lo(e) {
+function ho(e) {
 	return !!(e && typeof e == "object" && "byteLength" in e && "byteOffset" in e);
 }
 //#endregion
 //#region node_modules/unified/lib/callable-instance.js
-var uo = (function(e) {
+var go = (function(e) {
 	let t = this.constructor.prototype, n = t[e], r = function() {
 		return n.apply(r, arguments);
 	};
 	return Object.setPrototypeOf(r, t), r;
-}), fo = /* @__PURE__ */ g(Ha(), 1), po = {}.hasOwnProperty, mo = new class e extends uo {
+}), _o = /* @__PURE__ */ _(qa(), 1), vo = {}.hasOwnProperty, yo = new class e extends go {
 	constructor() {
-		super("copy"), this.Compiler = void 0, this.Parser = void 0, this.attachers = [], this.compiler = void 0, this.freezeIndex = -1, this.frozen = void 0, this.namespace = {}, this.parser = void 0, this.transformers = Wa();
+		super("copy"), this.Compiler = void 0, this.Parser = void 0, this.attachers = [], this.compiler = void 0, this.freezeIndex = -1, this.frozen = void 0, this.namespace = {}, this.parser = void 0, this.transformers = Ya();
 	}
 	copy() {
 		let t = new e(), n = -1;
@@ -6096,10 +6121,10 @@ var uo = (function(e) {
 			let e = this.attachers[n];
 			t.use(...e);
 		}
-		return t.data((0, fo.default)(!0, {}, this.namespace)), t;
+		return t.data((0, _o.default)(!0, {}, this.namespace)), t;
 	}
 	data(e, t) {
-		return typeof e == "string" ? arguments.length === 2 ? (_o("data", this.frozen), this.namespace[e] = t, this) : po.call(this.namespace, e) && this.namespace[e] || void 0 : e ? (_o("data", this.frozen), this.namespace = e, this) : this.namespace;
+		return typeof e == "string" ? arguments.length === 2 ? (So("data", this.frozen), this.namespace[e] = t, this) : vo.call(this.namespace, e) && this.namespace[e] || void 0 : e ? (So("data", this.frozen), this.namespace = e, this) : this.namespace;
 	}
 	freeze() {
 		if (this.frozen) return this;
@@ -6115,18 +6140,18 @@ var uo = (function(e) {
 	}
 	parse(e) {
 		this.freeze();
-		let t = bo(e), n = this.parser || this.Parser;
-		return ho("parse", n), n(String(t), t);
+		let t = To(e), n = this.parser || this.Parser;
+		return bo("parse", n), n(String(t), t);
 	}
 	process(e, t) {
 		let n = this;
-		return this.freeze(), ho("process", this.parser || this.Parser), go("process", this.compiler || this.Compiler), t ? r(void 0, t) : new Promise(r);
+		return this.freeze(), bo("process", this.parser || this.Parser), xo("process", this.compiler || this.Compiler), t ? r(void 0, t) : new Promise(r);
 		function r(r, i) {
-			let a = bo(e), o = n.parse(a);
+			let a = To(e), o = n.parse(a);
 			n.run(o, a, function(e, t, r) {
 				if (e || !t || !r) return s(e);
 				let i = t, a = n.stringify(i, r);
-				So(a) ? r.value = a : r.result = a, s(e, r);
+				Do(a) ? r.value = a : r.result = a, s(e, r);
 			});
 			function s(e, n) {
 				e || !n ? i(e) : r ? r(n) : t(void 0, n);
@@ -6135,17 +6160,17 @@ var uo = (function(e) {
 	}
 	processSync(e) {
 		let t = !1, n;
-		return this.freeze(), ho("processSync", this.parser || this.Parser), go("processSync", this.compiler || this.Compiler), this.process(e, r), yo("processSync", "process", t), n;
+		return this.freeze(), bo("processSync", this.parser || this.Parser), xo("processSync", this.compiler || this.Compiler), this.process(e, r), wo("processSync", "process", t), n;
 		function r(e, r) {
-			t = !0, Va(e), n = r;
+			t = !0, Ka(e), n = r;
 		}
 	}
 	run(e, t, n) {
-		vo(e), this.freeze();
+		Co(e), this.freeze();
 		let r = this.transformers;
 		return !n && typeof t == "function" && (n = t, t = void 0), n ? i(void 0, n) : new Promise(i);
 		function i(i, a) {
-			let o = bo(t);
+			let o = To(t);
 			r.run(e, o, s);
 			function s(t, r, o) {
 				let s = r || e;
@@ -6155,19 +6180,19 @@ var uo = (function(e) {
 	}
 	runSync(e, t) {
 		let n = !1, r;
-		return this.run(e, t, i), yo("runSync", "run", n), r;
+		return this.run(e, t, i), wo("runSync", "run", n), r;
 		function i(e, t) {
-			Va(e), r = t, n = !0;
+			Ka(e), r = t, n = !0;
 		}
 	}
 	stringify(e, t) {
 		this.freeze();
-		let n = bo(t), r = this.compiler || this.Compiler;
-		return go("stringify", r), vo(e), r(e, n);
+		let n = To(t), r = this.compiler || this.Compiler;
+		return xo("stringify", r), Co(e), r(e, n);
 	}
 	use(e, ...t) {
 		let n = this.attachers, r = this.namespace;
-		if (_o("use", this.frozen), e != null) {
+		if (So("use", this.frozen), e != null) {
 			if (typeof e == "function") s(e, t);
 			else if (typeof e == "object") Array.isArray(e) ? o(e) : a(e);
 			else throw TypeError("Expected usable value, not `" + e + "`");
@@ -6184,7 +6209,7 @@ var uo = (function(e) {
 		}
 		function a(e) {
 			if (!("plugins" in e) && !("settings" in e)) throw Error("Expected usable value but received an empty preset, which is probably a mistake: presets typically come with `plugins` and sometimes with `settings`, but this has neither");
-			o(e.plugins), e.settings && (r.settings = (0, fo.default)(!0, r.settings, e.settings));
+			o(e.plugins), e.settings && (r.settings = (0, _o.default)(!0, r.settings, e.settings));
 		}
 		function o(e) {
 			let t = -1;
@@ -6205,7 +6230,7 @@ var uo = (function(e) {
 			if (i === -1) n.push([e, ...t]);
 			else if (t.length > 0) {
 				let [r, ...a] = t, o = n[i][1];
-				Ua(o) && Ua(r) && (r = (0, fo.default)(!0, o, r)), n[i] = [
+				Ja(o) && Ja(r) && (r = (0, _o.default)(!0, o, r)), n[i] = [
 					e,
 					r,
 					...a
@@ -6214,36 +6239,36 @@ var uo = (function(e) {
 		}
 	}
 }().freeze();
-function ho(e, t) {
+function bo(e, t) {
 	if (typeof t != "function") throw TypeError("Cannot `" + e + "` without `parser`");
 }
-function go(e, t) {
+function xo(e, t) {
 	if (typeof t != "function") throw TypeError("Cannot `" + e + "` without `compiler`");
 }
-function _o(e, t) {
+function So(e, t) {
 	if (t) throw Error("Cannot call `" + e + "` on a frozen processor.\nCreate a new processor first, by calling it: use `processor()` instead of `processor`.");
 }
-function vo(e) {
-	if (!Ua(e) || typeof e.type != "string") throw TypeError("Expected node, got `" + e + "`");
+function Co(e) {
+	if (!Ja(e) || typeof e.type != "string") throw TypeError("Expected node, got `" + e + "`");
 }
-function yo(e, t, n) {
+function wo(e, t, n) {
 	if (!n) throw Error("`" + e + "` finished async. Use `" + t + "` instead");
 }
-function bo(e) {
-	return xo(e) ? e : new ao(e);
+function To(e) {
+	return Eo(e) ? e : new uo(e);
 }
-function xo(e) {
+function Eo(e) {
 	return !!(e && typeof e == "object" && "message" in e && "messages" in e);
 }
-function So(e) {
-	return typeof e == "string" || Co(e);
+function Do(e) {
+	return typeof e == "string" || Oo(e);
 }
-function Co(e) {
+function Oo(e) {
 	return !!(e && typeof e == "object" && "byteLength" in e && "byteOffset" in e);
 }
 //#endregion
 //#region node_modules/react-markdown/lib/index.js
-var wo = [], To = { allowDangerousHtml: !0 }, Eo = /^(https?|ircs?|mailto|xmpp)$/i, Do = [
+var ko = [], Ao = { allowDangerousHtml: !0 }, jo = /^(https?|ircs?|mailto|xmpp)$/i, Mo = [
 	{
 		from: "astPlugins",
 		id: "remove-buggy-html-in-markdown-parser"
@@ -6321,30 +6346,30 @@ var wo = [], To = { allowDangerousHtml: !0 }, Eo = /^(https?|ircs?|mailto|xmpp)$
 		to: "urlTransform"
 	}
 ];
-function Oo(e) {
-	let t = ko(e), n = Ao(e);
-	return jo(t.runSync(t.parse(n), n), e);
+function No(e) {
+	let t = Po(e), n = Fo(e);
+	return Io(t.runSync(t.parse(n), n), e);
 }
-function ko(e) {
-	let t = e.rehypePlugins || wo, n = e.remarkPlugins || wo, r = e.remarkRehypeOptions ? {
+function Po(e) {
+	let t = e.rehypePlugins || ko, n = e.remarkPlugins || ko, r = e.remarkRehypeOptions ? {
 		...e.remarkRehypeOptions,
-		...To
-	} : To;
-	return mo().use(Ti).use(n).use(Ba, r).use(t);
+		...Ao
+	} : Ao;
+	return yo().use(Ai).use(n).use(Ga, r).use(t);
 }
-function Ao(e) {
-	let t = e.children || "", n = new ao();
+function Fo(e) {
+	let t = e.children || "", n = new uo();
 	return typeof t == "string" ? n.value = t : "" + t, n;
 }
-function jo(e, t) {
-	let n = t.allowedElements, r = t.allowElement, s = t.components, c = t.disallowedElements, l = t.skipHtml, u = t.unwrapDisallowed, d = t.urlTransform || Mo;
-	for (let e of Do) Object.hasOwn(t, e.from) && "" + e.from + (e.to ? "use `" + e.to + "` instead" : "remove it") + e.id;
-	return Aa(e, f), ut(e, {
-		Fragment: i,
-		components: s,
+function Io(e, t) {
+	let n = t.allowedElements, r = t.allowElement, i = t.components, c = t.disallowedElements, l = t.skipHtml, u = t.unwrapDisallowed, d = t.urlTransform || Lo;
+	for (let e of Mo) Object.hasOwn(t, e.from) && "" + e.from + (e.to ? "use `" + e.to + "` instead" : "remove it") + e.id;
+	return Fa(e, f), gt(e, {
+		Fragment: a,
+		components: i,
 		ignoreInvalidStyle: !0,
-		jsx: a,
-		jsxs: o,
+		jsx: o,
+		jsxs: s,
 		passKeys: !0,
 		passNode: !0
 	});
@@ -6355,8 +6380,8 @@ function jo(e, t) {
 		}, t;
 		if (e.type === "element") {
 			let t;
-			for (t in Mt) if (Object.hasOwn(Mt, t) && Object.hasOwn(e.properties, t)) {
-				let n = e.properties[t], r = Mt[t];
+			for (t in Rt) if (Object.hasOwn(Rt, t) && Object.hasOwn(e.properties, t)) {
+				let n = e.properties[t], r = Rt[t];
 				(r === null || r.includes(e.tagName)) && (e.properties[t] = d(String(n || ""), t, e));
 			}
 		}
@@ -6366,13 +6391,13 @@ function jo(e, t) {
 		}
 	}
 }
-function Mo(e) {
+function Lo(e) {
 	let t = e.indexOf(":"), n = e.indexOf("?"), r = e.indexOf("#"), i = e.indexOf("/");
-	return t === -1 || i !== -1 && t > i || n !== -1 && t > n || r !== -1 && t > r || Eo.test(e.slice(0, t)) ? e : "";
+	return t === -1 || i !== -1 && t > i || n !== -1 && t > n || r !== -1 && t > r || jo.test(e.slice(0, t)) ? e : "";
 }
 //#endregion
 //#region node_modules/ccount/index.js
-function No(e, t) {
+function Ro(e, t) {
 	let n = String(e);
 	if (typeof t != "string") throw TypeError("Expected character");
 	let r = 0, i = n.indexOf(t);
@@ -6381,15 +6406,15 @@ function No(e, t) {
 }
 //#endregion
 //#region node_modules/escape-string-regexp/index.js
-function Po(e) {
+function zo(e) {
 	if (typeof e != "string") throw TypeError("Expected a string");
 	return e.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&").replace(/-/g, "\\x2d");
 }
 //#endregion
 //#region node_modules/mdast-util-find-and-replace/lib/index.js
-function Fo(e, t, n) {
-	let r = ya((n || {}).ignore || []), i = Io(t), a = -1;
-	for (; ++a < i.length;) Oa(e, "text", o);
+function Bo(e, t, n) {
+	let r = wa((n || {}).ignore || []), i = Vo(t), a = -1;
+	for (; ++a < i.length;) Na(e, "text", o);
 	function o(e, t) {
 		let n = -1, i;
 		for (; ++n < t.length;) {
@@ -6424,75 +6449,75 @@ function Fo(e, t, n) {
 		}), n.children.splice(c, 1, ...u)) : u = [e], c + u.length;
 	}
 }
-function Io(e) {
+function Vo(e) {
 	let t = [];
 	if (!Array.isArray(e)) throw TypeError("Expected find and replace tuple or list of tuples");
 	let n = !e[0] || Array.isArray(e[0]) ? e : [e], r = -1;
 	for (; ++r < n.length;) {
 		let e = n[r];
-		t.push([Lo(e[0]), Ro(e[1])]);
+		t.push([Ho(e[0]), Uo(e[1])]);
 	}
 	return t;
 }
-function Lo(e) {
-	return typeof e == "string" ? new RegExp(Po(e), "g") : e;
+function Ho(e) {
+	return typeof e == "string" ? new RegExp(zo(e), "g") : e;
 }
-function Ro(e) {
+function Uo(e) {
 	return typeof e == "function" ? e : function() {
 		return e;
 	};
 }
 //#endregion
 //#region node_modules/mdast-util-gfm-autolink-literal/lib/index.js
-var zo = "phrasing", Bo = [
+var Wo = "phrasing", Go = [
 	"autolink",
 	"link",
 	"image",
 	"label"
 ];
-function Vo() {
+function Ko() {
 	return {
-		transforms: [Yo],
+		transforms: [es],
 		enter: {
-			literalAutolink: Uo,
-			literalAutolinkEmail: Wo,
-			literalAutolinkHttp: Wo,
-			literalAutolinkWww: Wo
+			literalAutolink: Jo,
+			literalAutolinkEmail: Yo,
+			literalAutolinkHttp: Yo,
+			literalAutolinkWww: Yo
 		},
 		exit: {
-			literalAutolink: Jo,
-			literalAutolinkEmail: qo,
-			literalAutolinkHttp: Go,
-			literalAutolinkWww: Ko
+			literalAutolink: $o,
+			literalAutolinkEmail: Qo,
+			literalAutolinkHttp: Xo,
+			literalAutolinkWww: Zo
 		}
 	};
 }
-function Ho() {
+function qo() {
 	return { unsafe: [
 		{
 			character: "@",
 			before: "[+\\-.\\w]",
 			after: "[\\-.\\w]",
-			inConstruct: zo,
-			notInConstruct: Bo
+			inConstruct: Wo,
+			notInConstruct: Go
 		},
 		{
 			character: ".",
 			before: "[Ww]",
 			after: "[\\-.\\w]",
-			inConstruct: zo,
-			notInConstruct: Bo
+			inConstruct: Wo,
+			notInConstruct: Go
 		},
 		{
 			character: ":",
 			before: "[ps]",
 			after: "\\/",
-			inConstruct: zo,
-			notInConstruct: Bo
+			inConstruct: Wo,
+			notInConstruct: Go
 		}
 	] };
 }
-function Uo(e) {
+function Jo(e) {
 	this.enter({
 		type: "link",
 		title: null,
@@ -6500,30 +6525,30 @@ function Uo(e) {
 		children: []
 	}, e);
 }
-function Wo(e) {
+function Yo(e) {
 	this.config.enter.autolinkProtocol.call(this, e);
 }
-function Go(e) {
+function Xo(e) {
 	this.config.exit.autolinkProtocol.call(this, e);
 }
-function Ko(e) {
+function Zo(e) {
 	this.config.exit.data.call(this, e);
 	let t = this.stack[this.stack.length - 1];
 	t.type, t.url = "http://" + this.sliceSerialize(e);
 }
-function qo(e) {
+function Qo(e) {
 	this.config.exit.autolinkEmail.call(this, e);
 }
-function Jo(e) {
+function $o(e) {
 	this.exit(e);
 }
-function Yo(e) {
-	Fo(e, [[/(https?:\/\/|www(?=\.))([-.\w]+)([^ \t\r\n]*)/gi, Xo], [/(?<=^|\s|\p{P}|\p{S})([-.\w+]+)@([-\w]+(?:\.[-\w]+)+)/gu, Zo]], { ignore: ["link", "linkReference"] });
+function es(e) {
+	Bo(e, [[/(https?:\/\/|www(?=\.))([-.\w]+)([^ \t\r\n]*)/gi, ts], [/(?<=^|\s|\p{P}|\p{S})([-.\w+]+)@([-\w]+(?:\.[-\w]+)+)/gu, ns]], { ignore: ["link", "linkReference"] });
 }
-function Xo(e, t, n, r, i) {
+function ts(e, t, n, r, i) {
 	let a = "";
-	if (!es(i) || (/^w/i.test(t) && (n = t + n, t = "", a = "http://"), !Qo(n))) return !1;
-	let o = $o(n + r);
+	if (!as(i) || (/^w/i.test(t) && (n = t + n, t = "", a = "http://"), !rs(n))) return !1;
+	let o = is(n + r);
 	if (!o[0]) return !1;
 	let s = {
 		type: "link",
@@ -6539,8 +6564,8 @@ function Xo(e, t, n, r, i) {
 		value: o[1]
 	}] : s;
 }
-function Zo(e, t, n, r) {
-	return !es(r, !0) || /[-\d_]$/.test(n) ? !1 : {
+function ns(e, t, n, r) {
+	return !as(r, !0) || /[-\d_]$/.test(n) ? !1 : {
 		type: "link",
 		title: null,
 		url: "mailto:" + t + "@" + n,
@@ -6550,39 +6575,39 @@ function Zo(e, t, n, r) {
 		}]
 	};
 }
-function Qo(e) {
+function rs(e) {
 	let t = e.split(".");
 	return !(t.length < 2 || t[t.length - 1] && (/_/.test(t[t.length - 1]) || !/[a-zA-Z\d]/.test(t[t.length - 1])) || t[t.length - 2] && (/_/.test(t[t.length - 2]) || !/[a-zA-Z\d]/.test(t[t.length - 2])));
 }
-function $o(e) {
+function is(e) {
 	let t = /[!"&'),.:;<>?\]}]+$/.exec(e);
 	if (!t) return [e, void 0];
 	e = e.slice(0, t.index);
-	let n = t[0], r = n.indexOf(")"), i = No(e, "("), a = No(e, ")");
+	let n = t[0], r = n.indexOf(")"), i = Ro(e, "("), a = Ro(e, ")");
 	for (; r !== -1 && i > a;) e += n.slice(0, r + 1), n = n.slice(r + 1), r = n.indexOf(")"), a++;
 	return [e, n];
 }
-function es(e, t) {
+function as(e, t) {
 	let n = e.input.charCodeAt(e.index - 1);
-	return (e.index === 0 || Zt(n) || Xt(n)) && (!t || n !== 47);
+	return (e.index === 0 || rn(n) || nn(n)) && (!t || n !== 47);
 }
 //#endregion
 //#region node_modules/mdast-util-gfm-footnote/lib/index.js
-us.peek = ls;
-function ts() {
+hs.peek = ms;
+function os() {
 	this.buffer();
 }
-function ns(e) {
+function ss(e) {
 	this.enter({
 		type: "footnoteReference",
 		identifier: "",
 		label: ""
 	}, e);
 }
-function rs() {
+function cs() {
 	this.buffer();
 }
-function is(e) {
+function ls(e) {
 	this.enter({
 		type: "footnoteDefinition",
 		identifier: "",
@@ -6590,52 +6615,52 @@ function is(e) {
 		children: []
 	}, e);
 }
-function as(e) {
+function us(e) {
 	let t = this.resume(), n = this.stack[this.stack.length - 1];
-	n.type, n.identifier = U(this.sliceSerialize(e)).toLowerCase(), n.label = t;
+	n.type, n.identifier = H(this.sliceSerialize(e)).toLowerCase(), n.label = t;
 }
-function os(e) {
+function ds(e) {
 	this.exit(e);
 }
-function ss(e) {
+function fs(e) {
 	let t = this.resume(), n = this.stack[this.stack.length - 1];
-	n.type, n.identifier = U(this.sliceSerialize(e)).toLowerCase(), n.label = t;
+	n.type, n.identifier = H(this.sliceSerialize(e)).toLowerCase(), n.label = t;
 }
-function cs(e) {
+function ps(e) {
 	this.exit(e);
 }
-function ls() {
+function ms() {
 	return "[";
 }
-function us(e, t, n, r) {
+function hs(e, t, n, r) {
 	let i = n.createTracker(r), a = i.move("[^"), o = n.enter("footnoteReference"), s = n.enter("reference");
 	return a += i.move(n.safe(n.associationId(e), {
 		after: "]",
 		before: a
 	})), s(), o(), a += i.move("]"), a;
 }
-function ds() {
+function gs() {
 	return {
 		enter: {
-			gfmFootnoteCallString: ts,
-			gfmFootnoteCall: ns,
-			gfmFootnoteDefinitionLabelString: rs,
-			gfmFootnoteDefinition: is
+			gfmFootnoteCallString: os,
+			gfmFootnoteCall: ss,
+			gfmFootnoteDefinitionLabelString: cs,
+			gfmFootnoteDefinition: ls
 		},
 		exit: {
-			gfmFootnoteCallString: as,
-			gfmFootnoteCall: os,
-			gfmFootnoteDefinitionLabelString: ss,
-			gfmFootnoteDefinition: cs
+			gfmFootnoteCallString: us,
+			gfmFootnoteCall: ds,
+			gfmFootnoteDefinitionLabelString: fs,
+			gfmFootnoteDefinition: ps
 		}
 	};
 }
-function fs(e) {
+function _s(e) {
 	let t = !1;
 	return e && e.firstLineBlank && (t = !0), {
 		handlers: {
 			footnoteDefinition: n,
-			footnoteReference: us
+			footnoteReference: hs
 		},
 		unsafe: [{
 			character: "[",
@@ -6651,18 +6676,18 @@ function fs(e) {
 		return o += a.move(r.safe(r.associationId(e), {
 			before: o,
 			after: "]"
-		})), c(), o += a.move("]:"), e.children && e.children.length > 0 && (a.shift(4), o += a.move((t ? "\n" : " ") + r.indentLines(r.containerFlow(e, a.current()), t ? ms : ps))), s(), o;
+		})), c(), o += a.move("]:"), e.children && e.children.length > 0 && (a.shift(4), o += a.move((t ? "\n" : " ") + r.indentLines(r.containerFlow(e, a.current()), t ? ys : vs))), s(), o;
 	}
 }
-function ps(e, t, n) {
-	return t === 0 ? e : ms(e, t, n);
+function vs(e, t, n) {
+	return t === 0 ? e : ys(e, t, n);
 }
-function ms(e, t, n) {
+function ys(e, t, n) {
 	return (n ? "" : "    ") + e;
 }
 //#endregion
 //#region node_modules/mdast-util-gfm-strikethrough/lib/index.js
-var hs = [
+var bs = [
 	"autolink",
 	"destinationLiteral",
 	"destinationRaw",
@@ -6670,34 +6695,34 @@ var hs = [
 	"titleQuote",
 	"titleApostrophe"
 ];
-bs.peek = xs;
-function gs() {
+Ts.peek = Es;
+function xs() {
 	return {
 		canContainEols: ["delete"],
-		enter: { strikethrough: vs },
-		exit: { strikethrough: ys }
+		enter: { strikethrough: Cs },
+		exit: { strikethrough: ws }
 	};
 }
-function _s() {
+function Ss() {
 	return {
 		unsafe: [{
 			character: "~",
 			inConstruct: "phrasing",
-			notInConstruct: hs
+			notInConstruct: bs
 		}],
-		handlers: { delete: bs }
+		handlers: { delete: Ts }
 	};
 }
-function vs(e) {
+function Cs(e) {
 	this.enter({
 		type: "delete",
 		children: []
 	}, e);
 }
-function ys(e) {
+function ws(e) {
 	this.exit(e);
 }
-function bs(e, t, n, r) {
+function Ts(e, t, n, r) {
 	let i = n.createTracker(r), a = n.enter("strikethrough"), o = i.move("~~");
 	return o += n.containerPhrasing(e, {
 		...i.current(),
@@ -6705,20 +6730,20 @@ function bs(e, t, n, r) {
 		after: "~"
 	}), o += i.move("~~"), a(), o;
 }
-function xs() {
+function Es() {
 	return "~";
 }
 //#endregion
 //#region node_modules/markdown-table/index.js
-function Ss(e) {
+function Ds(e) {
 	return e.length;
 }
-function Cs(e, t) {
-	let n = t || {}, r = (n.align || []).concat(), i = n.stringLength || Ss, a = [], o = [], s = [], c = [], l = 0, u = -1;
+function Os(e, t) {
+	let n = t || {}, r = (n.align || []).concat(), i = n.stringLength || Ds, a = [], o = [], s = [], c = [], l = 0, u = -1;
 	for (; ++u < e.length;) {
 		let t = [], r = [], a = -1;
 		for (e[u].length > l && (l = e[u].length); ++a < e[u].length;) {
-			let o = ws(e[u][a]);
+			let o = ks(e[u][a]);
 			if (n.alignDelimiters !== !1) {
 				let e = i(o);
 				r[a] = e, (c[a] === void 0 || e > c[a]) && (c[a] = e);
@@ -6728,9 +6753,9 @@ function Cs(e, t) {
 		o[u] = t, s[u] = r;
 	}
 	let d = -1;
-	if (typeof r == "object" && "length" in r) for (; ++d < l;) a[d] = Ts(r[d]);
+	if (typeof r == "object" && "length" in r) for (; ++d < l;) a[d] = As(r[d]);
 	else {
-		let e = Ts(r);
+		let e = As(r);
 		for (; ++d < l;) a[d] = e;
 	}
 	d = -1;
@@ -6759,30 +6784,30 @@ function Cs(e, t) {
 	}
 	return m.join("\n");
 }
-function ws(e) {
+function ks(e) {
 	return e == null ? "" : String(e);
 }
-function Ts(e) {
+function As(e) {
 	let t = typeof e == "string" ? e.codePointAt(0) : 0;
 	return t === 67 || t === 99 ? 99 : t === 76 || t === 108 ? 108 : t === 82 || t === 114 ? 114 : 0;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/blockquote.js
-function Es(e, t, n, r) {
+function js(e, t, n, r) {
 	let i = n.enter("blockquote"), a = n.createTracker(r);
 	a.move("> "), a.shift(2);
-	let o = n.indentLines(n.containerFlow(e, a.current()), Ds);
+	let o = n.indentLines(n.containerFlow(e, a.current()), Ms);
 	return i(), o;
 }
-function Ds(e, t, n) {
+function Ms(e, t, n) {
 	return ">" + (n ? "" : " ") + e;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/pattern-in-scope.js
-function Os(e, t) {
-	return ks(e, t.inConstruct, !0) && !ks(e, t.notInConstruct, !1);
+function Ns(e, t) {
+	return Ps(e, t.inConstruct, !0) && !Ps(e, t.notInConstruct, !1);
 }
-function ks(e, t, n) {
+function Ps(e, t, n) {
 	if (typeof t == "string" && (t = [t]), !t || t.length === 0) return n;
 	let r = -1;
 	for (; ++r < t.length;) if (e.includes(t[r])) return !0;
@@ -6790,14 +6815,14 @@ function ks(e, t, n) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/break.js
-function As(e, t, n, r) {
+function Fs(e, t, n, r) {
 	let i = -1;
-	for (; ++i < n.unsafe.length;) if (n.unsafe[i].character === "\n" && Os(n.stack, n.unsafe[i])) return /[ \t]/.test(r.before) ? "" : " ";
+	for (; ++i < n.unsafe.length;) if (n.unsafe[i].character === "\n" && Ns(n.stack, n.unsafe[i])) return /[ \t]/.test(r.before) ? "" : " ";
 	return "\\\n";
 }
 //#endregion
 //#region node_modules/longest-streak/index.js
-function js(e, t) {
+function Is(e, t) {
 	let n = String(e), r = n.indexOf(t), i = r, a = 0, o = 0;
 	if (typeof t != "string") throw TypeError("Expected substring");
 	for (; r !== -1;) r === i ? ++a > o && (o = a) : a = 1, i = r + t.length, r = n.indexOf(t, i);
@@ -6805,25 +6830,25 @@ function js(e, t) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/format-code-as-indented.js
-function Ms(e, t) {
+function Ls(e, t) {
 	return !!(t.options.fences === !1 && e.value && !e.lang && /[^ \r\n]/.test(e.value) && !/^[\t ]*(?:[\r\n]|$)|(?:^|[\r\n])[\t ]*$/.test(e.value));
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-fence.js
-function Ns(e) {
+function Rs(e) {
 	let t = e.options.fence || "`";
 	if (t !== "`" && t !== "~") throw Error("Cannot serialize code with `" + t + "` for `options.fence`, expected `` ` `` or `~`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/code.js
-function Ps(e, t, n, r) {
-	let i = Ns(n), a = e.value || "", o = i === "`" ? "GraveAccent" : "Tilde";
-	if (Ms(e, n)) {
-		let e = n.enter("codeIndented"), t = n.indentLines(a, Fs);
+function zs(e, t, n, r) {
+	let i = Rs(n), a = e.value || "", o = i === "`" ? "GraveAccent" : "Tilde";
+	if (Ls(e, n)) {
+		let e = n.enter("codeIndented"), t = n.indentLines(a, Bs);
 		return e(), t;
 	}
-	let s = n.createTracker(r), c = i.repeat(Math.max(js(a, i) + 1, 3)), l = n.enter("codeFenced"), u = s.move(c);
+	let s = n.createTracker(r), c = i.repeat(Math.max(Is(a, i) + 1, 3)), l = n.enter("codeFenced"), u = s.move(c);
 	if (e.lang) {
 		let t = n.enter(`codeFencedLang${o}`);
 		u += s.move(n.safe(e.lang, {
@@ -6844,20 +6869,20 @@ function Ps(e, t, n, r) {
 	}
 	return u += s.move("\n"), a && (u += s.move(a + "\n")), u += s.move(c), l(), u;
 }
-function Fs(e, t, n) {
+function Bs(e, t, n) {
 	return (n ? "" : "    ") + e;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-quote.js
-function Is(e) {
+function Vs(e) {
 	let t = e.options.quote || "\"";
 	if (t !== "\"" && t !== "'") throw Error("Cannot serialize title with `" + t + "` for `options.quote`, expected `\"`, or `'`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/definition.js
-function Ls(e, t, n, r) {
-	let i = Is(n), a = i === "\"" ? "Quote" : "Apostrophe", o = n.enter("definition"), s = n.enter("label"), c = n.createTracker(r), l = c.move("[");
+function Hs(e, t, n, r) {
+	let i = Vs(n), a = i === "\"" ? "Quote" : "Apostrophe", o = n.enter("definition"), s = n.enter("label"), c = n.createTracker(r), l = c.move("[");
 	return l += c.move(n.safe(n.associationId(e), {
 		before: l,
 		after: "]",
@@ -6878,20 +6903,20 @@ function Ls(e, t, n, r) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-emphasis.js
-function Rs(e) {
+function Us(e) {
 	let t = e.options.emphasis || "*";
 	if (t !== "*" && t !== "_") throw Error("Cannot serialize emphasis with `" + t + "` for `options.emphasis`, expected `*`, or `_`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/encode-character-reference.js
-function zs(e) {
+function Ws(e) {
 	return "&#x" + e.toString(16).toUpperCase() + ";";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/encode-info.js
-function Bs(e, t, n) {
-	let r = sn(e), i = sn(t);
+function Gs(e, t, n) {
+	let r = fn(e), i = fn(t);
 	return r === void 0 ? i === void 0 ? n === "_" ? {
 		inside: !0,
 		outside: !0
@@ -6926,38 +6951,38 @@ function Bs(e, t, n) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/emphasis.js
-Vs.peek = Hs;
-function Vs(e, t, n, r) {
-	let i = Rs(n), a = n.enter("emphasis"), o = n.createTracker(r), s = o.move(i), c = o.move(n.containerPhrasing(e, {
+Ks.peek = qs;
+function Ks(e, t, n, r) {
+	let i = Us(n), a = n.enter("emphasis"), o = n.createTracker(r), s = o.move(i), c = o.move(n.containerPhrasing(e, {
 		after: i,
 		before: s,
 		...o.current()
-	})), l = c.charCodeAt(0), u = Bs(r.before.charCodeAt(r.before.length - 1), l, i);
-	u.inside && (c = zs(l) + c.slice(1));
-	let d = c.charCodeAt(c.length - 1), f = Bs(r.after.charCodeAt(0), d, i);
-	f.inside && (c = c.slice(0, -1) + zs(d));
+	})), l = c.charCodeAt(0), u = Gs(r.before.charCodeAt(r.before.length - 1), l, i);
+	u.inside && (c = Ws(l) + c.slice(1));
+	let d = c.charCodeAt(c.length - 1), f = Gs(r.after.charCodeAt(0), d, i);
+	f.inside && (c = c.slice(0, -1) + Ws(d));
 	let p = o.move(i);
 	return a(), n.attentionEncodeSurroundingInfo = {
 		after: f.outside,
 		before: u.outside
 	}, s + c + p;
 }
-function Hs(e, t, n) {
+function qs(e, t, n) {
 	return n.options.emphasis || "*";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/format-heading-as-setext.js
-function Us(e, t) {
+function Js(e, t) {
 	let n = !1;
-	return Aa(e, function(e) {
+	return Fa(e, function(e) {
 		if ("value" in e && /\r?\n|\r/.test(e.value) || e.type === "break") return n = !0, !1;
-	}), !!((!e.depth || e.depth < 3) && Pt(e) && (t.options.setext || n));
+	}), !!((!e.depth || e.depth < 3) && Bt(e) && (t.options.setext || n));
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/heading.js
-function Ws(e, t, n, r) {
+function Ys(e, t, n, r) {
 	let i = Math.max(Math.min(6, e.depth || 1), 1), a = n.createTracker(r);
-	if (Us(e, n)) {
+	if (Js(e, n)) {
 		let t = n.enter("headingSetext"), r = n.enter("phrasing"), o = n.containerPhrasing(e, {
 			...a.current(),
 			before: "\n",
@@ -6972,22 +6997,22 @@ function Ws(e, t, n, r) {
 		after: "\n",
 		...a.current()
 	});
-	return /^[\t ]/.test(l) && (l = zs(l.charCodeAt(0)) + l.slice(1)), l = l ? o + " " + l : o, n.options.closeAtx && (l += " " + o), c(), s(), l;
+	return /^[\t ]/.test(l) && (l = Ws(l.charCodeAt(0)) + l.slice(1)), l = l ? o + " " + l : o, n.options.closeAtx && (l += " " + o), c(), s(), l;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/html.js
-Gs.peek = Ks;
-function Gs(e) {
+Xs.peek = Zs;
+function Xs(e) {
 	return e.value || "";
 }
-function Ks() {
+function Zs() {
 	return "<";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/image.js
-qs.peek = Js;
-function qs(e, t, n, r) {
-	let i = Is(n), a = i === "\"" ? "Quote" : "Apostrophe", o = n.enter("image"), s = n.enter("label"), c = n.createTracker(r), l = c.move("![");
+Qs.peek = $s;
+function Qs(e, t, n, r) {
+	let i = Vs(n), a = i === "\"" ? "Quote" : "Apostrophe", o = n.enter("image"), s = n.enter("label"), c = n.createTracker(r), l = c.move("![");
 	return l += c.move(n.safe(e.alt, {
 		before: l,
 		after: "]",
@@ -7006,13 +7031,13 @@ function qs(e, t, n, r) {
 		...c.current()
 	})), l += c.move(i), s()), l += c.move(")"), o(), l;
 }
-function Js() {
+function $s() {
 	return "!";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/image-reference.js
-Ys.peek = Xs;
-function Ys(e, t, n, r) {
+ec.peek = tc;
+function ec(e, t, n, r) {
 	let i = e.referenceType, a = n.enter("imageReference"), o = n.enter("label"), s = n.createTracker(r), c = s.move("!["), l = n.safe(e.alt, {
 		before: c,
 		after: "]",
@@ -7028,13 +7053,13 @@ function Ys(e, t, n, r) {
 	});
 	return o(), n.stack = u, a(), i === "full" || !l || l !== d ? c += s.move(d + "]") : i === "shortcut" ? c = c.slice(0, -1) : c += s.move("]"), c;
 }
-function Xs() {
+function tc() {
 	return "!";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/inline-code.js
-Zs.peek = Qs;
-function Zs(e, t, n) {
+nc.peek = rc;
+function nc(e, t, n) {
 	let r = e.value || "", i = "`", a = -1;
 	for (; RegExp("(^|[^`])" + i + "([^`]|$)").test(r);) i += "`";
 	for (/[^ \r\n]/.test(r) && (/^[ \r\n]/.test(r) && /[ \r\n]$/.test(r) || /^`|`$/.test(r)) && (r = " " + r + " "); ++a < n.unsafe.length;) {
@@ -7046,21 +7071,21 @@ function Zs(e, t, n) {
 	}
 	return i + r + i;
 }
-function Qs() {
+function rc() {
 	return "`";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/format-link-as-autolink.js
-function $s(e, t) {
-	let n = Pt(e);
+function ic(e, t) {
+	let n = Bt(e);
 	return !!(!t.options.resourceLink && e.url && !e.title && e.children && e.children.length === 1 && e.children[0].type === "text" && (n === e.url || "mailto:" + n === e.url) && /^[a-z][a-z+.-]+:/i.test(e.url) && !/[\0- <>\u007F]/.test(e.url));
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/link.js
-ec.peek = tc;
-function ec(e, t, n, r) {
-	let i = Is(n), a = i === "\"" ? "Quote" : "Apostrophe", o = n.createTracker(r), s, c;
-	if ($s(e, n)) {
+ac.peek = oc;
+function ac(e, t, n, r) {
+	let i = Vs(n), a = i === "\"" ? "Quote" : "Apostrophe", o = n.createTracker(r), s, c;
+	if (ic(e, n)) {
 		let t = n.stack;
 		n.stack = [], s = n.enter("autolink");
 		let r = o.move("<");
@@ -7090,13 +7115,13 @@ function ec(e, t, n, r) {
 		...o.current()
 	})), l += o.move(i), c()), l += o.move(")"), s(), l;
 }
-function tc(e, t, n) {
-	return $s(e, n) ? "<" : "[";
+function oc(e, t, n) {
+	return ic(e, n) ? "<" : "[";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/link-reference.js
-nc.peek = rc;
-function nc(e, t, n, r) {
+sc.peek = cc;
+function sc(e, t, n, r) {
 	let i = e.referenceType, a = n.enter("linkReference"), o = n.enter("label"), s = n.createTracker(r), c = s.move("["), l = n.containerPhrasing(e, {
 		before: c,
 		after: "]",
@@ -7112,20 +7137,20 @@ function nc(e, t, n, r) {
 	});
 	return o(), n.stack = u, a(), i === "full" || !l || l !== d ? c += s.move(d + "]") : i === "shortcut" ? c = c.slice(0, -1) : c += s.move("]"), c;
 }
-function rc() {
+function cc() {
 	return "[";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-bullet.js
-function ic(e) {
+function lc(e) {
 	let t = e.options.bullet || "*";
 	if (t !== "*" && t !== "+" && t !== "-") throw Error("Cannot serialize items with `" + t + "` for `options.bullet`, expected `*`, `+`, or `-`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-bullet-other.js
-function ac(e) {
-	let t = ic(e), n = e.options.bulletOther;
+function uc(e) {
+	let t = lc(e), n = e.options.bulletOther;
 	if (!n) return t === "*" ? "-" : "*";
 	if (n !== "*" && n !== "+" && n !== "-") throw Error("Cannot serialize items with `" + n + "` for `options.bulletOther`, expected `*`, `+`, or `-`");
 	if (n === t) throw Error("Expected `bullet` (`" + t + "`) and `bulletOther` (`" + n + "`) to be different");
@@ -7133,25 +7158,25 @@ function ac(e) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-bullet-ordered.js
-function oc(e) {
+function dc(e) {
 	let t = e.options.bulletOrdered || ".";
 	if (t !== "." && t !== ")") throw Error("Cannot serialize items with `" + t + "` for `options.bulletOrdered`, expected `.` or `)`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-rule.js
-function sc(e) {
+function fc(e) {
 	let t = e.options.rule || "*";
 	if (t !== "*" && t !== "-" && t !== "_") throw Error("Cannot serialize rules with `" + t + "` for `options.rule`, expected `*`, `-`, or `_`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/list.js
-function cc(e, t, n, r) {
-	let i = n.enter("list"), a = n.bulletCurrent, o = e.ordered ? oc(n) : ic(n), s = e.ordered ? o === "." ? ")" : "." : ac(n), c = t && n.bulletLastUsed ? o === n.bulletLastUsed : !1;
+function pc(e, t, n, r) {
+	let i = n.enter("list"), a = n.bulletCurrent, o = e.ordered ? dc(n) : lc(n), s = e.ordered ? o === "." ? ")" : "." : uc(n), c = t && n.bulletLastUsed ? o === n.bulletLastUsed : !1;
 	if (!e.ordered) {
 		let t = e.children ? e.children[0] : void 0;
-		if ((o === "*" || o === "-") && t && (!t.children || !t.children[0]) && n.stack[n.stack.length - 1] === "list" && n.stack[n.stack.length - 2] === "listItem" && n.stack[n.stack.length - 3] === "list" && n.stack[n.stack.length - 4] === "listItem" && n.indexStack[n.indexStack.length - 1] === 0 && n.indexStack[n.indexStack.length - 2] === 0 && n.indexStack[n.indexStack.length - 3] === 0 && (c = !0), sc(n) === o && t) {
+		if ((o === "*" || o === "-") && t && (!t.children || !t.children[0]) && n.stack[n.stack.length - 1] === "list" && n.stack[n.stack.length - 2] === "listItem" && n.stack[n.stack.length - 3] === "list" && n.stack[n.stack.length - 4] === "listItem" && n.indexStack[n.indexStack.length - 1] === 0 && n.indexStack[n.indexStack.length - 2] === 0 && n.indexStack[n.indexStack.length - 3] === 0 && (c = !0), fc(n) === o && t) {
 			let t = -1;
 			for (; ++t < e.children.length;) {
 				let n = e.children[t];
@@ -7168,15 +7193,15 @@ function cc(e, t, n, r) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-list-item-indent.js
-function lc(e) {
+function mc(e) {
 	let t = e.options.listItemIndent || "one";
 	if (t !== "tab" && t !== "one" && t !== "mixed") throw Error("Cannot serialize items with `" + t + "` for `options.listItemIndent`, expected `tab`, `one`, or `mixed`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/list-item.js
-function uc(e, t, n, r) {
-	let i = lc(n), a = n.bulletCurrent || ic(n);
+function hc(e, t, n, r) {
+	let i = mc(n), a = n.bulletCurrent || lc(n);
 	t && t.type === "list" && t.ordered && (a = (typeof t.start == "number" && t.start > -1 ? t.start : 1) + (n.options.incrementListMarker === !1 ? 0 : t.children.indexOf(e)) + a);
 	let o = a.length + 1;
 	(i === "tab" || i === "mixed" && (t && t.type === "list" && t.spread || e.spread)) && (o = Math.ceil(o / 4) * 4);
@@ -7190,13 +7215,13 @@ function uc(e, t, n, r) {
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/paragraph.js
-function dc(e, t, n, r) {
+function gc(e, t, n, r) {
 	let i = n.enter("paragraph"), a = n.enter("phrasing"), o = n.containerPhrasing(e, r);
 	return a(), i(), o;
 }
 //#endregion
 //#region node_modules/mdast-util-phrasing/lib/index.js
-var fc = ya([
+var _c = wa([
 	"break",
 	"delete",
 	"emphasis",
@@ -7216,101 +7241,101 @@ var fc = ya([
 ]);
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/root.js
-function pc(e, t, n, r) {
+function vc(e, t, n, r) {
 	return (e.children.some(function(e) {
-		return fc(e);
+		return _c(e);
 	}) ? n.containerPhrasing : n.containerFlow).call(n, e, r);
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-strong.js
-function mc(e) {
+function yc(e) {
 	let t = e.options.strong || "*";
 	if (t !== "*" && t !== "_") throw Error("Cannot serialize strong with `" + t + "` for `options.strong`, expected `*`, or `_`");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/strong.js
-hc.peek = gc;
-function hc(e, t, n, r) {
-	let i = mc(n), a = n.enter("strong"), o = n.createTracker(r), s = o.move(i + i), c = o.move(n.containerPhrasing(e, {
+bc.peek = xc;
+function bc(e, t, n, r) {
+	let i = yc(n), a = n.enter("strong"), o = n.createTracker(r), s = o.move(i + i), c = o.move(n.containerPhrasing(e, {
 		after: i,
 		before: s,
 		...o.current()
-	})), l = c.charCodeAt(0), u = Bs(r.before.charCodeAt(r.before.length - 1), l, i);
-	u.inside && (c = zs(l) + c.slice(1));
-	let d = c.charCodeAt(c.length - 1), f = Bs(r.after.charCodeAt(0), d, i);
-	f.inside && (c = c.slice(0, -1) + zs(d));
+	})), l = c.charCodeAt(0), u = Gs(r.before.charCodeAt(r.before.length - 1), l, i);
+	u.inside && (c = Ws(l) + c.slice(1));
+	let d = c.charCodeAt(c.length - 1), f = Gs(r.after.charCodeAt(0), d, i);
+	f.inside && (c = c.slice(0, -1) + Ws(d));
 	let p = o.move(i + i);
 	return a(), n.attentionEncodeSurroundingInfo = {
 		after: f.outside,
 		before: u.outside
 	}, s + c + p;
 }
-function gc(e, t, n) {
+function xc(e, t, n) {
 	return n.options.strong || "*";
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/text.js
-function _c(e, t, n, r) {
+function Sc(e, t, n, r) {
 	return n.safe(e.value, r);
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/util/check-rule-repetition.js
-function vc(e) {
+function Cc(e) {
 	let t = e.options.ruleRepetition || 3;
 	if (t < 3) throw Error("Cannot serialize rules with repetition `" + t + "` for `options.ruleRepetition`, expected `3` or more");
 	return t;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/thematic-break.js
-function yc(e, t, n) {
-	let r = (sc(n) + (n.options.ruleSpaces ? " " : "")).repeat(vc(n));
+function wc(e, t, n) {
+	let r = (fc(n) + (n.options.ruleSpaces ? " " : "")).repeat(Cc(n));
 	return n.options.ruleSpaces ? r.slice(0, -1) : r;
 }
 //#endregion
 //#region node_modules/mdast-util-to-markdown/lib/handle/index.js
-var bc = {
-	blockquote: Es,
-	break: As,
-	code: Ps,
-	definition: Ls,
-	emphasis: Vs,
-	hardBreak: As,
-	heading: Ws,
-	html: Gs,
-	image: qs,
-	imageReference: Ys,
-	inlineCode: Zs,
-	link: ec,
-	linkReference: nc,
-	list: cc,
-	listItem: uc,
-	paragraph: dc,
-	root: pc,
-	strong: hc,
-	text: _c,
-	thematicBreak: yc
+var Tc = {
+	blockquote: js,
+	break: Fs,
+	code: zs,
+	definition: Hs,
+	emphasis: Ks,
+	hardBreak: Fs,
+	heading: Ys,
+	html: Xs,
+	image: Qs,
+	imageReference: ec,
+	inlineCode: nc,
+	link: ac,
+	linkReference: sc,
+	list: pc,
+	listItem: hc,
+	paragraph: gc,
+	root: vc,
+	strong: bc,
+	text: Sc,
+	thematicBreak: wc
 };
 //#endregion
 //#region node_modules/mdast-util-gfm-table/lib/index.js
-function xc() {
+function Ec() {
 	return {
 		enter: {
-			table: Sc,
-			tableData: Ec,
-			tableHeader: Ec,
-			tableRow: wc
+			table: Dc,
+			tableData: jc,
+			tableHeader: jc,
+			tableRow: kc
 		},
 		exit: {
-			codeText: Dc,
-			table: Cc,
-			tableData: Tc,
-			tableHeader: Tc,
-			tableRow: Tc
+			codeText: Mc,
+			table: Oc,
+			tableData: Ac,
+			tableHeader: Ac,
+			tableRow: Ac
 		}
 	};
 }
-function Sc(e) {
+function Dc(e) {
 	let t = e._align;
 	this.enter({
 		type: "table",
@@ -7320,34 +7345,34 @@ function Sc(e) {
 		children: []
 	}, e), this.data.inTable = !0;
 }
-function Cc(e) {
+function Oc(e) {
 	this.exit(e), this.data.inTable = void 0;
 }
-function wc(e) {
+function kc(e) {
 	this.enter({
 		type: "tableRow",
 		children: []
 	}, e);
 }
-function Tc(e) {
+function Ac(e) {
 	this.exit(e);
 }
-function Ec(e) {
+function jc(e) {
 	this.enter({
 		type: "tableCell",
 		children: []
 	}, e);
 }
-function Dc(e) {
+function Mc(e) {
 	let t = this.resume();
-	this.data.inTable && (t = t.replace(/\\([\\|])/g, Oc));
+	this.data.inTable && (t = t.replace(/\\([\\|])/g, Nc));
 	let n = this.stack[this.stack.length - 1];
 	n.type, n.value = t, this.exit(e);
 }
-function Oc(e, t) {
+function Nc(e, t) {
 	return t === "|" ? t : e;
 }
-function kc(e) {
+function Pc(e) {
 	let t = e || {}, n = t.tableCellPadding, r = t.tablePipeAlign, i = t.stringLength, a = n ? " " : "|";
 	return {
 		unsafe: [
@@ -7402,7 +7427,7 @@ function kc(e) {
 		return o(), i(), s;
 	}
 	function l(e, t) {
-		return Cs(e, {
+		return Os(e, {
 			align: t,
 			alignDelimiters: r,
 			padding: n,
@@ -7420,34 +7445,34 @@ function kc(e) {
 		return o(), a;
 	}
 	function f(e, t, n) {
-		let r = bc.inlineCode(e, t, n);
+		let r = Tc.inlineCode(e, t, n);
 		return n.stack.includes("tableCell") && (r = r.replace(/\|/g, "\\$&")), r;
 	}
 }
 //#endregion
 //#region node_modules/mdast-util-gfm-task-list-item/lib/index.js
-function Ac() {
+function Fc() {
 	return { exit: {
-		taskListCheckValueChecked: Mc,
-		taskListCheckValueUnchecked: Mc,
-		paragraph: Nc
+		taskListCheckValueChecked: Lc,
+		taskListCheckValueUnchecked: Lc,
+		paragraph: Rc
 	} };
 }
-function jc() {
+function Ic() {
 	return {
 		unsafe: [{
 			atBreak: !0,
 			character: "-",
 			after: "[:|-]"
 		}],
-		handlers: { listItem: Pc }
+		handlers: { listItem: zc }
 	};
 }
-function Mc(e) {
+function Lc(e) {
 	let t = this.stack[this.stack.length - 2];
 	t.type, t.checked = e.type === "taskListCheckValueChecked";
 }
-function Nc(e) {
+function Rc(e) {
 	let t = this.stack[this.stack.length - 2];
 	if (t && t.type === "listItem" && typeof t.checked == "boolean") {
 		let e = this.stack[this.stack.length - 1];
@@ -7467,10 +7492,10 @@ function Nc(e) {
 	}
 	this.exit(e);
 }
-function Pc(e, t, n, r) {
+function zc(e, t, n, r) {
 	let i = e.children[0], a = typeof e.checked == "boolean" && i && i.type === "paragraph", o = "[" + (e.checked ? "x" : " ") + "] ", s = n.createTracker(r);
 	a && s.move(o);
-	let c = bc.listItem(e, t, n, {
+	let c = Tc.listItem(e, t, n, {
 		...r,
 		...s.current()
 	});
@@ -7481,96 +7506,96 @@ function Pc(e, t, n, r) {
 }
 //#endregion
 //#region node_modules/mdast-util-gfm/lib/index.js
-function Fc() {
+function Bc() {
 	return [
-		Vo(),
-		ds(),
+		Ko(),
 		gs(),
-		xc(),
-		Ac()
+		xs(),
+		Ec(),
+		Fc()
 	];
 }
-function Ic(e) {
+function Vc(e) {
 	return { extensions: [
-		Ho(),
-		fs(e),
-		_s(),
-		kc(e),
-		jc()
+		qo(),
+		_s(e),
+		Ss(),
+		Pc(e),
+		Ic()
 	] };
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm-autolink-literal/lib/syntax.js
-var Lc = {
-	tokenize: Yc,
+var Hc = {
+	tokenize: el,
 	partial: !0
-}, Rc = {
-	tokenize: Xc,
-	partial: !0
-}, zc = {
-	tokenize: Zc,
-	partial: !0
-}, Bc = {
-	tokenize: Qc,
-	partial: !0
-}, Vc = {
-	tokenize: $c,
-	partial: !0
-}, Hc = {
-	name: "wwwAutolink",
-	tokenize: qc,
-	previous: el
 }, Uc = {
+	tokenize: tl,
+	partial: !0
+}, Wc = {
+	tokenize: nl,
+	partial: !0
+}, Gc = {
+	tokenize: rl,
+	partial: !0
+}, Kc = {
+	tokenize: il,
+	partial: !0
+}, qc = {
+	name: "wwwAutolink",
+	tokenize: Qc,
+	previous: al
+}, Jc = {
 	name: "protocolAutolink",
-	tokenize: Jc,
-	previous: tl
+	tokenize: $c,
+	previous: ol
 }, Q = {
 	name: "emailAutolink",
-	tokenize: Kc,
-	previous: nl
+	tokenize: Zc,
+	previous: sl
 }, $ = {};
-function Wc() {
+function Yc() {
 	return { text: $ };
 }
-for (var Gc = 48; Gc < 123;) $[Gc] = Q, Gc++, Gc === 58 ? Gc = 65 : Gc === 91 && (Gc = 97);
-$[43] = Q, $[45] = Q, $[46] = Q, $[95] = Q, $[72] = [Q, Uc], $[104] = [Q, Uc], $[87] = [Q, Hc], $[119] = [Q, Hc];
-function Kc(e, t, n) {
+for (var Xc = 48; Xc < 123;) $[Xc] = Q, Xc++, Xc === 58 ? Xc = 65 : Xc === 91 && (Xc = 97);
+$[43] = Q, $[45] = Q, $[46] = Q, $[95] = Q, $[72] = [Q, Jc], $[104] = [Q, Jc], $[87] = [Q, qc], $[119] = [Q, qc];
+function Zc(e, t, n) {
 	let r = this, i, a;
 	return o;
 	function o(t) {
-		return !rl(t) || !nl.call(r, r.previous) || il(r.events) ? n(t) : (e.enter("literalAutolink"), e.enter("literalAutolinkEmail"), s(t));
+		return !cl(t) || !sl.call(r, r.previous) || ll(r.events) ? n(t) : (e.enter("literalAutolink"), e.enter("literalAutolinkEmail"), s(t));
 	}
 	function s(t) {
-		return rl(t) ? (e.consume(t), s) : t === 64 ? (e.consume(t), c) : n(t);
+		return cl(t) ? (e.consume(t), s) : t === 64 ? (e.consume(t), c) : n(t);
 	}
 	function c(t) {
-		return t === 46 ? e.check(Vc, u, l)(t) : t === 45 || t === 95 || G(t) ? (a = !0, e.consume(t), c) : u(t);
+		return t === 46 ? e.check(Kc, u, l)(t) : t === 45 || t === 95 || W(t) ? (a = !0, e.consume(t), c) : u(t);
 	}
 	function l(t) {
 		return e.consume(t), i = !0, c;
 	}
 	function u(o) {
-		return a && i && W(r.previous) ? (e.exit("literalAutolinkEmail"), e.exit("literalAutolink"), t(o)) : n(o);
+		return a && i && U(r.previous) ? (e.exit("literalAutolinkEmail"), e.exit("literalAutolink"), t(o)) : n(o);
 	}
 }
-function qc(e, t, n) {
+function Qc(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
-		return t !== 87 && t !== 119 || !el.call(r, r.previous) || il(r.events) ? n(t) : (e.enter("literalAutolink"), e.enter("literalAutolinkWww"), e.check(Lc, e.attempt(Rc, e.attempt(zc, a), n), n)(t));
+		return t !== 87 && t !== 119 || !al.call(r, r.previous) || ll(r.events) ? n(t) : (e.enter("literalAutolink"), e.enter("literalAutolinkWww"), e.check(Hc, e.attempt(Uc, e.attempt(Wc, a), n), n)(t));
 	}
 	function a(n) {
 		return e.exit("literalAutolinkWww"), e.exit("literalAutolink"), t(n);
 	}
 }
-function Jc(e, t, n) {
+function $c(e, t, n) {
 	let r = this, i = "", a = !1;
 	return o;
 	function o(t) {
-		return (t === 72 || t === 104) && tl.call(r, r.previous) && !il(r.events) ? (e.enter("literalAutolink"), e.enter("literalAutolinkHttp"), i += String.fromCodePoint(t), e.consume(t), s) : n(t);
+		return (t === 72 || t === 104) && ol.call(r, r.previous) && !ll(r.events) ? (e.enter("literalAutolink"), e.enter("literalAutolinkHttp"), i += String.fromCodePoint(t), e.consume(t), s) : n(t);
 	}
 	function s(t) {
-		if (W(t) && i.length < 5) return i += String.fromCodePoint(t), e.consume(t), s;
+		if (U(t) && i.length < 5) return i += String.fromCodePoint(t), e.consume(t), s;
 		if (t === 58) {
 			let n = i.toLowerCase();
 			if (n === "http" || n === "https") return e.consume(t), c;
@@ -7581,13 +7606,13 @@ function Jc(e, t, n) {
 		return t === 47 ? (e.consume(t), a ? l : (a = !0, c)) : n(t);
 	}
 	function l(t) {
-		return t === null || Kt(t) || q(t) || Zt(t) || Xt(t) ? n(t) : e.attempt(Rc, e.attempt(zc, u), n)(t);
+		return t === null || Qt(t) || K(t) || rn(t) || nn(t) ? n(t) : e.attempt(Uc, e.attempt(Wc, u), n)(t);
 	}
 	function u(n) {
 		return e.exit("literalAutolinkHttp"), e.exit("literalAutolink"), t(n);
 	}
 }
-function Yc(e, t, n) {
+function el(e, t, n) {
 	let r = 0;
 	return i;
 	function i(t) {
@@ -7597,11 +7622,11 @@ function Yc(e, t, n) {
 		return e === null ? n(e) : t(e);
 	}
 }
-function Xc(e, t, n) {
+function tl(e, t, n) {
 	let r, i, a;
 	return o;
 	function o(t) {
-		return t === 46 || t === 95 ? e.check(Bc, c, s)(t) : t === null || q(t) || Zt(t) || t !== 45 && Xt(t) ? c(t) : (a = !0, e.consume(t), o);
+		return t === 46 || t === 95 ? e.check(Gc, c, s)(t) : t === null || K(t) || rn(t) || t !== 45 && nn(t) ? c(t) : (a = !0, e.consume(t), o);
 	}
 	function s(t) {
 		return t === 95 ? r = !0 : (i = r, r = void 0), e.consume(t), o;
@@ -7610,53 +7635,53 @@ function Xc(e, t, n) {
 		return i || r || !a ? n(e) : t(e);
 	}
 }
-function Zc(e, t) {
+function nl(e, t) {
 	let n = 0, r = 0;
 	return i;
 	function i(o) {
-		return o === 40 ? (n++, e.consume(o), i) : o === 41 && r < n ? a(o) : o === 33 || o === 34 || o === 38 || o === 39 || o === 41 || o === 42 || o === 44 || o === 46 || o === 58 || o === 59 || o === 60 || o === 63 || o === 93 || o === 95 || o === 126 ? e.check(Bc, t, a)(o) : o === null || q(o) || Zt(o) ? t(o) : (e.consume(o), i);
+		return o === 40 ? (n++, e.consume(o), i) : o === 41 && r < n ? a(o) : o === 33 || o === 34 || o === 38 || o === 39 || o === 41 || o === 42 || o === 44 || o === 46 || o === 58 || o === 59 || o === 60 || o === 63 || o === 93 || o === 95 || o === 126 ? e.check(Gc, t, a)(o) : o === null || K(o) || rn(o) ? t(o) : (e.consume(o), i);
 	}
 	function a(t) {
 		return t === 41 && r++, e.consume(t), i;
 	}
 }
-function Qc(e, t, n) {
+function rl(e, t, n) {
 	return r;
 	function r(o) {
-		return o === 33 || o === 34 || o === 39 || o === 41 || o === 42 || o === 44 || o === 46 || o === 58 || o === 59 || o === 63 || o === 95 || o === 126 ? (e.consume(o), r) : o === 38 ? (e.consume(o), a) : o === 93 ? (e.consume(o), i) : o === 60 || o === null || q(o) || Zt(o) ? t(o) : n(o);
+		return o === 33 || o === 34 || o === 39 || o === 41 || o === 42 || o === 44 || o === 46 || o === 58 || o === 59 || o === 63 || o === 95 || o === 126 ? (e.consume(o), r) : o === 38 ? (e.consume(o), a) : o === 93 ? (e.consume(o), i) : o === 60 || o === null || K(o) || rn(o) ? t(o) : n(o);
 	}
 	function i(e) {
-		return e === null || e === 40 || e === 91 || q(e) || Zt(e) ? t(e) : r(e);
+		return e === null || e === 40 || e === 91 || K(e) || rn(e) ? t(e) : r(e);
 	}
 	function a(e) {
-		return W(e) ? o(e) : n(e);
+		return U(e) ? o(e) : n(e);
 	}
 	function o(t) {
-		return t === 59 ? (e.consume(t), r) : W(t) ? (e.consume(t), o) : n(t);
+		return t === 59 ? (e.consume(t), r) : U(t) ? (e.consume(t), o) : n(t);
 	}
 }
-function $c(e, t, n) {
+function il(e, t, n) {
 	return r;
 	function r(t) {
 		return e.consume(t), i;
 	}
 	function i(e) {
-		return G(e) ? n(e) : t(e);
+		return W(e) ? n(e) : t(e);
 	}
 }
-function el(e) {
-	return e === null || e === 40 || e === 42 || e === 95 || e === 91 || e === 93 || e === 126 || q(e);
+function al(e) {
+	return e === null || e === 40 || e === 42 || e === 95 || e === 91 || e === 93 || e === 126 || K(e);
 }
-function tl(e) {
-	return !W(e);
+function ol(e) {
+	return !U(e);
 }
-function nl(e) {
-	return !(e === 47 || rl(e));
+function sl(e) {
+	return !(e === 47 || cl(e));
 }
-function rl(e) {
-	return e === 43 || e === 45 || e === 46 || e === 95 || G(e);
+function cl(e) {
+	return e === 43 || e === 45 || e === 46 || e === 95 || W(e);
 }
-function il(e) {
+function ll(e) {
 	let t = e.length, n = !1;
 	for (; t--;) {
 		let r = e[t][1];
@@ -7673,33 +7698,33 @@ function il(e) {
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm-footnote/lib/syntax.js
-var al = {
-	tokenize: pl,
+var ul = {
+	tokenize: vl,
 	partial: !0
 };
-function ol() {
+function dl() {
 	return {
 		document: { 91: {
 			name: "gfmFootnoteDefinition",
-			tokenize: ul,
-			continuation: { tokenize: dl },
-			exit: fl
+			tokenize: hl,
+			continuation: { tokenize: gl },
+			exit: _l
 		} },
 		text: {
 			91: {
 				name: "gfmFootnoteCall",
-				tokenize: ll
+				tokenize: ml
 			},
 			93: {
 				name: "gfmPotentialFootnoteCall",
 				add: "after",
-				tokenize: sl,
-				resolveTo: cl
+				tokenize: fl,
+				resolveTo: pl
 			}
 		}
 	};
 }
-function sl(e, t, n) {
+function fl(e, t, n) {
 	let r = this, i = r.events.length, a = r.parser.gfmFootnotes || (r.parser.gfmFootnotes = []), o;
 	for (; i--;) {
 		let e = r.events[i][1];
@@ -7712,14 +7737,14 @@ function sl(e, t, n) {
 	return s;
 	function s(i) {
 		if (!o || !o._balanced) return n(i);
-		let s = U(r.sliceSerialize({
+		let s = H(r.sliceSerialize({
 			start: o.end,
 			end: r.now()
 		}));
 		return s.codePointAt(0) !== 94 || !a.includes(s.slice(1)) ? n(i) : (e.enter("gfmFootnoteCallLabelMarker"), e.consume(i), e.exit("gfmFootnoteCallLabelMarker"), t(i));
 	}
 }
-function cl(e, t) {
+function pl(e, t) {
 	let n = e.length;
 	for (; n--;) if (e[n][1].type === "labelImage" && e[n][0] === "enter") {
 		e[n][1];
@@ -7795,7 +7820,7 @@ function cl(e, t) {
 	];
 	return e.splice(n, e.length - n + 1, ...s), e;
 }
-function ll(e, t, n) {
+function ml(e, t, n) {
 	let r = this, i = r.parser.gfmFootnotes || (r.parser.gfmFootnotes = []), a = 0, o;
 	return s;
 	function s(t) {
@@ -7805,19 +7830,19 @@ function ll(e, t, n) {
 		return t === 94 ? (e.enter("gfmFootnoteCallMarker"), e.consume(t), e.exit("gfmFootnoteCallMarker"), e.enter("gfmFootnoteCallString"), e.enter("chunkString").contentType = "string", l) : n(t);
 	}
 	function l(s) {
-		if (a > 999 || s === 93 && !o || s === null || s === 91 || q(s)) return n(s);
+		if (a > 999 || s === 93 && !o || s === null || s === 91 || K(s)) return n(s);
 		if (s === 93) {
 			e.exit("chunkString");
 			let a = e.exit("gfmFootnoteCallString");
-			return i.includes(U(r.sliceSerialize(a))) ? (e.enter("gfmFootnoteCallLabelMarker"), e.consume(s), e.exit("gfmFootnoteCallLabelMarker"), e.exit("gfmFootnoteCall"), t) : n(s);
+			return i.includes(H(r.sliceSerialize(a))) ? (e.enter("gfmFootnoteCallLabelMarker"), e.consume(s), e.exit("gfmFootnoteCallLabelMarker"), e.exit("gfmFootnoteCall"), t) : n(s);
 		}
-		return q(s) || (o = !0), a++, e.consume(s), s === 92 ? u : l;
+		return K(s) || (o = !0), a++, e.consume(s), s === 92 ? u : l;
 	}
 	function u(t) {
 		return t === 91 || t === 92 || t === 93 ? (e.consume(t), a++, l) : l(t);
 	}
 }
-function ul(e, t, n) {
+function hl(e, t, n) {
 	let r = this, i = r.parser.gfmFootnotes || (r.parser.gfmFootnotes = []), a, o = 0, s;
 	return c;
 	function c(t) {
@@ -7827,13 +7852,13 @@ function ul(e, t, n) {
 		return t === 94 ? (e.enter("gfmFootnoteDefinitionMarker"), e.consume(t), e.exit("gfmFootnoteDefinitionMarker"), e.enter("gfmFootnoteDefinitionLabelString"), e.enter("chunkString").contentType = "string", u) : n(t);
 	}
 	function u(t) {
-		if (o > 999 || t === 93 && !s || t === null || t === 91 || q(t)) return n(t);
+		if (o > 999 || t === 93 && !s || t === null || t === 91 || K(t)) return n(t);
 		if (t === 93) {
 			e.exit("chunkString");
 			let n = e.exit("gfmFootnoteDefinitionLabelString");
-			return a = U(r.sliceSerialize(n)), e.enter("gfmFootnoteDefinitionLabelMarker"), e.consume(t), e.exit("gfmFootnoteDefinitionLabelMarker"), e.exit("gfmFootnoteDefinitionLabel"), f;
+			return a = H(r.sliceSerialize(n)), e.enter("gfmFootnoteDefinitionLabelMarker"), e.consume(t), e.exit("gfmFootnoteDefinitionLabelMarker"), e.exit("gfmFootnoteDefinitionLabel"), f;
 		}
-		return q(t) || (s = !0), o++, e.consume(t), t === 92 ? d : u;
+		return K(t) || (s = !0), o++, e.consume(t), t === 92 ? d : u;
 	}
 	function d(t) {
 		return t === 91 || t === 92 || t === 93 ? (e.consume(t), o++, u) : u(t);
@@ -7845,13 +7870,13 @@ function ul(e, t, n) {
 		return t(e);
 	}
 }
-function dl(e, t, n) {
-	return e.check(hn, t, e.attempt(al, t, n));
+function gl(e, t, n) {
+	return e.check(bn, t, e.attempt(ul, t, n));
 }
-function fl(e) {
+function _l(e) {
 	e.exit("gfmFootnoteDefinition");
 }
-function pl(e, t, n) {
+function vl(e, t, n) {
 	let r = this;
 	return Y(e, i, "gfmFootnoteDefinitionIndent", 5);
 	function i(e) {
@@ -7861,7 +7886,7 @@ function pl(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm-strikethrough/lib/syntax.js
-function ml(e) {
+function yl(e) {
 	let t = (e || {}).singleTilde, n = {
 		name: "strikethrough",
 		tokenize: i,
@@ -7908,7 +7933,7 @@ function ml(e) {
 						t
 					]
 				], s = t.parser.constructs.insideSpan.null;
-				s && V(o, o.length, 0, cn(s, e.slice(r + 1, n), t)), V(o, o.length, 0, [
+				s && B(o, o.length, 0, pn(s, e.slice(r + 1, n), t)), B(o, o.length, 0, [
 					[
 						"exit",
 						a,
@@ -7929,7 +7954,7 @@ function ml(e) {
 						i,
 						t
 					]
-				]), V(e, r - 1, n - r + 3, o), n = r + o.length - 2;
+				]), B(e, r - 1, n - r + 3, o), n = r + o.length - 2;
 				break;
 			}
 		}
@@ -7943,22 +7968,22 @@ function ml(e) {
 			return i === 126 && a[a.length - 1][1].type !== "characterEscape" ? r(t) : (e.enter("strikethroughSequenceTemporary"), c(t));
 		}
 		function c(a) {
-			let s = sn(i);
+			let s = fn(i);
 			if (a === 126) return o > 1 ? r(a) : (e.consume(a), o++, c);
 			if (o < 2 && !t) return r(a);
-			let l = e.exit("strikethroughSequenceTemporary"), u = sn(a);
+			let l = e.exit("strikethroughSequenceTemporary"), u = fn(a);
 			return l._open = !u || u === 2 && !!s, l._close = !s || s === 2 && !!u, n(a);
 		}
 	}
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm-table/lib/edit-map.js
-var hl = class {
+var bl = class {
 	constructor() {
 		this.map = [];
 	}
 	add(e, t, n) {
-		gl(this, e, t, n);
+		xl(this, e, t, n);
 	}
 	consume(e) {
 		/* c8 ignore next 3 -- `resolve` is never called without tables, so without edits. */
@@ -7976,7 +8001,7 @@ var hl = class {
 		this.map.length = 0;
 	}
 };
-function gl(e, t, n, r) {
+function xl(e, t, n, r) {
 	let i = 0;
 	if (n !== 0 || r.length !== 0) {
 		for (; i < e.map.length;) {
@@ -7995,7 +8020,7 @@ function gl(e, t, n, r) {
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm-table/lib/infer.js
-function _l(e, t) {
+function Sl(e, t) {
 	let n = !1, r = [];
 	for (; t < e.length;) {
 		let i = e[t];
@@ -8014,14 +8039,14 @@ function _l(e, t) {
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm-table/lib/syntax.js
-function vl() {
+function Cl() {
 	return { flow: { null: {
 		name: "table",
-		tokenize: yl,
-		resolveAll: bl
+		tokenize: wl,
+		resolveAll: Tl
 	} } };
 }
-function yl(e, t, n) {
+function wl(e, t, n) {
 	let r = this, i = 0, a = 0, o;
 	return s;
 	function s(e) {
@@ -8041,25 +8066,25 @@ function yl(e, t, n) {
 		return e === 124 ? u(e) : (o = !0, a += 1, u(e));
 	}
 	function u(t) {
-		return t === null ? n(t) : K(t) ? a > 1 ? (a = 0, r.interrupt = !0, e.exit("tableRow"), e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), p) : n(t) : J(t) ? Y(e, u, "whitespace")(t) : (a += 1, o && (o = !1, i += 1), t === 124 ? (e.enter("tableCellDivider"), e.consume(t), e.exit("tableCellDivider"), o = !0, u) : (e.enter("data"), d(t)));
+		return t === null ? n(t) : G(t) ? a > 1 ? (a = 0, r.interrupt = !0, e.exit("tableRow"), e.enter("lineEnding"), e.consume(t), e.exit("lineEnding"), p) : n(t) : q(t) ? Y(e, u, "whitespace")(t) : (a += 1, o && (o = !1, i += 1), t === 124 ? (e.enter("tableCellDivider"), e.consume(t), e.exit("tableCellDivider"), o = !0, u) : (e.enter("data"), d(t)));
 	}
 	function d(t) {
-		return t === null || t === 124 || q(t) ? (e.exit("data"), u(t)) : (e.consume(t), t === 92 ? f : d);
+		return t === null || t === 124 || K(t) ? (e.exit("data"), u(t)) : (e.consume(t), t === 92 ? f : d);
 	}
 	function f(t) {
 		return t === 92 || t === 124 ? (e.consume(t), d) : d(t);
 	}
 	function p(t) {
-		return r.interrupt = !1, r.parser.lazy[r.now().line] ? n(t) : (e.enter("tableDelimiterRow"), o = !1, J(t) ? Y(e, m, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : m(t));
+		return r.interrupt = !1, r.parser.lazy[r.now().line] ? n(t) : (e.enter("tableDelimiterRow"), o = !1, q(t) ? Y(e, m, "linePrefix", r.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(t) : m(t));
 	}
 	function m(t) {
 		return t === 45 || t === 58 ? g(t) : t === 124 ? (o = !0, e.enter("tableCellDivider"), e.consume(t), e.exit("tableCellDivider"), h) : x(t);
 	}
 	function h(t) {
-		return J(t) ? Y(e, g, "whitespace")(t) : g(t);
+		return q(t) ? Y(e, g, "whitespace")(t) : g(t);
 	}
 	function g(t) {
-		return t === 58 ? (a += 1, o = !0, e.enter("tableDelimiterMarker"), e.consume(t), e.exit("tableDelimiterMarker"), _) : t === 45 ? (a += 1, _(t)) : t === null || K(t) ? b(t) : x(t);
+		return t === 58 ? (a += 1, o = !0, e.enter("tableDelimiterMarker"), e.consume(t), e.exit("tableDelimiterMarker"), _) : t === 45 ? (a += 1, _(t)) : t === null || G(t) ? b(t) : x(t);
 	}
 	function _(t) {
 		return t === 45 ? (e.enter("tableDelimiterFiller"), v(t)) : x(t);
@@ -8068,10 +8093,10 @@ function yl(e, t, n) {
 		return t === 45 ? (e.consume(t), v) : t === 58 ? (o = !0, e.exit("tableDelimiterFiller"), e.enter("tableDelimiterMarker"), e.consume(t), e.exit("tableDelimiterMarker"), y) : (e.exit("tableDelimiterFiller"), y(t));
 	}
 	function y(t) {
-		return J(t) ? Y(e, b, "whitespace")(t) : b(t);
+		return q(t) ? Y(e, b, "whitespace")(t) : b(t);
 	}
 	function b(n) {
-		return n === 124 ? m(n) : n === null || K(n) ? !o || i !== a ? x(n) : (e.exit("tableDelimiterRow"), e.exit("tableHead"), t(n)) : x(n);
+		return n === 124 ? m(n) : n === null || G(n) ? !o || i !== a ? x(n) : (e.exit("tableDelimiterRow"), e.exit("tableHead"), t(n)) : x(n);
 	}
 	function x(e) {
 		return n(e);
@@ -8080,16 +8105,16 @@ function yl(e, t, n) {
 		return e.enter("tableRow"), C(t);
 	}
 	function C(n) {
-		return n === 124 ? (e.enter("tableCellDivider"), e.consume(n), e.exit("tableCellDivider"), C) : n === null || K(n) ? (e.exit("tableRow"), t(n)) : J(n) ? Y(e, C, "whitespace")(n) : (e.enter("data"), w(n));
+		return n === 124 ? (e.enter("tableCellDivider"), e.consume(n), e.exit("tableCellDivider"), C) : n === null || G(n) ? (e.exit("tableRow"), t(n)) : q(n) ? Y(e, C, "whitespace")(n) : (e.enter("data"), w(n));
 	}
 	function w(t) {
-		return t === null || t === 124 || q(t) ? (e.exit("data"), C(t)) : (e.consume(t), t === 92 ? T : w);
+		return t === null || t === 124 || K(t) ? (e.exit("data"), C(t)) : (e.consume(t), t === 92 ? T : w);
 	}
 	function T(t) {
 		return t === 92 || t === 124 ? (e.consume(t), w) : w(t);
 	}
 }
-function bl(e, t) {
+function Tl(e, t) {
 	let n = -1, r = !0, i = 0, a = [
 		0,
 		0,
@@ -8100,10 +8125,10 @@ function bl(e, t) {
 		0,
 		0,
 		0
-	], s = !1, c = 0, l, u, d, f = new hl();
+	], s = !1, c = 0, l, u, d, f = new bl();
 	for (; ++n < e.length;) {
 		let p = e[n], m = p[1];
-		p[0] === "enter" ? m.type === "tableHead" ? (s = !1, c !== 0 && (Sl(f, t, c, l, u), u = void 0, c = 0), l = {
+		p[0] === "enter" ? m.type === "tableHead" ? (s = !1, c !== 0 && (Dl(f, t, c, l, u), u = void 0, c = 0), l = {
 			type: "table",
 			start: Object.assign({}, m.start),
 			end: Object.assign({}, m.end)
@@ -8129,32 +8154,32 @@ function bl(e, t) {
 			"enter",
 			u,
 			t
-		]])), i = m.type === "tableDelimiterRow" ? 2 : u ? 3 : 1) : i && (m.type === "data" || m.type === "tableDelimiterMarker" || m.type === "tableDelimiterFiller") ? (r = !1, o[2] === 0 && (a[1] !== 0 && (o[0] = o[1], d = xl(f, t, a, i, void 0, d), a = [
+		]])), i = m.type === "tableDelimiterRow" ? 2 : u ? 3 : 1) : i && (m.type === "data" || m.type === "tableDelimiterMarker" || m.type === "tableDelimiterFiller") ? (r = !1, o[2] === 0 && (a[1] !== 0 && (o[0] = o[1], d = El(f, t, a, i, void 0, d), a = [
 			0,
 			0,
 			0,
 			0
-		]), o[2] = n)) : m.type === "tableCellDivider" && (r ? r = !1 : (a[1] !== 0 && (o[0] = o[1], d = xl(f, t, a, i, void 0, d)), a = o, o = [
+		]), o[2] = n)) : m.type === "tableCellDivider" && (r ? r = !1 : (a[1] !== 0 && (o[0] = o[1], d = El(f, t, a, i, void 0, d)), a = o, o = [
 			a[1],
 			n,
 			0,
 			0
-		])) : m.type === "tableHead" ? (s = !0, c = n) : m.type === "tableRow" || m.type === "tableDelimiterRow" ? (c = n, a[1] === 0 ? o[1] !== 0 && (d = xl(f, t, o, i, n, d)) : (o[0] = o[1], d = xl(f, t, a, i, n, d)), i = 0) : i && (m.type === "data" || m.type === "tableDelimiterMarker" || m.type === "tableDelimiterFiller") && (o[3] = n);
+		])) : m.type === "tableHead" ? (s = !0, c = n) : m.type === "tableRow" || m.type === "tableDelimiterRow" ? (c = n, a[1] === 0 ? o[1] !== 0 && (d = El(f, t, o, i, n, d)) : (o[0] = o[1], d = El(f, t, a, i, n, d)), i = 0) : i && (m.type === "data" || m.type === "tableDelimiterMarker" || m.type === "tableDelimiterFiller") && (o[3] = n);
 	}
-	for (c !== 0 && Sl(f, t, c, l, u), f.consume(t.events), n = -1; ++n < t.events.length;) {
+	for (c !== 0 && Dl(f, t, c, l, u), f.consume(t.events), n = -1; ++n < t.events.length;) {
 		let e = t.events[n];
-		e[0] === "enter" && e[1].type === "table" && (e[1]._align = _l(t.events, n));
+		e[0] === "enter" && e[1].type === "table" && (e[1]._align = Sl(t.events, n));
 	}
 	return e;
 }
-function xl(e, t, n, r, i, a) {
+function El(e, t, n, r, i, a) {
 	let o = r === 1 ? "tableHeader" : r === 2 ? "tableDelimiter" : "tableData";
-	n[0] !== 0 && (a.end = Object.assign({}, Cl(t.events, n[0])), e.add(n[0], 0, [[
+	n[0] !== 0 && (a.end = Object.assign({}, Ol(t.events, n[0])), e.add(n[0], 0, [[
 		"exit",
 		a,
 		t
 	]]));
-	let s = Cl(t.events, n[1]);
+	let s = Ol(t.events, n[1]);
 	if (a = {
 		type: o,
 		start: Object.assign({}, s),
@@ -8164,7 +8189,7 @@ function xl(e, t, n, r, i, a) {
 		a,
 		t
 	]]), n[2] !== 0) {
-		let i = Cl(t.events, n[2]), a = Cl(t.events, n[3]), o = {
+		let i = Ol(t.events, n[2]), a = Ol(t.events, n[3]), o = {
 			type: "tableContent",
 			start: Object.assign({}, i),
 			end: Object.assign({}, a)
@@ -8186,14 +8211,14 @@ function xl(e, t, n, r, i, a) {
 			t
 		]]);
 	}
-	return i !== void 0 && (a.end = Object.assign({}, Cl(t.events, i)), e.add(i, 0, [[
+	return i !== void 0 && (a.end = Object.assign({}, Ol(t.events, i)), e.add(i, 0, [[
 		"exit",
 		a,
 		t
 	]]), a = void 0), a;
 }
-function Sl(e, t, n, r, i) {
-	let a = [], o = Cl(t.events, n);
+function Dl(e, t, n, r, i) {
+	let a = [], o = Ol(t.events, n);
 	i && (i.end = Object.assign({}, o), a.push([
 		"exit",
 		i,
@@ -8204,36 +8229,36 @@ function Sl(e, t, n, r, i) {
 		t
 	]), e.add(n + 1, 0, a);
 }
-function Cl(e, t) {
+function Ol(e, t) {
 	let n = e[t], r = n[0] === "enter" ? "start" : "end";
 	return n[1][r];
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm-task-list-item/lib/syntax.js
-var wl = {
+var kl = {
 	name: "tasklistCheck",
-	tokenize: El
+	tokenize: jl
 };
-function Tl() {
-	return { text: { 91: wl } };
+function Al() {
+	return { text: { 91: kl } };
 }
-function El(e, t, n) {
+function jl(e, t, n) {
 	let r = this;
 	return i;
 	function i(t) {
 		return r.previous !== null || !r._gfmTasklistFirstContentOfListItem ? n(t) : (e.enter("taskListCheck"), e.enter("taskListCheckMarker"), e.consume(t), e.exit("taskListCheckMarker"), a);
 	}
 	function a(t) {
-		return q(t) ? (e.enter("taskListCheckValueUnchecked"), e.consume(t), e.exit("taskListCheckValueUnchecked"), o) : t === 88 || t === 120 ? (e.enter("taskListCheckValueChecked"), e.consume(t), e.exit("taskListCheckValueChecked"), o) : n(t);
+		return K(t) ? (e.enter("taskListCheckValueUnchecked"), e.consume(t), e.exit("taskListCheckValueUnchecked"), o) : t === 88 || t === 120 ? (e.enter("taskListCheckValueChecked"), e.consume(t), e.exit("taskListCheckValueChecked"), o) : n(t);
 	}
 	function o(t) {
 		return t === 93 ? (e.enter("taskListCheckMarker"), e.consume(t), e.exit("taskListCheckMarker"), e.exit("taskListCheck"), s) : n(t);
 	}
 	function s(r) {
-		return K(r) ? t(r) : J(r) ? e.check({ tokenize: Dl }, t, n)(r) : n(r);
+		return G(r) ? t(r) : q(r) ? e.check({ tokenize: Ml }, t, n)(r) : n(r);
 	}
 }
-function Dl(e, t, n) {
+function Ml(e, t, n) {
 	return Y(e, r, "whitespace");
 	function r(e) {
 		return e === null ? n(e) : t(e);
@@ -8241,43 +8266,43 @@ function Dl(e, t, n) {
 }
 //#endregion
 //#region node_modules/micromark-extension-gfm/index.js
-function Ol(e) {
-	return Vt([
-		Wc(),
-		ol(),
-		ml(e),
-		vl(),
-		Tl()
+function Nl(e) {
+	return qt([
+		Yc(),
+		dl(),
+		yl(e),
+		Cl(),
+		Al()
 	]);
 }
 //#endregion
 //#region node_modules/remark-gfm/lib/index.js
-var kl = {};
-function Al(e) {
-	let t = this, n = e || kl, r = t.data(), i = r.micromarkExtensions ||= [], a = r.fromMarkdownExtensions ||= [], o = r.toMarkdownExtensions ||= [];
-	i.push(Ol(n)), a.push(Fc()), o.push(Ic(n));
+var Pl = {};
+function Fl(e) {
+	let t = this, n = e || Pl, r = t.data(), i = r.micromarkExtensions ||= [], a = r.fromMarkdownExtensions ||= [], o = r.toMarkdownExtensions ||= [];
+	i.push(Nl(n)), a.push(Bc()), o.push(Vc(n));
 }
 //#endregion
 //#region node_modules/mdast-util-newline-to-break/lib/index.js
-function jl(e) {
-	Fo(e, [/\r?\n|\r/g, Ml]);
+function Il(e) {
+	Bo(e, [/\r?\n|\r/g, Ll]);
 }
-function Ml() {
+function Ll() {
 	return { type: "break" };
 }
 //#endregion
 //#region node_modules/remark-breaks/lib/index.js
-function Nl() {
+function Rl() {
 	return function(e) {
-		jl(e);
+		Il(e);
 	};
 }
 //#endregion
 //#region src/components/TranscriptView.tsx
-var Pl = {
-	h1: ({ children: e }) => /* @__PURE__ */ a("h1", {
+var zl = {
+	h1: ({ children: e }) => /* @__PURE__ */ o("h1", {
 		style: {
-			color: v.textPrimary,
+			color: C.textPrimary,
 			fontSize: "20px",
 			fontWeight: 700,
 			margin: "16px 0 8px",
@@ -8285,9 +8310,9 @@ var Pl = {
 		},
 		children: e
 	}),
-	h2: ({ children: e }) => /* @__PURE__ */ a("h2", {
+	h2: ({ children: e }) => /* @__PURE__ */ o("h2", {
 		style: {
-			color: v.textPrimary,
+			color: C.textPrimary,
 			fontSize: "16px",
 			fontWeight: 600,
 			margin: "14px 0 6px",
@@ -8295,63 +8320,63 @@ var Pl = {
 		},
 		children: e
 	}),
-	h3: ({ children: e }) => /* @__PURE__ */ a("h3", {
+	h3: ({ children: e }) => /* @__PURE__ */ o("h3", {
 		style: {
-			color: v.textPrimary,
+			color: C.textPrimary,
 			fontSize: "14px",
 			fontWeight: 600,
 			margin: "12px 0 4px"
 		},
 		children: e
 	}),
-	strong: ({ children: e }) => /* @__PURE__ */ a("strong", {
+	strong: ({ children: e }) => /* @__PURE__ */ o("strong", {
 		style: {
-			color: v.textPrimary,
+			color: C.textPrimary,
 			fontWeight: 600
 		},
 		children: e
 	}),
-	a: ({ children: e, href: t }) => /* @__PURE__ */ a("a", {
+	a: ({ children: e, href: t }) => /* @__PURE__ */ o("a", {
 		href: t,
 		target: "_blank",
 		rel: "noopener noreferrer",
 		style: {
-			color: v.cyan,
+			color: C.cyan,
 			textDecoration: "none"
 		},
 		children: e
 	}),
-	blockquote: ({ children: e }) => /* @__PURE__ */ a("blockquote", {
+	blockquote: ({ children: e }) => /* @__PURE__ */ o("blockquote", {
 		style: {
-			borderLeft: `2px solid ${v.borderDim}`,
+			borderLeft: `2px solid ${C.borderDim}`,
 			paddingLeft: "12px",
 			margin: "8px 0",
 			fontStyle: "italic",
-			color: v.textTertiary
+			color: C.textTertiary
 		},
 		children: e
 	}),
-	ul: ({ children: e }) => /* @__PURE__ */ a("ul", {
+	ul: ({ children: e }) => /* @__PURE__ */ o("ul", {
 		style: {
 			paddingLeft: "20px",
 			margin: "4px 0"
 		},
 		children: e
 	}),
-	ol: ({ children: e }) => /* @__PURE__ */ a("ol", {
+	ol: ({ children: e }) => /* @__PURE__ */ o("ol", {
 		style: {
 			paddingLeft: "20px",
 			margin: "4px 0"
 		},
 		children: e
 	}),
-	pre: ({ children: e }) => /* @__PURE__ */ a("pre", {
+	pre: ({ children: e }) => /* @__PURE__ */ o("pre", {
 		style: {
-			background: v.surface2,
-			border: `1px solid ${v.borderSubtle}`,
-			borderRadius: S.sm,
+			background: C.surface2,
+			border: `1px solid ${C.borderSubtle}`,
+			borderRadius: D.sm,
 			padding: "10px",
-			fontFamily: b.mono,
+			fontFamily: T.mono,
 			fontSize: "12px",
 			margin: "8px 0",
 			whiteSpace: "pre-wrap",
@@ -8360,57 +8385,57 @@ var Pl = {
 		},
 		children: e
 	}),
-	code: ({ children: e, className: t }) => /* @__PURE__ */ a("code", {
+	code: ({ children: e, className: t }) => /* @__PURE__ */ o("code", {
 		className: t,
 		style: {
-			background: v.surface3,
+			background: C.surface3,
 			padding: "1px 5px",
 			borderRadius: "2px",
-			fontFamily: b.mono,
+			fontFamily: T.mono,
 			fontSize: "12px"
 		},
 		children: e
 	}),
-	p: ({ children: e }) => /* @__PURE__ */ a("p", {
+	p: ({ children: e }) => /* @__PURE__ */ o("p", {
 		style: {
 			margin: "6px 0",
 			lineHeight: 1.6
 		},
 		children: e
 	})
-}, Fl = {
-	fontFamily: b.mono,
+}, Bl = {
+	fontFamily: T.mono,
 	textTransform: "uppercase",
-	letterSpacing: x.section,
-	color: v.textTertiary,
+	letterSpacing: E.section,
+	color: C.textTertiary,
 	fontSize: "10px",
 	marginBottom: "4px",
 	cursor: "default"
-}, Il = {
-	...Fl,
+}, Vl = {
+	...Bl,
 	cursor: "pointer",
 	userSelect: "none",
 	display: "flex",
 	alignItems: "center",
 	gap: "4px"
 };
-function Ll({ event: e }) {
+function Hl({ event: e }) {
 	let t = e.data.prompt;
-	return /* @__PURE__ */ o("div", {
+	return /* @__PURE__ */ s("div", {
 		style: {
 			padding: "8px",
 			background: "rgba(0, 229, 255, 0.03)",
-			borderRadius: S.sm,
+			borderRadius: D.sm,
 			marginBottom: "8px"
 		},
-		children: [/* @__PURE__ */ a("div", {
-			style: Fl,
+		children: [/* @__PURE__ */ o("div", {
+			style: Bl,
 			children: "Prompt"
-		}), t && /* @__PURE__ */ a("div", {
+		}), t && /* @__PURE__ */ o("div", {
 			style: {
-				fontFamily: b.ui,
+				fontFamily: T.ui,
 				fontSize: "13px",
-				color: v.textSecondary,
+				color: C.textSecondary,
 				whiteSpace: "pre-wrap",
 				wordBreak: "break-word"
 			},
@@ -8418,12 +8443,12 @@ function Ll({ event: e }) {
 		})]
 	});
 }
-function Rl({ text: e }) {
-	let [t, n] = r(!1);
-	return /* @__PURE__ */ o("div", {
+function Ul({ text: e }) {
+	let [t, n] = i(!1);
+	return /* @__PURE__ */ s("div", {
 		style: { marginBottom: "6px" },
-		children: [/* @__PURE__ */ o("div", {
-			style: Il,
+		children: [/* @__PURE__ */ s("div", {
+			style: Vl,
 			onClick: () => n((e) => !e),
 			role: "button",
 			"aria-expanded": t,
@@ -8431,12 +8456,12 @@ function Rl({ text: e }) {
 			onKeyDown: (e) => {
 				(e.key === "Enter" || e.key === " ") && (e.preventDefault(), n((e) => !e));
 			},
-			children: [/* @__PURE__ */ a("span", { children: t ? "▾" : "▸" }), /* @__PURE__ */ a("span", { children: "Thinking" })]
-		}), t && /* @__PURE__ */ a("div", {
+			children: [/* @__PURE__ */ o("span", { children: t ? "▾" : "▸" }), /* @__PURE__ */ o("span", { children: "Thinking" })]
+		}), t && /* @__PURE__ */ o("div", {
 			style: {
-				fontFamily: b.mono,
+				fontFamily: T.mono,
 				fontSize: "12px",
-				color: v.textTertiary,
+				color: C.textTertiary,
 				whiteSpace: "pre-wrap",
 				wordBreak: "break-word",
 				paddingLeft: "12px"
@@ -8445,33 +8470,33 @@ function Rl({ text: e }) {
 		})]
 	});
 }
-function zl({ text: e }) {
-	return /* @__PURE__ */ a("div", {
+function Wl({ text: e }) {
+	return /* @__PURE__ */ o("div", {
 		style: {
-			color: v.textSecondary,
-			fontFamily: b.ui,
+			color: C.textSecondary,
+			fontFamily: T.ui,
 			fontSize: "13px",
 			marginBottom: "8px"
 		},
-		children: /* @__PURE__ */ a(Oo, {
-			remarkPlugins: [Al, Nl],
-			components: Pl,
+		children: /* @__PURE__ */ o(No, {
+			remarkPlugins: [Fl, Rl],
+			components: zl,
 			children: e
 		})
 	});
 }
-function Bl({ event: e }) {
+function Gl({ event: e }) {
 	let t = e.data.block, n = t?.name, r = t?.input;
-	return /* @__PURE__ */ o("div", {
+	return /* @__PURE__ */ s("div", {
 		style: { marginBottom: "6px" },
-		children: [/* @__PURE__ */ o("div", {
-			style: Fl,
+		children: [/* @__PURE__ */ s("div", {
+			style: Bl,
 			children: ["Tool Call: ", n]
-		}), r !== void 0 && /* @__PURE__ */ a("pre", {
+		}), r !== void 0 && /* @__PURE__ */ o("pre", {
 			style: {
-				fontFamily: b.mono,
+				fontFamily: T.mono,
 				fontSize: "11px",
-				color: v.textTertiary,
+				color: C.textTertiary,
 				whiteSpace: "pre-wrap",
 				wordBreak: "break-word",
 				margin: 0
@@ -8480,29 +8505,29 @@ function Bl({ event: e }) {
 		})]
 	});
 }
-function Vl({ event: e }) {
+function Kl({ event: e }) {
 	let t = e.data.block;
 	if (!t) return null;
 	let n = t.type;
 	if (n === "thinking") {
 		let e = t.thinking ?? t.text;
-		return /* @__PURE__ */ a(Rl, { text: e ?? "" });
+		return /* @__PURE__ */ o(Ul, { text: e ?? "" });
 	}
 	if (n === "text") {
 		let e = t.text;
-		return /* @__PURE__ */ a(zl, { text: e ?? "" });
+		return /* @__PURE__ */ o(Wl, { text: e ?? "" });
 	}
-	return n === "tool_use" ? /* @__PURE__ */ a(Bl, { event: e }) : null;
+	return n === "tool_use" ? /* @__PURE__ */ o(Gl, { event: e }) : null;
 }
-function Hl({ event: e }) {
-	let t = e.data.tool_name, n = e.data.tool_input, [i, s] = r(!1);
-	return /* @__PURE__ */ o("div", {
+function ql({ event: e }) {
+	let t = e.data.tool_name, n = e.data.tool_input, [r, a] = i(!1);
+	return /* @__PURE__ */ s("div", {
 		style: { marginBottom: "6px" },
-		children: [/* @__PURE__ */ o("button", {
-			onClick: () => s(!i),
-			"aria-expanded": i,
+		children: [/* @__PURE__ */ s("button", {
+			onClick: () => a(!r),
+			"aria-expanded": r,
 			style: {
-				...Fl,
+				...Bl,
 				background: "none",
 				border: "none",
 				cursor: "pointer",
@@ -8513,15 +8538,15 @@ function Hl({ event: e }) {
 				textAlign: "left"
 			},
 			children: [
-				/* @__PURE__ */ a("span", { children: i ? "▾" : "▸" }),
+				/* @__PURE__ */ o("span", { children: r ? "▾" : "▸" }),
 				"Tool Call: ",
 				t
 			]
-		}), i && n !== void 0 && /* @__PURE__ */ a("pre", {
+		}), r && n !== void 0 && /* @__PURE__ */ o("pre", {
 			style: {
-				fontFamily: b.mono,
+				fontFamily: T.mono,
 				fontSize: "11px",
-				color: v.textTertiary,
+				color: C.textTertiary,
 				whiteSpace: "pre-wrap",
 				wordBreak: "break-word",
 				margin: 0,
@@ -8531,33 +8556,33 @@ function Hl({ event: e }) {
 		})]
 	});
 }
-function Ul({ event: e }) {
-	let t = e.data.tool_name, n = e.data.tool_output ?? e.data.output, [i, s] = r(!1);
-	return /* @__PURE__ */ o("div", {
+function Jl({ event: e }) {
+	let t = e.data.tool_name, n = e.data.tool_output ?? e.data.output, [r, a] = i(!1);
+	return /* @__PURE__ */ s("div", {
 		style: {
 			padding: "8px",
 			background: "rgba(0, 229, 255, 0.02)",
-			borderRadius: S.sm,
+			borderRadius: D.sm,
 			marginBottom: "8px"
 		},
-		children: [/* @__PURE__ */ o("div", {
+		children: [/* @__PURE__ */ s("div", {
 			style: {
-				...Il,
+				...Vl,
 				marginBottom: "4px"
 			},
-			onClick: () => s((e) => !e),
+			onClick: () => a((e) => !e),
 			role: "button",
-			"aria-expanded": i,
+			"aria-expanded": r,
 			tabIndex: 0,
 			onKeyDown: (e) => {
-				(e.key === "Enter" || e.key === " ") && (e.preventDefault(), s((e) => !e));
+				(e.key === "Enter" || e.key === " ") && (e.preventDefault(), a((e) => !e));
 			},
-			children: [/* @__PURE__ */ a("span", { children: i ? "▾" : "▸" }), /* @__PURE__ */ o("span", { children: ["Tool Result: ", t] })]
-		}), i && n !== void 0 && /* @__PURE__ */ a("pre", {
+			children: [/* @__PURE__ */ o("span", { children: r ? "▾" : "▸" }), /* @__PURE__ */ s("span", { children: ["Tool Result: ", t] })]
+		}), r && n !== void 0 && /* @__PURE__ */ o("pre", {
 			style: {
-				fontFamily: b.mono,
+				fontFamily: T.mono,
 				fontSize: "11px",
-				color: v.textTertiary,
+				color: C.textTertiary,
 				whiteSpace: "pre-wrap",
 				wordBreak: "break-word",
 				margin: 0
@@ -8566,13 +8591,13 @@ function Ul({ event: e }) {
 		})]
 	});
 }
-function Wl({ event: e }) {
+function Yl({ event: e }) {
 	let t = e.data.model;
-	return t ? /* @__PURE__ */ o("div", {
+	return t ? /* @__PURE__ */ s("div", {
 		style: {
-			fontFamily: b.mono,
+			fontFamily: T.mono,
 			fontSize: "10px",
-			color: v.textTertiary,
+			color: C.textTertiary,
 			marginBottom: "4px"
 		},
 		children: [
@@ -8582,13 +8607,13 @@ function Wl({ event: e }) {
 		]
 	}) : null;
 }
-function Gl({ event: e }) {
+function Xl({ event: e }) {
 	let t = e.data.usage, n = t?.input_tokens ?? e.data.input_tokens, r = t?.output_tokens ?? e.data.output_tokens;
-	return n === void 0 && r === void 0 ? null : /* @__PURE__ */ o("div", {
+	return n === void 0 && r === void 0 ? null : /* @__PURE__ */ s("div", {
 		style: {
-			fontFamily: b.mono,
+			fontFamily: T.mono,
 			fontSize: "10px",
-			color: v.textTertiary,
+			color: C.textTertiary,
 			marginBottom: "8px"
 		},
 		children: [
@@ -8600,19 +8625,19 @@ function Gl({ event: e }) {
 		]
 	});
 }
-function Kl({ event: e }) {
+function Zl({ event: e }) {
 	switch (e.event) {
-		case "prompt:submit": return /* @__PURE__ */ a(Ll, { event: e });
-		case "content_block:end": return /* @__PURE__ */ a(Vl, { event: e });
-		case "tool:post": return /* @__PURE__ */ a(Ul, { event: e });
-		case "execution:start": return /* @__PURE__ */ a(Wl, { event: e });
-		case "execution:end": return /* @__PURE__ */ a(Gl, { event: e });
-		case "tool:pre": return /* @__PURE__ */ a(Hl, { event: e });
+		case "prompt:submit": return /* @__PURE__ */ o(Hl, { event: e });
+		case "content_block:end": return /* @__PURE__ */ o(Kl, { event: e });
+		case "tool:post": return /* @__PURE__ */ o(Jl, { event: e });
+		case "execution:start": return /* @__PURE__ */ o(Yl, { event: e });
+		case "execution:end": return /* @__PURE__ */ o(Xl, { event: e });
+		case "tool:pre": return /* @__PURE__ */ o(ql, { event: e });
 		default: return null;
 	}
 }
-function ql({ transcript: e, onClose: t }) {
-	return /* @__PURE__ */ o("div", {
+function Ql({ transcript: e, onClose: t }) {
+	return /* @__PURE__ */ s("div", {
 		style: {
 			display: "flex",
 			flexDirection: "column",
@@ -8620,7 +8645,7 @@ function ql({ transcript: e, onClose: t }) {
 			minHeight: 0
 		},
 		"data-testid": "transcript-view",
-		children: [/* @__PURE__ */ o("div", {
+		children: [/* @__PURE__ */ s("div", {
 			style: {
 				display: "flex",
 				alignItems: "center",
@@ -8628,52 +8653,52 @@ function ql({ transcript: e, onClose: t }) {
 				marginBottom: "8px",
 				flexShrink: 0
 			},
-			children: [/* @__PURE__ */ a("span", {
+			children: [/* @__PURE__ */ o("span", {
 				style: {
-					fontFamily: b.mono,
+					fontFamily: T.mono,
 					fontSize: "10px",
 					textTransform: "uppercase",
-					letterSpacing: x.section,
-					color: v.textTertiary
+					letterSpacing: E.section,
+					color: C.textTertiary
 				},
 				children: "Transcript"
-			}), /* @__PURE__ */ a("button", {
+			}), /* @__PURE__ */ o("button", {
 				"aria-label": "Close transcript",
 				onClick: t,
 				style: {
 					background: "transparent",
-					border: `1px solid ${v.borderDim}`,
-					borderRadius: S.sm,
-					color: v.cyan,
-					fontFamily: b.mono,
+					border: `1px solid ${C.borderDim}`,
+					borderRadius: D.sm,
+					color: C.cyan,
+					fontFamily: T.mono,
 					fontSize: "10px",
 					textTransform: "uppercase",
-					letterSpacing: x.wide,
+					letterSpacing: E.wide,
 					padding: "2px 8px",
 					cursor: "pointer"
 				},
 				children: "✕ Close"
 			})]
-		}), /* @__PURE__ */ a("div", {
+		}), /* @__PURE__ */ o("div", {
 			style: {
 				flex: 1,
 				minHeight: 0,
 				overflow: "auto"
 			},
-			children: e.events.map((e, t) => /* @__PURE__ */ a(Kl, { event: e }, t))
+			children: e.events.map((e, t) => /* @__PURE__ */ o(Zl, { event: e }, t))
 		})]
 	});
 }
 //#endregion
 //#region src/components/GoalBatchViewport.tsx
-function Jl({ instanceId: t, state: n }) {
-	let i = _(n), [s, c] = r(null), [l, u] = r(null), [d, f] = r(null), [p, m] = r(!1), h = e(async (e) => {
-		u(e), f(null), m(!0);
+function $l({ instanceId: t, state: r, events: a }) {
+	let c = n(() => S(a ?? [], v(r)), [a, r]), [l, u] = i(null), [d, f] = i(null), [p, m] = i(null), [h, g] = i(!1), _ = e(async (e) => {
+		f(e), m(null), g(!0);
 		try {
 			let n = e.kind === "manager" ? t : e.sessionId, r = await (await fetch(`/api/instances/${t}/sessions/${n}/transcript`)).json();
-			f(r);
+			m(r);
 		} catch {
-			f({
+			m({
 				session_id: e.kind === "manager" ? t : e.sessionId,
 				events: [],
 				meta: {
@@ -8683,139 +8708,139 @@ function Jl({ instanceId: t, state: n }) {
 				}
 			});
 		} finally {
-			m(!1);
+			g(!1);
 		}
-	}, [t]), g = e(() => {
-		u(null), f(null);
-	}, []), y = s ? i.lanes[s] : void 0;
-	return /* @__PURE__ */ o("div", {
+	}, [t]), y = e(() => {
+		f(null), m(null);
+	}, []), b = l ? c.lanes[l] : void 0;
+	return /* @__PURE__ */ s("div", {
 		"data-testid": "goal-batch-viewport",
 		style: {
 			height: "100%",
 			width: "100%",
-			background: v.void,
-			fontFamily: b.mono,
+			background: C.void,
+			fontFamily: T.mono,
 			display: "flex",
 			flexDirection: "column"
 		},
-		children: [/* @__PURE__ */ o("div", {
+		children: [/* @__PURE__ */ s("div", {
 			style: {
 				display: "flex",
 				alignItems: "center",
 				gap: "12px",
 				padding: "6px 12px",
-				borderBottom: `1px solid ${v.borderSubtle}`,
+				borderBottom: `1px solid ${C.borderSubtle}`,
 				flexShrink: 0,
 				fontSize: "11px",
-				color: v.textSecondary
+				color: C.textSecondary
 			},
 			children: [
-				/* @__PURE__ */ o("span", { children: ["Phase: ", i.phase] }),
-				i.phase_detail && /* @__PURE__ */ o("span", { children: ["— ", i.phase_detail] }),
-				/* @__PURE__ */ o("span", {
+				/* @__PURE__ */ s("span", { children: ["Phase: ", c.phase] }),
+				c.phase_detail && /* @__PURE__ */ s("span", { children: ["— ", c.phase_detail] }),
+				/* @__PURE__ */ s("span", {
 					style: { marginLeft: "auto" },
-					children: ["Turn ", i.manager_turn]
+					children: ["Turn ", c.manager_turn]
 				}),
-				/* @__PURE__ */ a("button", {
+				/* @__PURE__ */ o("button", {
 					type: "button",
-					onClick: () => h({ kind: "manager" }),
+					onClick: () => _({ kind: "manager" }),
 					style: {
 						background: "transparent",
-						border: `1px solid ${v.borderDim}`,
+						border: `1px solid ${C.borderDim}`,
 						borderRadius: "4px",
-						color: v.cyan,
-						fontFamily: b.mono,
+						color: C.cyan,
+						fontFamily: T.mono,
 						fontSize: "10px",
 						padding: "2px 8px",
 						cursor: "pointer"
 					},
 					children: "Manager Transcript"
 				}),
-				y?.session_id && /* @__PURE__ */ o("button", {
+				b?.session_id && /* @__PURE__ */ s("button", {
 					type: "button",
-					onClick: () => s && y.session_id && h({
+					onClick: () => l && b.session_id && _({
 						kind: "lane",
-						laneId: s,
-						sessionId: y.session_id
+						laneId: l,
+						sessionId: b.session_id
 					}),
 					style: {
 						background: "transparent",
-						border: `1px solid ${v.borderDim}`,
+						border: `1px solid ${C.borderDim}`,
 						borderRadius: "4px",
-						color: v.cyan,
-						fontFamily: b.mono,
+						color: C.cyan,
+						fontFamily: T.mono,
 						fontSize: "10px",
 						padding: "2px 8px",
 						cursor: "pointer"
 					},
-					children: ["Lane Transcript: ", y.name]
+					children: ["Lane Transcript: ", b.name]
 				})
 			]
-		}), l ? /* @__PURE__ */ a("div", {
+		}), d ? /* @__PURE__ */ o("div", {
 			style: {
 				flex: 1,
 				minHeight: 0,
 				padding: "12px"
 			},
-			children: p || !d ? /* @__PURE__ */ a("div", {
+			children: h || !p ? /* @__PURE__ */ o("div", {
 				style: {
-					color: v.textTertiary,
+					color: C.textTertiary,
 					fontSize: "12px"
 				},
 				children: "Loading transcript…"
-			}) : /* @__PURE__ */ a(ql, {
-				transcript: d,
-				onClose: g
+			}) : /* @__PURE__ */ o(Ql, {
+				transcript: p,
+				onClose: y
 			})
-		}) : /* @__PURE__ */ a("div", {
+		}) : /* @__PURE__ */ o("div", {
 			style: {
 				flex: 1,
 				minHeight: 0,
 				display: "flex",
 				flexDirection: "column"
 			},
-			children: /* @__PURE__ */ o("div", {
+			children: /* @__PURE__ */ s("div", {
 				style: {
 					display: "flex",
 					flex: 1,
 					minHeight: 0
 				},
-				children: [/* @__PURE__ */ o("div", {
+				children: [/* @__PURE__ */ s("div", {
 					style: {
 						width: "320px",
 						flexShrink: 0,
 						display: "flex",
 						flexDirection: "column",
-						borderRight: `1px solid ${v.borderSubtle}`,
+						borderRight: `1px solid ${C.borderSubtle}`,
 						minHeight: 0
 					},
-					children: [/* @__PURE__ */ a("div", {
+					children: [/* @__PURE__ */ o("div", {
 						style: {
 							flexShrink: 0,
-							borderBottom: `1px solid ${v.borderSubtle}`
+							borderBottom: `1px solid ${C.borderSubtle}`
 						},
-						children: /* @__PURE__ */ a(ne, {
-							lanes: i.lanes,
-							selectedLaneId: s,
-							onSelectLane: c
+						children: /* @__PURE__ */ o(oe, {
+							lanes: c.lanes,
+							selectedLaneId: l,
+							onSelectLane: u
 						})
-					}), /* @__PURE__ */ a("div", {
+					}), /* @__PURE__ */ o("div", {
 						style: {
 							flex: 1,
 							minHeight: 0
 						},
-						children: /* @__PURE__ */ a(ie, { narrative: i.narrative })
+						children: /* @__PURE__ */ o(le, { narrative: c.narrative })
 					})]
-				}), /* @__PURE__ */ a("div", {
+				}), /* @__PURE__ */ o("div", {
 					style: {
 						flex: 1,
 						minHeight: 0
 					},
-					children: /* @__PURE__ */ a(se, {
-						timeline: i.timeline,
-						elapsedSeconds: i.elapsed_seconds,
-						selectedLaneId: s,
-						onSelectLane: c
+					children: /* @__PURE__ */ o(fe, {
+						timeline: c.timeline,
+						elapsedSeconds: c.elapsed_seconds,
+						selectedLaneId: l,
+						onSelectLane: u
 					})
 				})]
 			})
@@ -8824,6 +8849,6 @@ function Jl({ instanceId: t, state: n }) {
 }
 //#endregion
 //#region src/index.tsx
-var Yl = Jl;
+var eu = $l;
 //#endregion
-export { Jl as GoalBatchViewport, Yl as default };
+export { $l as GoalBatchViewport, eu as default };
