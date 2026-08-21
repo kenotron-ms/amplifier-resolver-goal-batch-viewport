@@ -82,6 +82,8 @@ export interface TimelineSpan {
   start: number
   end?: number
   type: 'thinking' | 'calling' | 'running' | 'completed' | 'failed'
+  /** Human-readable detail shown as a hover tooltip (e.g. "bash (2.3s)"). */
+  label?: string
 }
 
 export interface TimelineLane {
@@ -184,7 +186,7 @@ export function deriveLiveGoalBatchState(
   // (elapsedSeconds prop measures from instance start, so anchoring to the
   // first observed event is the closest client-side approximation).
   const spans: TimelineSpan[] = []
-  const openCallStarts: number[] = []
+  const openCalls: { start: number; tool: string }[] = []
   let originMs: number | null = null
   let lastElapsed = 0
 
@@ -220,18 +222,25 @@ export function deriveLiveGoalBatchState(
       })
     }
     if (eventType === 'goal_batch.manager_tool_call') {
-      openCallStarts.push(t)
+      const tool = typeof data['tool'] === 'string' ? (data['tool'] as string) : 'tool'
+      openCalls.push({ start: t, tool })
     } else if (eventType === 'goal_batch.manager_tool_result') {
-      const start = openCallStarts.shift()
-      if (start !== undefined) {
+      const call = openCalls.shift()
+      if (call !== undefined) {
         const success = data['success'] !== false
-        spans.push({ start, end: t, type: success ? 'completed' : 'failed' })
+        const durationS = Math.max(0, t - call.start)
+        spans.push({
+          start: call.start,
+          end: t,
+          type: success ? 'completed' : 'failed',
+          label: `${call.tool} \u2014 ${success ? 'succeeded' : 'failed'} (${durationS.toFixed(1)}s)`,
+        })
       }
     }
   }
   // Any calls still awaiting a result render as an in-flight span with no end.
-  for (const start of openCallStarts) {
-    spans.push({ start, type: 'calling' })
+  for (const call of openCalls) {
+    spans.push({ start: call.start, type: 'calling', label: `${call.tool} \u2014 in progress` })
   }
 
   const derivedTimeline: TimelineLane[] =

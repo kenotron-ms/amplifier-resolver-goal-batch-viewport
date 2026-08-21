@@ -202,7 +202,14 @@ export function Timeline({ timeline, elapsedSeconds, selectedLaneId, onSelectLan
                         strokeWidth={parseFloat(colors.strokeWidth)}
                         strokeOpacity={parseFloat(colors.strokeOpacity)}
                         rx={2}
-                      />
+                        style={{ cursor: span.label ? 'help' : 'default' }}
+                      >
+                        {/* Native SVG tooltip: hover shows tool name, outcome, duration.
+                            No click handler here -- these are dispatch/result spans, not
+                            selectable lanes; hover is the correct interaction for a
+                            read-only detail popup on a fixed-size timeline bar. */}
+                        {span.label && <title>{span.label}</title>}
+                      </rect>
                     )
                   })}
                 </g>

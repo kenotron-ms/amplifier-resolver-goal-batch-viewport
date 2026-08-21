@@ -63,22 +63,29 @@ function S(e, t) {
 			time: t.timestamp ?? "",
 			text: x(e, s),
 			type: b(e, s.success !== !1)
-		}), e === "goal_batch.manager_tool_call") o.push(u);
-		else if (e === "goal_batch.manager_tool_result") {
+		}), e === "goal_batch.manager_tool_call") {
+			let e = typeof s.tool == "string" ? s.tool : "tool";
+			o.push({
+				start: u,
+				tool: e
+			});
+		} else if (e === "goal_batch.manager_tool_result") {
 			let e = o.shift();
 			if (e !== void 0) {
-				let t = s.success !== !1;
+				let t = s.success !== !1, n = Math.max(0, u - e.start);
 				a.push({
-					start: e,
+					start: e.start,
 					end: u,
-					type: t ? "completed" : "failed"
+					type: t ? "completed" : "failed",
+					label: `${e.tool} \u2014 ${t ? "succeeded" : "failed"} (${n.toFixed(1)}s)`
 				});
 			}
 		}
 	}
 	for (let e of o) a.push({
-		start: e,
-		type: "calling"
+		start: e.start,
+		type: "calling",
+		label: `${e.tool} \u2014 in progress`
 	});
 	let u = a.length > 0 ? [{
 		id: "manager",
@@ -684,7 +691,9 @@ function fe({ timeline: e, elapsedSeconds: t, selectedLaneId: n, onSelectLane: r
 										stroke: d.stroke,
 										strokeWidth: parseFloat(d.strokeWidth),
 										strokeOpacity: parseFloat(d.strokeOpacity),
-										rx: 2
+										rx: 2,
+										style: { cursor: n.label ? "help" : "default" },
+										children: n.label && /* @__PURE__ */ o("title", { children: n.label })
 									}, i);
 								})
 							}, e.id);
