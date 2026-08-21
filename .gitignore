@@ -1,0 +1,4 @@
+DONE.json
+node_modules/
+dist/*.map
+.DS_Store
