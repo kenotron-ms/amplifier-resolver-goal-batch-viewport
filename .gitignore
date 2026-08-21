@@ -1,4 +1,52 @@
-DONE.json
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.uv/
+.ruff_cache/
+
+# UI build artifacts
+ui/node_modules/
+ui/dist/
 node_modules/
 dist/*.map
+
+# Viewport compiled bundle — committed via `git add -f` when ready to publish
+src/amplifier_resolver_goal_batch_viewport/dist/*
+!src/amplifier_resolver_goal_batch_viewport/dist/viewport.js
+!src/amplifier_resolver_goal_batch_viewport/dist/.gitkeep
+
+# Lane-local artifact — never part of the published repo
+DONE.json
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
 .DS_Store
+Thumbs.db
