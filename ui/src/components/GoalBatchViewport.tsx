@@ -1,76 +1,155 @@
 // ---------------------------------------------------------------------------
-// GoalBatchViewport — root viewport component composing LaneRegistry,
-// NarrativeFeed, Timeline, and (on demand) TranscriptView.
+// GoalBatchViewport — root viewport component composing TopBar, GoalBar,
+// LaneSidebar, Timeline, TabPanel, Inspector, and StatusBar to match
+// "Goal Batch Viewport.dc.html" exactly.
 //
-// TranscriptView has TWO session sources per the design (Component 4,
-// viewport-side half): the manager's own session, and each lane's session
-// via LaneState.session_id. There is NO new ViewportProps field for this —
-// the transcript is fetched directly via
-// fetch(`/api/instances/{id}/sessions/{session_id}/transcript`).
+// Design decisions made where the mockup/data contract was ambiguous (see
+// PR description / final report for the full list):
+//  - repo name: derived from batch.manifest_path's parent directory (falls
+//    back to batch.batch, then a generic placeholder) -- no dedicated field
+//    exists in the schema for this.
+//  - short commit sha: no field in the schema provides this; omitted.
+//  - manager "N/M todos": no field in the schema provides this; omitted
+//    (LaneSidebar/Inspector render gracefully without it).
+//  - token counts (input/output): no field in the schema provides this
+//    today; StatusBar shows 0 until the backend adds one.
+//  - "needs your input" attention text: uses lane.verdict when present
+//    (closest semantic match to "blocking finding text"), falling back to
+//    lane.step.
+//  - default focus: the first lane found, or the manager if there are no
+//    lanes yet -- the mockup always has something focused, so "no
+//    selection" isn't a representable state here.
 // ---------------------------------------------------------------------------
 
-import { useState, useCallback, useMemo } from 'react'
-import type { ViewportProps, TranscriptResponse } from '../types'
-import { parseGoalBatchState, deriveLiveGoalBatchState } from '../types'
-import { COLORS, FONTS } from '../constants'
-import { LaneRegistry } from './LaneRegistry'
-import { NarrativeFeed } from './NarrativeFeed'
+import { useMemo, useState } from 'react'
+import type { ViewportProps, ActivityEntry } from '../types'
+import { parseGoalBatchState, deriveLiveGoalBatchState, MANAGER_FOCUS_ID } from '../types'
+import { COLORS, STATUS_COLORS } from '../constants'
+import { formatElapsed } from '../utils/timeFormat'
+import { useKnownRecord } from '../utils/useKnownRecord'
+import { TopBar } from './TopBar'
+import { GoalBar, type Tally } from './GoalBar'
+import { LaneSidebar } from './LaneSidebar'
 import { Timeline } from './Timeline'
-import { TranscriptView } from './TranscriptView'
+import { TabPanel } from './TabPanel'
+import { Inspector, type InspectorAttention, type InspectorFact } from './Inspector'
+import { StatusBar } from './StatusBar'
 
 export type GoalBatchViewportProps = Pick<
   ViewportProps,
-  'instanceId' | 'state' | 'events' | 'fetchWorkspaceFile' | 'containerReady'
->
+  'instanceId' | 'state' | 'events' | 'status' | 'fetchWorkspaceFile' | 'containerReady'
+> & {
+  /** Toggle the manager's own tool-call track in the timeline. Default true. */
+  showManagerTrack?: boolean
+  /** Toggle the right-hand inspector column. Default true. */
+  showInspector?: boolean
+}
 
-/** Session source selectable in the transcript toggle bar. */
-type TranscriptSource = { kind: 'manager' } | { kind: 'lane'; laneId: string; sessionId: string }
+function repoNameFrom(manifestPath: string | undefined, batchName: string | undefined): string {
+  if (manifestPath) {
+    const parts = manifestPath.split('/').filter(Boolean)
+    // Drop the manifest filename itself, take the parent directory name.
+    const dir = parts[parts.length - 2]
+    if (dir) return dir
+  }
+  return batchName ?? 'workspace'
+}
 
-export function GoalBatchViewport({ instanceId, state, events }: GoalBatchViewportProps): React.ReactElement {
-  // Phase/manager_turn/narrative are derived live from the SSE `events` prop
-  // (already streaming in real time -- the Activity tab renders the same
-  // events) rather than depending solely on the resolver having called
-  // update_state() to write these fields into state.json. `lanes` and
-  // `timeline` still come from state.json (report_lane_status is a separate,
-  // lane-specific resolver-side concern events alone can't reconstruct).
+/** Normalize the manager's own live-derived narrative (NarrativeEntry, with
+ *  a `type` field that can be 'thinking'/'user') into the ActivityEntry
+ *  shape (`kind`, restricted to the 5-value union) used everywhere else. */
+function narrativeToActivity(entries: { time: string; text: string; type: string; detail?: string }[]): ActivityEntry[] {
+  return entries.map((e) => ({
+    time: e.time,
+    text: e.text,
+    detail: e.detail,
+    kind:
+      e.type === 'dispatch' || e.type === 'result' || e.type === 'error' || e.type === 'status'
+        ? e.type
+        : 'status',
+  }))
+}
+
+export function GoalBatchViewport({ state, events, status }: GoalBatchViewportProps): React.ReactElement {
+  // Phase/manager_turn/narrative/manager-timeline are derived live from the
+  // SSE `events` prop (already streaming in real time). `lanes`, `batch`,
+  // `decisions`, and `tool_mix` still come from state.json -- those are
+  // lane-specific/aggregate concerns events alone can't reconstruct.
   const goalBatchState = useMemo(
     () => deriveLiveGoalBatchState(events ?? [], parseGoalBatchState(state)),
     [events, state],
   )
-  const [selectedLaneId, setSelectedLaneId] = useState<string | null>(null)
-  const [transcriptSource, setTranscriptSource] = useState<TranscriptSource | null>(null)
-  const [transcript, setTranscript] = useState<TranscriptResponse | null>(null)
-  const [transcriptLoading, setTranscriptLoading] = useState(false)
 
-  const openTranscript = useCallback(
-    async (source: TranscriptSource) => {
-      setTranscriptSource(source)
-      setTranscript(null)
-      setTranscriptLoading(true)
-      try {
-        const sessionId = source.kind === 'manager' ? instanceId : source.sessionId
-        const res = await fetch(`/api/instances/${instanceId}/sessions/${sessionId}/transcript`)
-        const data = (await res.json()) as TranscriptResponse
-        setTranscript(data)
-      } catch {
-        setTranscript({
-          session_id: source.kind === 'manager' ? instanceId : source.sessionId,
-          events: [],
-          meta: { total_raw_events: 0, extracted_events: 0, extraction_ms: 0 },
-        })
-      } finally {
-        setTranscriptLoading(false)
-      }
-    },
-    [instanceId],
-  )
+  const knownLanes = useKnownRecord(goalBatchState.lanes)
+  const laneIds = Object.keys(knownLanes)
 
-  const closeTranscript = useCallback(() => {
-    setTranscriptSource(null)
-    setTranscript(null)
-  }, [])
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const effectiveSelectedId = selectedId ?? laneIds[0] ?? MANAGER_FOCUS_ID
+  const focusedLane = effectiveSelectedId !== MANAGER_FOCUS_ID ? knownLanes[effectiveSelectedId] : undefined
 
-  const selectedLane = selectedLaneId ? goalBatchState.lanes[selectedLaneId] : undefined
+  const elapsedSeconds = goalBatchState.elapsed_seconds
+
+  // -- Top bar --------------------------------------------------------------
+  const repoName = repoNameFrom(goalBatchState.batch?.manifest_path, goalBatchState.batch?.batch)
+  const isLive = status === 'running' || status === 'starting'
+  const statusLabel = (status ?? 'running').replace(/_/g, ' ')
+
+  // -- Goal bar tallies -------------------------------------------------------
+  const doneCount = laneIds.filter((id) => knownLanes[id].status === 'done').length
+  const runningCount = laneIds.filter((id) => knownLanes[id].status === 'running').length
+  const blockedCount = laneIds.filter((id) => knownLanes[id].status === 'blocked').length
+  const failedCount = laneIds.filter((id) => knownLanes[id].status === 'failed').length
+  const totalIntended = goalBatchState.batch?.lane_count ?? laneIds.length
+  const queuedCount = Math.max(0, totalIntended - laneIds.length)
+
+  const tallies: Tally[] = [
+    { label: 'done', n: doneCount, color: STATUS_COLORS.done },
+    { label: 'running', n: runningCount, color: STATUS_COLORS.running },
+    { label: 'needs input', n: blockedCount, color: STATUS_COLORS.blocked },
+    { label: 'queued', n: queuedCount, color: COLORS.textQuaternary },
+  ]
+  if (failedCount > 0) {
+    tallies.push({ label: 'failed', n: failedCount, color: STATUS_COLORS.failed })
+  }
+
+  // -- Manager summary --------------------------------------------------------
+  const managerSpans = goalBatchState.timeline.find((l) => l.id === 'manager')?.spans ?? []
+  const managerCalls = managerSpans.length
+  const managerToolMix = goalBatchState.tool_mix['manager'] ?? []
+  const managerEntries = narrativeToActivity(goalBatchState.narrative)
+
+  // -- Focused entity: activity/diff/terminal/tool-mix/facts -----------------
+  const focusTitle = focusedLane ? focusedLane.id : 'manager'
+  const focusBranch = focusedLane ? focusedLane.branch : 'main'
+
+  const entries: ActivityEntry[] = focusedLane ? focusedLane.entries : managerEntries
+  const diffFiles = focusedLane ? focusedLane.diff_files : []
+  const terminal = focusedLane ? focusedLane.terminal : ''
+  const toolMix = focusedLane ? (focusedLane.tool_mix.length > 0 ? focusedLane.tool_mix : (goalBatchState.tool_mix[effectiveSelectedId] ?? [])) : managerToolMix
+
+  const facts: InspectorFact[] = focusedLane
+    ? [
+        { k: 'status', v: focusedLane.status, color: STATUS_COLORS[focusedLane.status] },
+        { k: 'elapsed', v: formatElapsed(Math.max(0, (focusedLane.end ?? elapsedSeconds) - focusedLane.start)) },
+        { k: 'model', v: focusedLane.model, color: '#c084fc' },
+        { k: 'worktree', v: focusedLane.branch },
+        { k: 'diff', v: focusedLane.diff },
+        { k: 'tool calls', v: String(focusedLane.calls) },
+      ]
+    : [
+        { k: 'status', v: 'orchestrating', color: COLORS.textAccent },
+        { k: 'elapsed', v: formatElapsed(elapsedSeconds) },
+        { k: 'lanes', v: `${laneIds.length} dispatched` },
+      ]
+
+  // -- Attention alert: first blocked lane, if any ---------------------------
+  const blockedLaneEntry = laneIds.map((id) => knownLanes[id]).find((l) => l.status === 'blocked')
+  const attention: InspectorAttention | undefined = blockedLaneEntry
+    ? { laneId: blockedLaneEntry.id, text: blockedLaneEntry.verdict ?? blockedLaneEntry.step }
+    : undefined
+
+  // -- Status bar -------------------------------------------------------------
+  const toolCallTotal = laneIds.reduce((acc, id) => acc + knownLanes[id].calls, 0) + managerCalls
 
   return (
     <div
@@ -78,111 +157,49 @@ export function GoalBatchViewport({ instanceId, state, events }: GoalBatchViewpo
       style={{
         height: '100%',
         width: '100%',
-        background: COLORS.void,
-        fontFamily: FONTS.mono,
         display: 'flex',
         flexDirection: 'column',
+        background: COLORS.void,
+        color: COLORS.textPrimary,
+        overflow: 'hidden',
       }}
     >
-      {/* Status strip */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          padding: '6px 12px',
-          borderBottom: `1px solid ${COLORS.borderSubtle}`,
-          flexShrink: 0,
-          fontSize: '11px',
-          color: COLORS.textSecondary,
-        }}
-      >
-        <span>Phase: {goalBatchState.phase}</span>
-        {goalBatchState.phase_detail && <span>— {goalBatchState.phase_detail}</span>}
-        <span style={{ marginLeft: 'auto' }}>Turn {goalBatchState.manager_turn}</span>
-        <button
-          type="button"
-          onClick={() => openTranscript({ kind: 'manager' })}
-          style={{
-            background: 'transparent',
-            border: `1px solid ${COLORS.borderDim}`,
-            borderRadius: '4px',
-            color: COLORS.cyan,
-            fontFamily: FONTS.mono,
-            fontSize: '10px',
-            padding: '2px 8px',
-            cursor: 'pointer',
-          }}
-        >
-          Manager Transcript
-        </button>
-        {selectedLane?.session_id && (
-          <button
-            type="button"
-            onClick={() =>
-              selectedLaneId &&
-              selectedLane.session_id &&
-              openTranscript({ kind: 'lane', laneId: selectedLaneId, sessionId: selectedLane.session_id })
-            }
-            style={{
-              background: 'transparent',
-              border: `1px solid ${COLORS.borderDim}`,
-              borderRadius: '4px',
-              color: COLORS.cyan,
-              fontFamily: FONTS.mono,
-              fontSize: '10px',
-              padding: '2px 8px',
-              cursor: 'pointer',
-            }}
-          >
-            Lane Transcript: {selectedLane.name}
-          </button>
-        )}
+      <TopBar repoName={repoName} isLive={isLive} statusLabel={statusLabel} elapsedSeconds={elapsedSeconds} />
+      <GoalBar taskPreview={goalBatchState.task_preview} tallies={tallies} />
+
+      <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
+        <LaneSidebar
+          lanes={knownLanes}
+          laneCount={goalBatchState.batch?.lane_count}
+          selectedId={effectiveSelectedId}
+          onSelect={setSelectedId}
+          nowSeconds={elapsedSeconds}
+          managerCalls={managerCalls}
+        />
+
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          <Timeline
+            lanes={knownLanes}
+            managerSpans={managerSpans}
+            showManagerTrack={true}
+            elapsedSeconds={elapsedSeconds}
+            selectedId={effectiveSelectedId}
+            onSelect={setSelectedId}
+          />
+          <TabPanel focusTitle={focusTitle} focusBranch={focusBranch} entries={entries} diffFiles={diffFiles} terminal={terminal} />
+        </div>
+
+        <Inspector visible={true} attention={attention} focusTitle={focusTitle} facts={facts} toolMix={toolMix} decisions={goalBatchState.decisions} />
       </div>
 
-      {/* Main content: transcript overlay OR the registry/narrative/timeline layout */}
-      {transcriptSource ? (
-        <div style={{ flex: 1, minHeight: 0, padding: '12px' }}>
-          {transcriptLoading || !transcript ? (
-            <div style={{ color: COLORS.textTertiary, fontSize: '12px' }}>Loading transcript…</div>
-          ) : (
-            <TranscriptView transcript={transcript} onClose={closeTranscript} />
-          )}
-        </div>
-      ) : (
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-            {/* Left: lane registry + narrative */}
-            <div
-              style={{
-                width: '320px',
-                flexShrink: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                borderRight: `1px solid ${COLORS.borderSubtle}`,
-                minHeight: 0,
-              }}
-            >
-              <div style={{ flexShrink: 0, borderBottom: `1px solid ${COLORS.borderSubtle}` }}>
-                <LaneRegistry lanes={goalBatchState.lanes} selectedLaneId={selectedLaneId} onSelectLane={setSelectedLaneId} />
-              </div>
-              <div style={{ flex: 1, minHeight: 0 }}>
-                <NarrativeFeed narrative={goalBatchState.narrative} />
-              </div>
-            </div>
-
-            {/* Right: timeline */}
-            <div style={{ flex: 1, minHeight: 0 }}>
-              <Timeline
-                timeline={goalBatchState.timeline}
-                elapsedSeconds={goalBatchState.elapsed_seconds}
-                selectedLaneId={selectedLaneId}
-                onSelectLane={setSelectedLaneId}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <StatusBar
+        isLive={isLive}
+        model={focusedLane?.model ?? 'manager'}
+        inputTokens={0}
+        outputTokens={0}
+        toolCallTotal={toolCallTotal}
+        hint="click a lane to focus \u00b7 click an entry to expand"
+      />
     </div>
   )
 }

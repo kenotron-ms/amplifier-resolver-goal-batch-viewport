@@ -1,281 +1,332 @@
 // ---------------------------------------------------------------------------
-// Timeline — SVG swimlane timeline rendering GoalBatchState.timeline.
-// Adapted from amplifier-resolver-orchestrator-viewport's SwimlaneTimeline.tsx
-// (trimmed: no zoom/follow toolbar — same visual language: labeled swimlanes,
-// a time axis, colored span bars per lane type, and a "now" marker).
+// Timeline — swimlane timeline panel: legend row, time-axis ticks, an
+// optional manager track (tool-call spans as small ticks), and one row per
+// lane (bar from start to end/now, per-call tick marks, dashed retry
+// overlay), plus a vertical "now" line. Rewritten to match
+// "Goal Batch Viewport.dc.html" exactly: percentage-based CSS layout (no
+// SVG, no horizontal scroll) rather than the previous SVG/px-per-second
+// implementation.
+//
+// Click-to-toggle, NOT hover: the mockup itself uses a native `title`
+// attribute (hover tooltip) for manager span detail, but this project
+// explicitly rejected hover-based detail disclosure earlier (see the old
+// Timeline.tsx's click-to-toggle span popover). Manager span ticks here use
+// the same click-to-toggle popover pattern instead.
 // ---------------------------------------------------------------------------
 
 import { useState } from 'react'
-import type { TimelineLane } from '../types'
-import { COLORS, FONTS, SPAN_COLORS } from '../constants'
-import { formatTimestamp } from '../utils/timeFormat'
+import type { LaneState, TimelineSpan, FocusId } from '../types'
+import { MANAGER_FOCUS_ID } from '../types'
+import { COLORS, FONTS, STATUS_COLORS, hexToRgba, injectGoalBatchKeyframes } from '../constants'
+import { formatElapsed } from '../utils/timeFormat'
 
-// ---------------------------------------------------------------------------
-// Layout constants
-// ---------------------------------------------------------------------------
-
-export const LANE_HEIGHT = 32
-export const LANE_GAP = 4
-export const BAR_HEIGHT = 24
-export const LABEL_WIDTH = 120
-export const TIME_AXIS_HEIGHT = 24
-export const PX_PER_SEC = 4
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/** Finds the minimum span.start value (seconds) across all lanes. Returns 0 if none. */
-export function findOrigin(lanes: TimelineLane[]): number {
-  let minStart = Infinity
-  for (const lane of lanes) {
-    for (const span of lane.spans) {
-      if (span.start < minStart) minStart = span.start
-    }
-  }
-  return minStart === Infinity ? 0 : minStart
-}
-
-/** Sort lanes so the manager lane (id === 'manager') is always first. */
-export function sortLanes(lanes: TimelineLane[]): TimelineLane[] {
-  return [...lanes].sort((a, b) => {
-    if (a.id === 'manager') return -1
-    if (b.id === 'manager') return 1
-    return 0
-  })
-}
-
-// ---------------------------------------------------------------------------
-// Props
-// ---------------------------------------------------------------------------
+const LABEL_GUTTER = 132
+const TICK_COUNT = 6
 
 export interface TimelineProps {
-  timeline: TimelineLane[]
+  lanes: Record<string, LaneState>
+  managerSpans: TimelineSpan[]
+  showManagerTrack: boolean
   elapsedSeconds: number
-  selectedLaneId: string | null
-  onSelectLane: (laneId: string | null) => void
+  selectedId: FocusId
+  onSelect: (id: string) => void
 }
 
-// ---------------------------------------------------------------------------
-// Timeline component
-// ---------------------------------------------------------------------------
+/** The scrollable window (seconds) the whole timeline is laid out against.
+ *  Matches the mockup's `win()`: at least 300s, or 10s past the current
+ *  elapsed time -- whichever is larger, so the "now" line always has a
+ *  little breathing room to its right. */
+function timelineWindow(elapsedSeconds: number): number {
+  return Math.max(300, elapsedSeconds + 10)
+}
 
-export function Timeline({ timeline, elapsedSeconds, selectedLaneId, onSelectLane }: TimelineProps): React.ReactElement {
-  const sortedLanes = sortLanes(timeline)
-  const laneCount = sortedLanes.length
-  const originOffset = findOrigin(timeline)
-  const totalSeconds = Math.max(elapsedSeconds, 10)
-  const originMs = Date.now() - elapsedSeconds * 1000
-  const svgWidth = Math.max(1, (totalSeconds - originOffset) * PX_PER_SEC + 50)
-  const svgHeight = TIME_AXIS_HEIGHT + laneCount * (LANE_HEIGHT + LANE_GAP)
-  const nowX = Math.max(0, (elapsedSeconds - originOffset) * PX_PER_SEC)
+function pct(value: number, window: number): string {
+  return `${(value / window) * 100}%`
+}
 
-  // Click-to-open detail popover, keyed by "laneId-spanIndex". Click the same
-  // span again (or click elsewhere) to close. Replaces the earlier
-  // hover-<title> approach -- a "?" cursor on hover doesn't read as
-  // interactive, and touch/tablet users can't hover at all.
-  const [openSpanKey, setOpenSpanKey] = useState<string | null>(null)
-  const openSpan =
-    openSpanKey != null
-      ? (() => {
-          for (const lane of sortedLanes) {
-            const idx = lane.spans.findIndex((_, si) => `${lane.id}-${si}` === openSpanKey)
-            if (idx !== -1) return { lane, span: lane.spans[idx], si: idx }
-          }
-          return null
-        })()
-      : null
+function timeAxisTicks(elapsedSeconds: number): string[] {
+  const ticks: string[] = []
+  for (let i = 0; i < TICK_COUNT - 1; i++) {
+    ticks.push(formatElapsed((elapsedSeconds / (TICK_COUNT - 1)) * i))
+  }
+  ticks.push('now')
+  return ticks
+}
+
+export function Timeline({ lanes, managerSpans, showManagerTrack, elapsedSeconds, selectedId, onSelect }: TimelineProps) {
+  injectGoalBatchKeyframes()
+  const window = timelineWindow(elapsedSeconds)
+  const laneEntries = Object.entries(lanes)
+  const [openManagerSpan, setOpenManagerSpan] = useState<number | null>(null)
 
   return (
     <div
       data-testid="timeline"
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-        height: '100%',
+        flexShrink: 0,
+        borderBottom: `1px solid ${COLORS.borderSubtle}`,
         background: COLORS.void,
       }}
     >
-      {/* Section header */}
+      {/* Header: section label + legend */}
       <div
         style={{
-          fontFamily: FONTS.mono,
-          fontSize: '11px',
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
-          color: COLORS.textSecondary,
-          padding: '8px 12px',
-          borderBottom: `1px solid ${COLORS.borderSubtle}`,
-          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          flexWrap: 'wrap',
+          padding: '10px 14px 8px',
         }}
       >
-        Timeline
+        <span style={{ fontSize: '11px', letterSpacing: '0.08em', textTransform: 'uppercase', color: COLORS.textTertiary, whiteSpace: 'nowrap' }}>
+          Timeline
+        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '10.5px', color: COLORS.textQuaternary, whiteSpace: 'nowrap' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: hexToRgba(COLORS.running, 0.35), border: `1px solid ${COLORS.running}` }} />
+            running
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: hexToRgba(COLORS.done, 0.25), border: `1px solid ${COLORS.done}` }} />
+            done
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: hexToRgba(COLORS.blocked, 0.25), border: `1px solid ${COLORS.blocked}` }} />
+            needs input
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: '3px', height: '9px', background: COLORS.textTertiary }} />
+            tool call
+          </span>
+        </div>
       </div>
 
-      {/* Empty state */}
-      {sortedLanes.length === 0 && (
-        <div
-          data-testid="timeline-empty-state"
-          style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontFamily: FONTS.ui,
-            fontSize: '12px',
-            color: COLORS.textTertiary,
-            textAlign: 'center',
-          }}
-        >
+      {laneEntries.length === 0 && !showManagerTrack && (
+        <div data-testid="timeline-empty-state" style={{ padding: '12px 14px 20px', fontSize: '12px', color: COLORS.textTertiary, textAlign: 'center' }}>
           Timeline will appear when the manager begins working
         </div>
       )}
 
-      {sortedLanes.length > 0 && (
-        <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'auto', position: 'relative' }}>
-          {/* Click-to-open detail popover for the selected span. Positioned
-              relative to this scroll container rather than the SVG itself so
-              it doesn't get clipped by the SVG's own bounds/scroll. */}
-          {openSpan && (
+      {(laneEntries.length > 0 || showManagerTrack) && (
+        <div style={{ display: 'flex', padding: '0 14px 12px', overflow: 'hidden' }}>
+          <div style={{ width: LABEL_GUTTER, flexShrink: 0 }} />
+          <div style={{ flex: 1, minWidth: 0, position: 'relative', overflow: 'hidden' }}>
+            {/* Time axis ticks */}
             <div
-              data-testid="timeline-span-popover"
-              onClick={() => setOpenSpanKey(null)}
               style={{
-                position: 'absolute',
-                top: '8px',
-                right: '8px',
-                zIndex: 5,
-                background: COLORS.surface3,
-                border: `1px solid ${COLORS.borderAccent}`,
-                borderRadius: '4px',
-                padding: '8px 10px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '4px',
                 fontFamily: FONTS.mono,
-                fontSize: '10.5px',
-                color: COLORS.textPrimary ?? '#FFFFFF',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
-                cursor: 'pointer',
-                maxWidth: '320px',
+                fontSize: '10px',
+                color: COLORS.textQuaternary,
+                borderBottom: `1px solid ${COLORS.borderSubtle}`,
+                paddingBottom: '4px',
+                marginBottom: '6px',
+                overflow: 'hidden',
               }}
             >
-              <div style={{ color: COLORS.cyan, fontWeight: 600, marginBottom: '2px' }}>
-                {openSpan.span.label}
-              </div>
-              <div style={{ color: COLORS.textSecondary, fontSize: '10px' }}>
-                Lane: {openSpan.lane.label} · click to close
-              </div>
+              {timeAxisTicks(elapsedSeconds).map((tick, i) => (
+                <span key={i} style={{ minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                  {tick}
+                </span>
+              ))}
             </div>
-          )}
 
-          {/* Fixed lane labels column */}
-          <div
-            data-testid="lane-labels"
-            style={{
-              width: LABEL_WIDTH,
-              flexShrink: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              background: COLORS.surface1,
-              borderRight: `1px solid ${COLORS.borderSubtle}`,
-            }}
-          >
-            <div style={{ height: TIME_AXIS_HEIGHT, flexShrink: 0, borderBottom: `1px solid ${COLORS.borderSubtle}` }} />
-            {sortedLanes.map(lane => {
-              const isSelected = selectedLaneId === lane.id
-              const isManager = lane.id === 'manager'
-              return (
+            {/* Manager track (optional) */}
+            {showManagerTrack && (
+              <div
+                data-testid="timeline-manager-row"
+                onClick={() => onSelect(MANAGER_FOCUS_ID)}
+                style={{ position: 'relative', display: 'flex', alignItems: 'center', height: '28px', cursor: 'pointer' }}
+              >
                 <div
-                  key={lane.id}
-                  data-testid={`lane-label-${lane.id}`}
-                  onClick={() => {
-                    if (!isManager) onSelectLane(isSelected ? null : lane.id)
-                  }}
+                  onClick={() => onSelect(MANAGER_FOCUS_ID)}
                   style={{
-                    height: LANE_HEIGHT + LANE_GAP,
-                    display: 'flex',
-                    alignItems: 'center',
-                    paddingLeft: '6px',
-                    paddingRight: '4px',
-                    cursor: isManager ? 'default' : 'pointer',
+                    position: 'absolute',
+                    left: `-${LABEL_GUTTER}px`,
+                    width: `${LABEL_GUTTER - 6}px`,
+                    overflow: 'hidden',
+                    whiteSpace: 'nowrap',
                     fontFamily: FONTS.mono,
                     fontSize: '11px',
-                    color: isSelected ? COLORS.textAccent : COLORS.textSecondary,
-                    borderLeft: isSelected ? `2px solid ${COLORS.borderAccent}` : '2px solid transparent',
-                    boxSizing: 'border-box',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
+                    color: selectedId === MANAGER_FOCUS_ID ? COLORS.textPrimary : COLORS.textSecondary,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer',
                   }}
                 >
-                  {lane.label}
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: COLORS.running, flexShrink: 0 }} />
+                  manager
                 </div>
-              )
-            })}
-          </div>
-
-          {/* Scrollable SVG area */}
-          <svg data-testid="timeline-svg" width={svgWidth} height={svgHeight} style={{ display: 'block' }}>
-            {/* Alternating lane backgrounds */}
-            {sortedLanes.map((lane, i) => {
-              const y = TIME_AXIS_HEIGHT + i * (LANE_HEIGHT + LANE_GAP)
-              const bg = i % 2 === 0 ? COLORS.surface1 : COLORS.surface2
-              return <rect key={lane.id} x={0} y={y} width={svgWidth} height={LANE_HEIGHT + LANE_GAP} fill={bg} opacity={0.5} />
-            })}
-
-            {/* Time axis background */}
-            <rect x={0} y={0} width={svgWidth} height={TIME_AXIS_HEIGHT} fill={COLORS.surface1} />
-
-            {/* Spans per lane */}
-            {sortedLanes.map((lane, i) => {
-              const laneY = TIME_AXIS_HEIGHT + i * (LANE_HEIGHT + LANE_GAP)
-              const barY = laneY + Math.floor((LANE_HEIGHT + LANE_GAP - BAR_HEIGHT) / 2)
-              return (
-                <g key={lane.id} data-testid={`timeline-lane-${lane.id}`}>
-                  {lane.spans.map((span, si) => {
-                    const startSec = span.start - originOffset
-                    const endSec = span.end != null ? span.end - originOffset : elapsedSeconds - originOffset
-                    const x = startSec * PX_PER_SEC
-                    const w = Math.max(2, (endSec - startSec) * PX_PER_SEC)
-                    const colors = SPAN_COLORS[span.type] ?? SPAN_COLORS.launched
-                    const spanKey = `${lane.id}-${si}`
-                    const isOpen = openSpanKey === spanKey
+                <div
+                  onClick={() => onSelect(MANAGER_FOCUS_ID)}
+                  style={{ position: 'relative', flex: 1, height: '18px', borderRadius: '3px', background: 'rgba(36, 36, 36, 0.6)', cursor: 'pointer' }}
+                >
+                  {managerSpans.map((span, i) => {
+                    const start = span.start
+                    const end = span.end ?? elapsedSeconds
+                    const isOpen = openManagerSpan === i
                     return (
-                      <rect
-                        key={si}
-                        data-testid={`timeline-span-${lane.id}-${si}`}
-                        x={x}
-                        y={barY}
-                        width={w}
-                        height={BAR_HEIGHT}
-                        fill={colors.fill}
-                        fillOpacity={parseFloat(colors.fillOpacity)}
-                        stroke={isOpen ? COLORS.textAccent : colors.stroke}
-                        strokeWidth={isOpen ? 2 : parseFloat(colors.strokeWidth)}
-                        strokeOpacity={parseFloat(colors.strokeOpacity)}
-                        rx={2}
-                        style={{ cursor: span.label ? 'pointer' : 'default' }}
-                        onClick={() => {
-                          if (!span.label) return
-                          setOpenSpanKey((prev) => (prev === spanKey ? null : spanKey))
+                      <div
+                        key={i}
+                        data-testid={`manager-span-${i}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setOpenManagerSpan((prev) => (prev === i ? null : i))
+                        }}
+                        style={{
+                          position: 'absolute',
+                          top: '2px',
+                          bottom: '2px',
+                          borderRadius: '2px',
+                          left: pct(start, window),
+                          width: pct(Math.max(1, end - start), window),
+                          background: hexToRgba(COLORS.running, 0.35),
+                          border: `1px solid ${isOpen ? COLORS.cyanHot : COLORS.running}`,
+                          cursor: span.label ? 'pointer' : 'default',
                         }}
                       />
                     )
                   })}
-                </g>
+                </div>
+                {openManagerSpan !== null && managerSpans[openManagerSpan] && (
+                  <div
+                    data-testid="manager-span-popover"
+                    onClick={() => setOpenManagerSpan(null)}
+                    style={{
+                      position: 'absolute',
+                      top: '30px',
+                      right: 0,
+                      zIndex: 5,
+                      background: COLORS.surface3,
+                      border: `1px solid ${COLORS.borderAccent}`,
+                      borderRadius: '4px',
+                      padding: '8px 10px',
+                      fontFamily: FONTS.mono,
+                      fontSize: '10.5px',
+                      color: COLORS.textPrimary,
+                      cursor: 'pointer',
+                      maxWidth: '320px',
+                    }}
+                  >
+                    {managerSpans[openManagerSpan].label ?? 'tool call'}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Lane rows */}
+            {laneEntries.map(([laneId, lane]) => {
+              const isSelected = selectedId === laneId
+              const end = lane.end ?? elapsedSeconds
+              const color = STATUS_COLORS[lane.status]
+              const fillAlpha = lane.status === 'running' ? 0.28 : 0.2
+              return (
+                <div
+                  key={laneId}
+                  data-testid={`timeline-row-${laneId}`}
+                  onClick={() => onSelect(laneId)}
+                  style={{ position: 'relative', display: 'flex', alignItems: 'center', height: '28px', cursor: 'pointer', opacity: isSelected ? 1 : 0.72 }}
+                >
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `-${LABEL_GUTTER}px`,
+                      width: `${LABEL_GUTTER - 6}px`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontFamily: FONTS.mono,
+                      fontSize: '11px',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      color: isSelected ? COLORS.textPrimary : COLORS.textSecondary,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        background: color,
+                        flexShrink: 0,
+                        ...(lane.status === 'running' ? { animation: 'goal-batch-pulse 1.8s ease-in-out infinite' } : {}),
+                      }}
+                    />
+                    {lane.short}
+                  </div>
+                  <div style={{ position: 'relative', flex: 1, height: '18px', borderRadius: '3px', background: 'rgba(36, 36, 36, 0.45)' }}>
+                    <div
+                      data-testid={`timeline-bar-${laneId}`}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        bottom: 0,
+                        borderRadius: '3px',
+                        left: pct(lane.start, window),
+                        width: pct(Math.max(1, end - lane.start), window),
+                        background: hexToRgba(color, fillAlpha),
+                        border: `1px solid ${color}`,
+                        ...(isSelected ? { boxShadow: '0 0 0 1px rgba(91, 108, 240, 0.25)' } : {}),
+                      }}
+                    />
+                    {lane.ticks.map((tick, i) => (
+                      <div
+                        key={i}
+                        data-testid={`timeline-tick-${laneId}-${i}`}
+                        style={{
+                          position: 'absolute',
+                          top: '4px',
+                          bottom: '4px',
+                          width: '2px',
+                          borderRadius: '1px',
+                          background: 'rgba(230, 230, 230, 0.45)',
+                          left: pct(tick, window),
+                        }}
+                      />
+                    ))}
+                    {lane.retry != null && (
+                      <div
+                        data-testid={`timeline-retry-${laneId}`}
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          bottom: 0,
+                          borderRadius: '3px',
+                          left: pct(lane.retry, window),
+                          width: pct(Math.max(1, elapsedSeconds - lane.retry), window),
+                          background: hexToRgba(COLORS.blocked, 0.18),
+                          border: `1px dashed ${COLORS.blocked}`,
+                        }}
+                      />
+                    )}
+                  </div>
+                </div>
               )
             })}
 
-            {/* Time axis tick labels (start + now) */}
-            <text x={4} y={TIME_AXIS_HEIGHT - 6} fill={COLORS.textTertiary} fontFamily={FONTS.mono} fontSize={9}>
-              {formatTimestamp(new Date(originMs + originOffset * 1000).toISOString())}
-            </text>
-
             {/* Now line */}
-            <line data-testid="now-line" x1={nowX} y1={0} x2={nowX} y2={svgHeight} stroke={COLORS.cyan} strokeWidth={1.5} opacity={0.85} />
-          </svg>
+            <div
+              data-testid="now-line"
+              style={{
+                position: 'absolute',
+                top: '18px',
+                bottom: 0,
+                width: '1px',
+                background: COLORS.running,
+                opacity: 0.8,
+                left: pct(elapsedSeconds, window),
+              }}
+            />
+          </div>
         </div>
       )}
     </div>
   )
 }
+
+export default Timeline

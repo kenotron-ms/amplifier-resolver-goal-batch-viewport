@@ -51,40 +51,96 @@ export interface ViewportProps {
 }
 
 // ---------------------------------------------------------------------------
-// GoalBatch resolver specific types
+// GoalBatch resolver specific types — matches the real state.json shape
+// produced by the resolver's manager loop (see PR description / design doc).
 // ---------------------------------------------------------------------------
 
-export interface LaneState {
-  name: string
-  tmux_session_name: string
-  worktree_path: string
-  branch: string
-  phase: string
-  status: 'launched' | 'running' | 'completed' | 'failed'
-  session_id?: string
-  started_at: string
-  elapsed_seconds: number
-  error?: string
-}
+export type LaneStatus = 'running' | 'done' | 'blocked' | 'failed'
 
 export interface InitStep {
   name: string
   status: 'done' | 'active' | 'pending'
 }
 
-export interface NarrativeEntry {
+/** kind of an activity-log entry: what produced it. */
+export type ActivityKind = 'dispatch' | 'tool' | 'result' | 'error' | 'status'
+
+export interface ActivityEntry {
   time: string
+  kind: ActivityKind
   text: string
-  type: 'thinking' | 'dispatch' | 'result' | 'error' | 'user' | 'status'
-  /** Full tool input/output preview, shown when the entry is clicked to expand. */
+  /** Full detail payload (diff, command output, finding text), shown when
+   *  the entry is clicked to expand. Click-to-expand, NOT hover. */
   detail?: string
 }
+
+export interface DiffFile {
+  path: string
+  add: number
+  del: number
+}
+
+/** [toolName, callCount] pairs, ordered by the backend (typically by count desc). */
+export type ToolMixEntry = [string, number]
+
+export interface LaneState {
+  id: string
+  short: string
+  status: LaneStatus
+  /** Elapsed seconds since batch launch when the lane started. */
+  start: number
+  /** Elapsed seconds since batch launch when the lane finished, or null if still running. */
+  end: number | null
+  step: string
+  calls: number
+  turns: number
+  /** Pre-formatted diff summary, e.g. "+218 −46" (note: U+2212 minus sign). */
+  diff: string
+  pr: string | null
+  branch: string
+  model: string
+  /** Elapsed-seconds offsets of each tool call, for tick-mark rendering. */
+  ticks: number[]
+  /** Elapsed-seconds start of a retry window, or null if not retrying. */
+  retry: number | null
+  diff_files: DiffFile[]
+  tool_mix: ToolMixEntry[]
+  entries: ActivityEntry[]
+  terminal: string
+  verdict: string | null
+  idle_seconds: number
+  alive: boolean
+  pushed: boolean
+  dirty: number
+  worktree_path: string
+  tmux_session_name: string
+  session_id?: string
+}
+
+export interface BatchInfo {
+  batch: string
+  launched_at: number
+  manifest_path: string
+  lane_count: number
+}
+
+export interface ManagerDecision {
+  time: string
+  lane: string
+  text: string
+  kind?: string
+}
+
+// ---------------------------------------------------------------------------
+// Manager timeline (own tool-call spans) — still derived client-side from
+// live SSE events (see deriveLiveGoalBatchState below), same as before.
+// ---------------------------------------------------------------------------
 
 export interface TimelineSpan {
   start: number
   end?: number
   type: 'thinking' | 'calling' | 'running' | 'completed' | 'failed'
-  /** Human-readable detail shown as a hover tooltip (e.g. "bash (2.3s)"). */
+  /** Human-readable detail shown in a click-to-toggle popover (e.g. "bash (2.3s)"). */
   label?: string
 }
 
@@ -94,6 +150,16 @@ export interface TimelineLane {
   spans: TimelineSpan[]
 }
 
+/** @deprecated kept only as the shape produced by deriveLiveGoalBatchState's
+ *  live narrative derivation for the manager's own activity stream. Prefer
+ *  ActivityEntry for anything new. */
+export interface NarrativeEntry {
+  time: string
+  text: string
+  type: 'thinking' | 'dispatch' | 'result' | 'error' | 'user' | 'status'
+  detail?: string
+}
+
 export interface GoalBatchState {
   phase: string
   phase_detail: string
@@ -101,8 +167,17 @@ export interface GoalBatchState {
   manager_turn: number
   elapsed_seconds: number
   init_steps?: InitStep[]
+  batch?: BatchInfo
   lanes: Record<string, LaneState>
+  decisions: ManagerDecision[]
+  /** Per-entity tool-mix, keyed by lane id or 'manager'. Individual lanes also
+   *  carry their own `tool_mix` field (preferred when present); this top-level
+   *  map is the source for the manager's tool mix (which has no lane entry). */
+  tool_mix: Record<string, ToolMixEntry[]>
+  /** Manager's own activity stream, derived live from SSE events (see
+   *  deriveLiveGoalBatchState) rather than read from state.json. */
   narrative: NarrativeEntry[]
+  /** Manager's own tool-call spans, derived live from SSE events. */
   timeline: TimelineLane[]
 }
 
@@ -121,6 +196,8 @@ export function parseGoalBatchState(raw: Record<string, unknown>): GoalBatchStat
       manager_turn: 0,
       elapsed_seconds: 0,
       lanes: {},
+      decisions: [],
+      tool_mix: {},
       narrative: [],
       timeline: [],
     }
@@ -133,7 +210,10 @@ export function parseGoalBatchState(raw: Record<string, unknown>): GoalBatchStat
     manager_turn: (raw['manager_turn'] as number) ?? 0,
     elapsed_seconds: (raw['elapsed_seconds'] as number) ?? 0,
     init_steps: Array.isArray(raw['init_steps']) ? (raw['init_steps'] as InitStep[]) : undefined,
+    batch: (raw['batch'] as BatchInfo | undefined) ?? undefined,
     lanes: (raw['lanes'] as Record<string, LaneState>) ?? {},
+    decisions: Array.isArray(raw['decisions']) ? (raw['decisions'] as ManagerDecision[]) : [],
+    tool_mix: (raw['tool_mix'] as Record<string, ToolMixEntry[]>) ?? {},
     narrative: Array.isArray(raw['narrative']) ? (raw['narrative'] as NarrativeEntry[]) : [],
     timeline: Array.isArray(raw['timeline']) ? (raw['timeline'] as TimelineLane[]) : [],
   }
@@ -144,15 +224,13 @@ export function parseGoalBatchState(raw: Record<string, unknown>): GoalBatchStat
 // directly from the live SSE `events` prop on top of a state.json-derived
 // GoalBatchState.
 //
-// Why: state.json is a resolver-written snapshot (see PR mirroring manager
-// activity into state.json via emitter.update_state()). But `events` is
-// ALREADY streamed to the viewport in real time over SSE -- the Activity tab
-// renders it live. Deriving phase/turn/narrative from `events` client-side
-// means these panels update instantly as events arrive, with no dependency
-// on the resolver remembering to call update_state() and no polling lag
-// waiting for the next state.json fetch. `lanes` and `timeline` still come
-// from state.json (report_lane_status is a separate, lane-specific
-// resolver-side concern that events alone can't reconstruct).
+// Why: state.json is a resolver-written snapshot, but `events` is ALREADY
+// streamed to the viewport in real time over SSE. Deriving phase/turn/
+// narrative from `events` client-side means the manager's own panels update
+// instantly as events arrive, with no dependency on the resolver remembering
+// to call update_state() and no polling lag waiting for the next state.json
+// fetch. `lanes`, `decisions`, and `tool_mix` still come from state.json —
+// those are lane-specific/aggregate concerns events alone can't reconstruct.
 // ---------------------------------------------------------------------------
 
 const _NARRATIVE_EVENT_TYPES = new Set([
@@ -276,8 +354,52 @@ export function deriveLiveGoalBatchState(
 }
 
 // ---------------------------------------------------------------------------
+// splitDocRef — pull a trailing doc-path reference (e.g. "docs/rfc-041.md")
+// off the end of a goal/task text string, for the Goal bar's mono doc-path
+// display. Heuristic: a trailing whitespace-delimited token that looks like
+// a path (contains a '/' or a recognized doc extension). No such field
+// exists in the backend's state.json today -- this is a presentational
+// parse of task_preview, not a structural contract. Returns the original
+// text unchanged (with docRef undefined) when no such token is found.
+// ---------------------------------------------------------------------------
+
+const _DOC_REF_PATTERN = /(^|\s)(\S+\.(?:md|txt|rst|adoc))$/i
+
+export function splitDocRef(text: string): { text: string; docRef?: string } {
+  const match = _DOC_REF_PATTERN.exec(text)
+  if (!match) return { text }
+  const docRef = match[2]
+  const remainder = text.slice(0, match.index + match[1].length).trimEnd()
+  return { text: remainder, docRef }
+}
+
+// ---------------------------------------------------------------------------
+// formatTokenCount — abbreviate a raw token count for the status bar
+// (e.g. 12400 -> "12.4k", 950 -> "950").
+// ---------------------------------------------------------------------------
+
+export function formatTokenCount(n: number): string {
+  if (n < 1000) return String(Math.round(n))
+  return `${(n / 1000).toFixed(1)}k`
+}
+
+// ---------------------------------------------------------------------------
+// Focus selection — the sidebar/timeline/tab-panel/inspector all share one
+// "what's focused" concept: either a specific lane id, or the manager. A
+// sentinel string (rather than a union type) keeps prop plumbing simple
+// across components while remaining impossible to collide with a real lane
+// id in practice (lane ids come from git branch/task names).
+// ---------------------------------------------------------------------------
+
+export const MANAGER_FOCUS_ID = '__manager__'
+
+export type FocusId = string | null
+
+// ---------------------------------------------------------------------------
 // Transcript types — conversation events from child Amplifier sessions.
 // Copied verbatim from sibling viewports (amplifier-resolver-dot-graph-viewport).
+// Retained (with TranscriptView.tsx) for future re-wiring, but not rendered
+// from the main viewport composition today -- see GoalBatchViewport.tsx.
 // ---------------------------------------------------------------------------
 
 export interface TranscriptEvent {

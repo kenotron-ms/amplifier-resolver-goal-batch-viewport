@@ -1,210 +1,170 @@
 // ---------------------------------------------------------------------------
-// Ares Design System tokens — aligned with sibling viewports' DESIGN-SYSTEM.md
-//
-// "Luminance as information. Chromatic austerity. Engineered geometry."
-//
-// This file is the SINGLE canonical token source for the viewport.
-// All components import from here — no hardcoded hex values in components.
-// (Copied/trimmed from amplifier-resolver-dot-graph-viewport's constants.ts.)
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Color palette — The Void + Binary Color Doctrine
+// Design tokens — matches the hand-produced pixel-accurate mockup
+// ("Goal Batch Viewport.dc.html"): dark, low-chroma, Inter for UI prose,
+// JetBrains Mono for data/mono values. Single canonical token source — no
+// hardcoded hex values in components except where the mockup's literal px
+// measurements are reproduced directly (spacing/sizing, not color).
 // ---------------------------------------------------------------------------
 
 export const COLORS = {
-  // Background layers — "The Void" (near-black with cold blue undertone)
-  void: '#080A10', // THE canvas — the absence of signal
-  surface1: '#0D151C', // sidebar, header
-  surface2: '#131B22', // card/panel body
-  surface3: '#1A2630', // active items, chart areas
-  input: '#161B22', // form inputs
-  overlay: 'rgba(0, 0, 0, 0.70)', // modal backdrop
+  // Background layers
+  void: '#0a0a0a', // page background
+  surface1: '#141414', // header bars, panels, code blocks
+  surface2: '#1c1c1c', // hover background
+  surface3: '#242424', // active/selected background
 
-  // Accent — Binary Color Doctrine (ONE accent, ONE alarm, nothing else)
-  cyan: '#00E5FF', // THE accent — active, links, focus, running
-  cyanHot: '#00FFFF', // peak intensity — plasma state
-  cyanDim: '#00ACC1', // muted accent — completed edges, dimmed
+  // Status colors — exact hex from the mockup, do not vary
+  running: '#5b6cf0', // indigo
+  done: '#10b981', // green
+  blocked: '#f59e0b', // amber ("needs input")
+  failed: '#ef4444', // red
 
-  // Alarm — red means exactly ONE thing: system needs a human
-  alarm: '#FF003C', // THE alarm — awaiting-input, urgent
-  error: '#FF4D4D', // past error, no longer active
+  // Accent (kept as `cyan` for backward-compat key name — semantically the
+  // one interactive accent color, now indigo per the mockup)
+  cyan: '#5b6cf0',
+  cyanHot: '#7b8af5', // hover/lighter variant
 
-  // Completion — green is badges/icons ONLY, never fill or glow
-  completed: '#00FF80', // done — badges and icons only
-
-  // Status
-  pending: '#37474F', // cold gray — not yet started
-  warning: '#FFB300', // amber — caution (use sparingly)
-  failedDim: '#9B1C1C', // past failure — desaturated, reduced opacity
+  // Alarm / error (past-tense error, used for badges/borders)
+  alarm: '#f59e0b',
+  error: '#ef4444',
+  completed: '#10b981',
+  pending: '#4a4a4a',
 
   // Text hierarchy
-  textPrimary: '#FFFFFF', // headings, primary content
-  textSecondary: '#9EAAB6', // labels, timestamps
-  textTertiary: '#5C7080', // disabled, placeholder
-  textAccent: '#00E5FF', // interactive text, links
-  textOnPrimary: '#080A10', // text ON filled cyan buttons
+  textPrimary: '#e6e6e6',
+  textSecondary: '#a3a3a3',
+  textTertiary: '#6b6b6b',
+  textQuaternary: '#4a4a4a',
+  textAccent: '#7b8af5',
+  textOnPrimary: '#ffffff',
 
-  // Borders — two tiers
-  borderSubtle: '#20252C', // dividers within a surface
-  borderDim: '#2A323D', // card outlines, input borders
-  borderAccent: '#00E5FF', // active/focused border
-  borderAlarm: '#FF003C', // alarm border
+  // Borders
+  borderSubtle: 'rgba(54, 54, 54, 0.5)',
+  borderDim: 'rgba(54, 54, 54, 0.8)',
+  borderAccent: '#5b6cf0',
+  borderAlarm: 'rgba(245, 158, 11, 0.3)',
+
+  // Diff colors
+  diffAdd: '#4ade80',
+  diffDel: '#f87171',
 } as const
 
 // ---------------------------------------------------------------------------
-// Glow system — "Luminance IS the information architecture"
-// All glows are colored light emission, NOT conventional shadows.
-// ---------------------------------------------------------------------------
-
-export const GLOWS = {
-  // Cyan glows (normal operation)
-  cyanSoft: '0 0 6px rgba(0, 229, 255, 0.35)',
-  cyanMedium: '0 0 10px rgba(0, 229, 255, 0.55), 0 0 20px rgba(0, 229, 255, 0.25)',
-  cyanStrong: '0 0 14px rgba(0, 229, 255, 0.75), 0 0 30px rgba(0, 229, 255, 0.40)',
-  cyanPlasma: '0 0 8px #00FFFF, 0 0 24px rgba(0, 255, 255, 0.6), 0 0 60px rgba(0, 255, 255, 0.2)',
-
-  // Red glows (alarm state)
-  redSoft: '0 0 6px rgba(255, 0, 60, 0.35)',
-  redMedium: '0 0 10px rgba(255, 0, 60, 0.60), 0 0 20px rgba(255, 0, 60, 0.30)',
-  redStrong: '0 0 16px rgba(255, 0, 60, 0.80), 0 0 40px rgba(255, 0, 60, 0.40)',
-
-  // Green glows (completion)
-  greenSoft: '0 0 6px rgba(0, 255, 128, 0.40)',
-  greenMedium: '0 0 10px rgba(0, 255, 128, 0.55)',
-
-  // Text glows
-  textCyan: '0 0 6px rgba(0, 229, 255, 0.80)',
-  textRed: '0 0 6px rgba(255, 0, 60, 0.80)',
-} as const
-
-// ---------------------------------------------------------------------------
-// Typography — monospace-first
+// Typography
 // ---------------------------------------------------------------------------
 
 export const FONTS = {
-  mono: "'JetBrains Mono', 'IBM Plex Mono', 'Geist Mono', monospace", // PRIMARY voice
-  ui: "'Inter', 'Geist', 'Roboto', sans-serif", // secondary — prose only
+  mono: "'JetBrains Mono', 'IBM Plex Mono', monospace",
+  ui: "'Inter', system-ui, sans-serif",
   code: "'JetBrains Mono', monospace",
 } as const
 
 export const TRACKING = {
-  tight: '-0.01em', // large headings
-  normal: '0', // body text
-  wide: '0.04em', // small labels
-  section: '0.08em', // uppercase section headers
-  wider: '0.12em', // display-level uppercase
+  tight: '-0.01em',
+  normal: '0',
+  wide: '0.04em',
+  section: '0.08em',
+  wider: '0.12em',
+  wordmark: '0.18em',
 } as const
 
 // ---------------------------------------------------------------------------
-// Border radius — Chamfered geometry preferred
+// Border radius
 // ---------------------------------------------------------------------------
 
 export const RADIUS = {
   none: '0',
-  sm: '4px', // inputs, small interactive elements
-  md: '6px', // buttons
-  lg: '8px', // minimal fallback for cards
-  xl: '12px', // cards/panels (non-chamfered variant)
-  pill: '9999px', // status dots, avatar circles
+  sm: '3px',
+  md: '4px',
+  lg: '6px',
+  xl: '8px',
+  pill: '9999px',
 } as const
 
 // ---------------------------------------------------------------------------
-// Spacing — 8px base grid, all multiples of 4px
-// ---------------------------------------------------------------------------
-
-export const SPACE = {
-  1: '4px',
-  2: '8px',
-  3: '12px',
-  4: '16px',
-  5: '20px',
-  6: '24px',
-  8: '32px',
-  12: '48px',
-  16: '64px',
-} as const
-
-// ---------------------------------------------------------------------------
-// Motion — "Energy pulsing through conduits"
+// Motion
 // ---------------------------------------------------------------------------
 
 export const MOTION = {
-  durationInstant: '75ms',
-  durationFast: '150ms',
-  durationModerate: '250ms',
-  durationSlow: '400ms',
-  easeOut: 'cubic-bezier(0.16, 1, 0.3, 1)',
-  easeInOut: 'cubic-bezier(0.45, 0, 0.55, 1)',
-  easeSpring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+  durationFast: '120ms',
+  durationModerate: '200ms',
+  easeOut: 'ease-out',
 } as const
 
 // ---------------------------------------------------------------------------
-// Graph-specific: circuit-trace grid background
+// STATUS_COLORS — LaneStatus -> hex, single source used by every component
+// that renders a lane's status dot, bar, or badge.
 // ---------------------------------------------------------------------------
 
-export const GRAPH_BG = {
-  color: COLORS.void,
-  gridImage: [
-    'linear-gradient(0deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px)',
-    'linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px)',
-  ].join(', '),
-  gridSize: '40px 40px',
-} as const
-
-// ---------------------------------------------------------------------------
-// Lane status → SVG span styling (adapted from NODE_COLORS)
-// ---------------------------------------------------------------------------
-
-export interface SpanColorEntry {
-  fill: string
-  fillOpacity: string
-  stroke: string
-  strokeWidth: string
-  strokeOpacity: string
+export const STATUS_COLORS: Record<'running' | 'done' | 'blocked' | 'failed', string> = {
+  running: COLORS.running,
+  done: COLORS.done,
+  blocked: COLORS.blocked,
+  failed: COLORS.failed,
 }
 
-export const SPAN_COLORS: Record<string, SpanColorEntry> = {
-  launched: {
-    fill: '#0D1117',
-    fillOpacity: '1.0',
-    stroke: '#1E3340',
-    strokeWidth: '1',
-    strokeOpacity: '0.7',
-  },
-  running: {
-    fill: '#00E5FF',
-    fillOpacity: '0.10',
-    stroke: '#00E5FF',
-    strokeWidth: '1.5',
-    strokeOpacity: '1.0',
-  },
-  completed: {
-    fill: '#00E5FF',
-    fillOpacity: '0.04',
-    stroke: '#00ACC1',
-    strokeWidth: '1',
-    strokeOpacity: '0.5',
-  },
-  failed: {
-    fill: '#FF003C',
-    fillOpacity: '0.08',
-    stroke: '#FF003C',
-    strokeWidth: '2',
-    strokeOpacity: '0.9',
-  },
-  thinking: {
-    fill: '#00E5FF',
-    fillOpacity: '0.08',
-    stroke: '#00E5FF',
-    strokeWidth: '1.5',
-    strokeOpacity: '1.0',
-  },
-  calling: {
-    fill: '#FFB300',
-    fillOpacity: '0.15',
-    stroke: '#FFB300',
-    strokeWidth: '1',
-    strokeOpacity: '1.0',
-  },
-} as const
+// ---------------------------------------------------------------------------
+// TAG_COLORS — ActivityEntry.kind -> { bg, border, fg }, matches the
+// mockup's TAG map exactly.
+// ---------------------------------------------------------------------------
+
+export interface TagColorEntry {
+  bg: string
+  border: string
+  fg: string
+}
+
+export const TAG_COLORS: Record<'dispatch' | 'tool' | 'result' | 'error' | 'status', TagColorEntry> = {
+  dispatch: { bg: 'rgba(139, 92, 246, 0.15)', border: 'rgba(139, 92, 246, 0.35)', fg: '#c084fc' },
+  tool: { bg: 'rgba(6, 182, 212, 0.12)', border: 'rgba(6, 182, 212, 0.3)', fg: '#22d3ee' },
+  result: { bg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.3)', fg: '#4ade80' },
+  error: { bg: 'rgba(239, 68, 68, 0.15)', border: 'rgba(239, 68, 68, 0.3)', fg: '#f87171' },
+  status: { bg: 'rgba(91, 108, 240, 0.15)', border: 'rgba(91, 108, 240, 0.3)', fg: '#7b8af5' },
+}
+
+// ---------------------------------------------------------------------------
+// Keyframe injection — shared pulse animation for live/running status dots.
+// Idempotent: safe to call from multiple components.
+// ---------------------------------------------------------------------------
+
+const PULSE_KEYFRAMES = `
+@keyframes goal-batch-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+`
+
+const SLIDE_KEYFRAMES = `
+@keyframes goal-batch-slide-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+`
+
+// ---------------------------------------------------------------------------
+// hexToRgba — convert a "#rrggbb" hex color to an "rgba(r, g, b, a)" string.
+// Used for status-colored bar fills at varying opacity (running/done/blocked
+// bars in the timeline, tool-mix bars, etc). Falls back to the hex string
+// unchanged (opaque) if it doesn't look like a 6-digit hex color.
+// ---------------------------------------------------------------------------
+
+export function hexToRgba(hex: string, alpha: number): string {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex)
+  if (!match) return hex
+  const int = parseInt(match[1], 16)
+  const r = (int >> 16) & 255
+  const g = (int >> 8) & 255
+  const b = int & 255
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+export function injectGoalBatchKeyframes(): void {
+  if (typeof document === 'undefined') return
+  const id = 'goal-batch-keyframes'
+  if (!document.getElementById(id)) {
+    const style = document.createElement('style')
+    style.id = id
+    style.textContent = PULSE_KEYFRAMES + SLIDE_KEYFRAMES
+    document.head.appendChild(style)
+  }
+}
