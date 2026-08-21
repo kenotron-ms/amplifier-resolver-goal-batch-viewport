@@ -1,0 +1,37 @@
+name: Check viewport.js is up to date
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check-viewport-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: ui
+        run: npm ci
+
+      - name: Build viewport
+        working-directory: ui
+        run: npm run build
+
+      - name: Check for stale viewport.js
+        run: |
+          if ! git diff --quiet src/amplifier_resolver_goal_batch_viewport/dist/viewport.js; then
+            echo "::error::viewport.js is stale — the committed file does not match a fresh build."
+            echo "::error::To fix: run 'npm run build' inside the ui/ directory, then commit the updated src/amplifier_resolver_goal_batch_viewport/dist/viewport.js."
+            exit 1
+          fi

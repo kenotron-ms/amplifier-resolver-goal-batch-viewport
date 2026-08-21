@@ -1,0 +1,23 @@
+[project]
+name = "amplifier-resolver-goal-batch-viewport"
+version = "0.0.0+dev"  # sentinel — see amplifier-bundle-resolve/docs/VERSIONING.md
+description = "GoalBatch viewport bundle for amplifier-resolve"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.entry-points."amplifier_resolve.viewports"]
+goal-batch = "amplifier_resolver_goal_batch_viewport"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# viewport.js is committed via `git add -f` despite being gitignored (it's a
+# compiled build artifact that must ship with the package). Listing it under
+# `artifacts` tells hatchling to include it even when its parent directory is
+# excluded by .gitignore.
+artifacts = [
+    "src/amplifier_resolver_goal_batch_viewport/dist/",
+]
